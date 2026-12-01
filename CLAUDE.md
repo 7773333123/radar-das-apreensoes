@@ -110,8 +110,10 @@ Regras definidas pelo dono do site. Valem para a coleta, a geração do site e q
   em até 1 dia, com o mesmo material, também (`duplicatas._mesmo_valor`, `_palavra_rara`). O "mesmo" do juiz une.
 - **Custo da Vercel: teto de US$ 20-30/mês** (25/11/2026). Os DADOS do site (feed, agora, anos/, det/) vão para o
   GitHub Pages (`publicar_dados.yml`, chamado pelas coletas expressa e rápida e de hora em hora) e o site os lê de lá
-  (`assets/core.js` `buscarDados`, `api/pagina.js` `PAGES`; se o Pages falhar, usa a cópia da Vercel). Mudança só de
-  dados NÃO publica na Vercel (`scripts/vercel-ignorar.js`); código/página publica na hora. Arquivo novo de dados/estado das
+  (`assets/core.js` `buscarDados`, `api/pagina.js` `PAGES`; se o Pages falhar, usa a cópia da Vercel). Desde 01/12/2026
+  (Vercel pausou o projeto no teto de gasto) a Vercel SÓ publica quando muda o que ela serve: páginas da raiz, assets/,
+  img/, api/, scripts/, vercel.json, package*.json (`DO_SITE` em `scripts/vercel-ignorar.js`); Python, workflows,
+  testes, regras e dados nunca publicam. Arquivo novo de dados/estado das
   coletas (ex.: `capas_ia.json`, `revisao_titulos.json`) TEM de entrar em `SO_DADOS`, senão cada rodada vira publicação
   (foi o que elevou o gasto a US$ 107 em 24-25/11). Build na máquina padrão (mais barata).
 - **Site no ar nunca fica parado** (24/11/2026): no conflito de gravação entre coletas, grava-se o acervo mesclado

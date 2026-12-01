@@ -27,7 +27,8 @@ const temBase = Boolean(base) && existe(base);
 if (!temBase) base = 'HEAD^';
 if (!existe(base)) process.exit(1);
 
-// Arquivos de dados/estado das coletas: não mudam o site por si.
+// Arquivos de dados/estado das coletas (lista antiga, mantida como referência; quem decide agora é DO_SITE).
+// eslint-disable-next-line no-unused-vars
 const SO_DADOS = /^(dados_versao|capas_ia|revisao_titulos|videos_oficiais|videos_instagram|youtube_canais|marcas_dagua|duplicatas_suspeitas|feeds_saude|buscadores_cursor|cobertura_historica|agencia_cursor|historico_cursor|juiz_[a-z_]+|wayback_cursor_\d{4}|[a-z_]*_cursor(_\d{4})?)\.json$/;
 
 let arquivos;
@@ -36,9 +37,12 @@ try {
 } catch {
   process.exit(1);
 }
-if (arquivos.some((f) => !SO_DADOS.test(f))) process.exit(1); // código, página ou regra mudou
-
-// Só dados mudaram: as notícias já vão para o GitHub Pages (publicar_dados.yml), de onde o site as lê.
-// A Vercel não publica (custo, 25/11/2026: só o plano, sem gasto extra).
-console.log('Só dados mudaram: vão para o GitHub Pages; a Vercel não publica.');
+// O que a Vercel realmente publica (scripts/baixar-dados.js monta public/ com isto): páginas e arquivos estáticos da
+// raiz, assets/, img/, funções api/, o próprio build (scripts/), vercel.json e package*.json. Código Python, workflows,
+// testes, regras (.md) e configurações .json das coletas NÃO mudam o site da Vercel (01/12/2026: a Vercel pausou o
+// projeto ao atingir o teto de gasto; cada mudança de .py publicava o site inteiro de novo).
+const DO_SITE = /^(?:[^/]+\.(?:html|txt|xml|webmanifest|ico)|assets\/.*|img\/.*|api\/.*|scripts\/.*|vercel\.json|package(?:-lock)?\.json)$/;
+if (arquivos.some((f) => DO_SITE.test(f))) process.exit(1); // página, estilo, função ou build mudou
+console.log('Nada do site da Vercel mudou (só coleta, regras ou dados): não publica.');
 process.exit(0);
+
