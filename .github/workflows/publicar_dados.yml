@@ -32,6 +32,9 @@ jobs:
         with:
           node-version: 20
       - name: Montar os dados do site
+        # RADAR_DADOS_NA_VERCEL=1: monta com as notícias (desde 01/12/2026 o padrão do script monta só as páginas).
+        env:
+          RADAR_DADOS_NA_VERCEL: '1'
         run: node --max-old-space-size=12288 scripts/baixar-dados.js
       - name: Deixar só os dados
         run: |
