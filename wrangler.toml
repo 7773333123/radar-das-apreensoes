@@ -1,0 +1,6 @@
+# Cloudflare Pages (01/12/2026: saída da Vercel, plano gratuito). Build: node scripts/baixar-dados.js -> public/.
+# As funções em functions/ rodam as de api/ (cloudflare/vercel.js); nodejs_compat dá Buffer e process.env.
+name = "radar-das-apreensoes"
+pages_build_output_dir = "public"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
