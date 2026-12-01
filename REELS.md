@@ -57,5 +57,5 @@ sex: Ranking da semana · sáb: Esconderijos · dom: Semana em números. Capa do
 - **Sempre buscar mais informação**: ler o texto inteiro (det/, nota oficial, legenda do órgão) antes de escrever;
   conferir que a quantidade é do fato do dia (nada de origem da investigação, balanço ou caso antigo) e que a foto
   é da mesma apreensão.
-- Entregar o vídeo e a legenda pronta (texto puro, 5 hashtags) para o dono **aprovar antes de postar**. Se pedir
+- Entregar o vídeo e a legenda pronta SEMPRE num bloco de código (botão de copiar; dono, 01/12/2026), texto puro, 5 hashtags, para o dono **aprovar antes de postar**. Se pedir
   mudança, uma rodada de ajuste.
