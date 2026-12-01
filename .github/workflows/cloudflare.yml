@@ -41,6 +41,14 @@ jobs:
           else
             echo 'ok=1' >> "$GITHUB_OUTPUT"
           fi
+      - name: Conferir a chave da Cloudflare (sem mostrar o valor)
+        if: steps.seg.outputs.ok == '1'
+        run: |
+          echo "Tamanho da chave: ${#CLOUDFLARE_API_TOKEN} caracteres (uma chave da Cloudflare tem ~40)."
+          r=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" https://api.cloudflare.com/client/v4/user/tokens/verify)
+          echo "$r" | python3 -c "import json,sys; d=json.load(sys.stdin); print('Chave válida:', d.get('success'), '| status:', (d.get('result') or {}).get('status'), '| erros:', [e.get('message') for e in d.get('errors', [])])"
+          r=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects")
+          echo "$r" | python3 -c "import json,sys; d=json.load(sys.stdin); print('Acesso ao Pages da conta:', d.get('success'), '| erros:', [e.get('message') for e in d.get('errors', [])])"
       - uses: actions/checkout@v5
         if: steps.seg.outputs.ok == '1'
       - uses: actions/setup-node@v5
