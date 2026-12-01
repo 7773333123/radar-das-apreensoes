@@ -172,6 +172,10 @@ function soPaginas() {
   for (const f of estaticos) {
     if (fs.existsSync(path.join(RAIZ, f))) fs.cpSync(path.join(RAIZ, f), path.join(PUB, f), { recursive: true });
   }
+  // Cloudflare Pages: cabeçalhos e redirecionamentos (equivalentes ao vercel.json).
+  for (const f of ['_headers', '_redirects', '404.html']) {
+    if (fs.existsSync(path.join(RAIZ, 'cloudflare', f))) fs.copyFileSync(path.join(RAIZ, 'cloudflare', f), path.join(PUB, f));
+  }
   console.log(`Só as páginas na Vercel (dados no GitHub Pages): ${estaticos.length} itens em public/.`);
 }
 

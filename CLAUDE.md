@@ -119,6 +119,11 @@ Regras definidas pelo dono do site. Valem para a coleta, a geração do site e q
   (cópia de reserva na Vercel só com a variável `RADAR_DADOS_NA_VERCEL=1`). Arquivo novo de dados/estado das
   coletas (ex.: `capas_ia.json`, `revisao_titulos.json`) TEM de entrar em `SO_DADOS`, senão cada rodada vira publicação
   (foi o que elevou o gasto a US$ 107 em 24-25/11). Build na máquina padrão (mais barata).
+- **Hospedagem na Cloudflare Pages, plano gratuito** (01/12/2026: a Vercel cobrou US$ 108 + US$ 84 e pausou o site).
+  Build `node scripts/baixar-dados.js` -> public/ (páginas, assets/, img/, `cloudflare/_headers`, `_redirects`, `404.html`);
+  `functions/` são as rotas (antes rewrites do vercel.json) e rodam as funções de api/ sem reescrevê-las
+  (`cloudflare/vercel.js` imita req/res da Vercel; localização da visita vem de `request.cf`). `wrangler.toml`:
+  `nodejs_compat`. Nunca cadastrar cartão na Cloudflare (sem cartão não há cobrança surpresa).
 - **Site no ar nunca fica parado** (24/11/2026): no conflito de gravação entre coletas, grava-se o acervo mesclado
   junto com o site gerado (`acervo.salvar`).
 - **Página inicial sem quadro vazio** (22/11/2026): "Em alta" sem matéria repercutida hoje não aparece.

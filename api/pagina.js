@@ -2,11 +2,8 @@
 //   /noticia/<i>-<titulo>    /estado/<UF>    /cidade/<UF>/<cidade>    /categoria/<tipo>
 //   /relatorios              /relatorio/<AAAA-MM>
 // Lê feed.json, feed_links.json e det/ publicados pelo próprio site (por HTTP, com cache).
-const fs = require('fs');
-const path = require('path');
 
 const SITE = 'https://www.radardasapreensoes.com.br';
-const RAIZ = process.cwd();
 const ESTADOS = {
   AC: 'Acre', AL: 'Alagoas', AP: 'Amapá', AM: 'Amazonas', BA: 'Bahia', CE: 'Ceará', DF: 'Distrito Federal',
   ES: 'Espírito Santo', GO: 'Goiás', MA: 'Maranhão', MT: 'Mato Grosso', MS: 'Mato Grosso do Sul', MG: 'Minas Gerais',
