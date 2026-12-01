@@ -160,7 +160,23 @@ async function baixarPacotes(versao) {
   return { tmp, pacotes };
 }
 
+// SÓ AS PÁGINAS NA VERCEL (01/12/2026): o armazenamento das publicações chegou a US$ 141 no mês e a Vercel pausou o
+// projeto. Cada publicação levava uma cópia inteira das notícias (feed, det/, dados/), mas o site e as funções já
+// leem tudo do GitHub Pages (assets/core.js buscarDados, api/pagina.js PAGES). Agora public/ leva só páginas, assets/
+// e img/ (poucos MB). Para voltar a pôr a cópia dos dados na Vercel: variável RADAR_DADOS_NA_VERCEL=1.
+function soPaginas() {
+  const PUB = path.join(RAIZ, 'public');
+  fs.rmSync(PUB, { recursive: true, force: true });
+  fs.mkdirSync(PUB);
+  const estaticos = fs.readdirSync(RAIZ).filter((f) => /\.(html|txt|xml|webmanifest|ico)$/.test(f)).concat(['assets', 'img']);
+  for (const f of estaticos) {
+    if (fs.existsSync(path.join(RAIZ, f))) fs.cpSync(path.join(RAIZ, f), path.join(PUB, f), { recursive: true });
+  }
+  console.log(`Só as páginas na Vercel (dados no GitHub Pages): ${estaticos.length} itens em public/.`);
+}
+
 (async () => {
+  if (process.env.RADAR_DADOS_NA_VERCEL !== '1') { soPaginas(); return; }
   let versao = JSON.parse(fs.readFileSync(path.join(RAIZ, 'dados_versao.json'), 'utf8'));
   let baixado = null;
   for (let tentativa = 1; !baixado; tentativa++) {
