@@ -23,6 +23,7 @@ jobs:
       - name: Ler todas as contas
         env:
           RADAR_META: ${{ secrets.RADAR_META }}
+          GH_TOKEN: ${{ github.token }}
           IG_LOTE: '100'
         run: python videos_instagram.py
       - name: Guardar

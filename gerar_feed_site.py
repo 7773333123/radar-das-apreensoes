@@ -57,7 +57,7 @@ def identificador(n):
 from mesclar_acervo import chave as chave_acervo
 from ler_materias import foto_alheia
 from coletar_feeds_estaduais import agregador
-from classificar import CATEGORIAS, REGRAS, relevante, categorias as classificar_categorias
+from classificar import CATEGORIAS, REGRAS, relevante, balanco, exterior as _exterior, categorias as classificar_categorias
 from marcas_dagua import carregar_mascaras, foto_com_marca
 MASCARAS_MARCA = carregar_mascaras()  # marca d'água por veículo (marcas_dagua.json)
 # Capa = foto do material apreendido (regra do dono, 24/11/2026): capas_ia.py marca quais fotos mostram o
@@ -478,19 +478,96 @@ def _videos_oficiais_youtube():
     except (OSError, ValueError):
         insta = []
     try:  # estado de cada conta: o vídeo de conta estadual só liga a notícia do mesmo estado
-        uf_conta = {u: c.get('uf', '') for u, c in json.loads((Path(__file__).resolve().parent / 'instagram_contas.json')
-                                                              .read_text(encoding='utf-8'))['contas'].items()}
+        _contas = json.loads((Path(__file__).resolve().parent / 'instagram_contas.json').read_text(encoding='utf-8'))['contas']
+        uf_conta = {u: c.get('uf', '') for u, c in _contas.items()}
+        tipo_conta = {u: c.get('tipo', 'oficial') for u, c in _contas.items()}
     except (OSError, ValueError, KeyError):
-        uf_conta = {}
+        uf_conta, tipo_conta = {}, {}
     # Legenda inteira (27/11/2026: com só a 1ª linha, 6 de 32 vídeos ligavam): palavras e números dos primeiros
     # 700 caracteres e o "cabeçalho" (260) para comparar com o título da notícia.
     def _leg(v, n):
         return re.sub(r'\s+', ' ', str(v.get('leg') or v.get('t') or ''))[:n]
     videos += [dict(v, orgao=f"{v.get('orgao', '')} (@{v.get('conta', '')})", uf=uf_conta.get(v.get('conta'), ''),
+                    tipo=tipo_conta.get(v.get('conta'), 'oficial'),
                     _p=_palavras_video(_leg(v, 700)), _cab=_palavras_video(_leg(v, 260)),
                     _n=_numeros_video(_leg(v, 700))) for v in insta
                if re.fullmatch(r'(?:reel|p)/[\w-]{5,40}', str(v.get('ig', '')))]
     return videos
+
+
+_EMOJI = re.compile('[\U0001F000-\U0001FFFF\u2600-\u27BF\u2B00-\u2BFF\uFE0F\u200d]')
+_SIGLA = re.compile(r'\b(?:PRF|PF|PM|PC|PMs?|BPM|ROTAM|BOPE|GEFRON|DOF|FICCO|RS|SC|PR|SP|RJ|MG|ES|BA|SE|AL|PE|PB|RN|CE|PI|MA|PA|AP|AM|RR|AC|RO|MT|MS|GO|DF|TO|BR|MT|R\$|AK|CGU|MPF|ANM|IBAMA|PMDF|PCMG|PMMG|PMBA|PCBA|PMES|GAECO|DEIC|DENARC)\b', re.I)
+
+
+def _legenda_limpa(leg):
+    """Legenda do órgão sem emoji, hashtags, chamadas e telefones."""
+    linhas = []
+    for ln in str(leg or '').splitlines():
+        ln = re.sub(r'\s+', ' ', _EMOJI.sub('', ln)).strip(' -–•▪*')
+        if not ln or re.match(r'(?i)^(#|siga|📲|📞|denúncia|disque|curso|gostou|deixa|comenta|salve|envie|veja (essa|mais)|@)', ln) \
+                or re.fullmatch(r'(#[\w]+ ?)+', ln):
+            continue
+        linhas.append(ln)
+    return linhas
+
+
+def _titulo_legenda(linhas):
+    cand = [x for x in linhas if len(x) > 25]
+    t = (cand[0] if cand else '')
+    if cand and not re.search(r'\d', t) and len(cand) > 1:  # chamada sem número ("Uma das maiores do país!"): usa o fato
+        t = re.split(r'(?<=[.!?])\s+', cand[1])[0]
+    t = t[:160].rstrip(' .:!')
+    letras = [c for c in t if c.isalpha()]
+    if letras and sum(c.isupper() for c in letras) / len(letras) > 0.6:  # TUDO EM MAIÚSCULAS: frase normal com siglas
+        t = t.lower()
+        t = _SIGLA.sub(lambda m: m.group(0).upper(), t)
+        t = t[:1].upper() + t[1:]
+        t = re.sub(r'\b([Oo]pera[çc][ãa]o) (\w)', lambda m: f'Operação {m.group(2).upper()}', t)
+    return t
+
+
+def noticias_do_instagram(videos, detalhes, ja, horas=72):
+    """Vídeo de conta OFICIAL com apreensão e quantidade que não ligou a nenhuma notícia do site vira notícia
+    (dono, 01/12/2026: a Operação Carcará da PCMG e os 300 mil rebites da PRF-PE não estavam no site). Fonte
+    primária: texto integral da legenda; capa do vídeo guardada no release "capas-ig"; vídeo embutido."""
+    import hashlib
+    ligados = {ig for lote in detalhes.values() for d in lote.values() if isinstance(d, dict) for ig in (d.get('ig') or [])}
+    limite = (_dt.now(_tz.utc) - _td(hours=horas)).strftime('%Y-%m-%dT%H:%M')
+    novas = []
+    for v in videos:
+        if not v.get('ig') or v.get('tipo') == 'imprensa' or not v.get('img') or v['ig'] in ligados \
+                or str(v.get('d', ''))[:16] < limite:
+            continue
+        linhas = _legenda_limpa(v.get('leg'))
+        titulo = _titulo_legenda(linhas)
+        texto = '\n\n'.join(linhas)
+        if len(titulo) < 25 or not relevante(titulo) or _exterior(titulo) or balanco(titulo) or balanco(texto[:300]):
+            continue
+        fatos_ig = extrair(titulo, texto[:600])
+        q = {k: x for k, x in quantidades(fatos_ig).items() if k != 'val'}
+        if not q:
+            continue  # sem quantidade apreendida: não vira notícia
+        i = int(hashlib.sha1(v['ig'].encode()).hexdigest()[:13], 16)
+        if i in ja:
+            continue
+        frases = re.split(r'(?<=[.!?])\s+', ' '.join(linhas[1:] if len(linhas) > 1 else linhas))
+        resumo = ''
+        for fr in frases:
+            if len(resumo) + len(fr) > 260:
+                break
+            resumo = f'{resumo} {fr}'.strip()
+        orgao = str(v.get('orgao', '')).split(' (@')[0]
+        item = {'i': i, 't': titulo, 'f': f'{orgao} (Instagram)', 'd': str(v.get('d', ''))[:16],
+                'u': f"https://www.instagram.com/{v['ig']}/", 'img': v['img'], 'r': resumo or titulo,
+                'c': classificar_categorias(titulo, texto) or [8], 'q': q, 'vd': 1, 'fp': 1}
+        if v.get('uf'):
+            item['uf'] = v['uf']
+        detalhes.setdefault(i % LOTES, {})[str(i)] = {'tr': texto, 'ig': [v['ig']], 'vf': v.get('orgao', ''),
+                                                      'fc': v.get('orgao', ''), 's': resumo or titulo, 'f': fatos_ig}
+        novas.append(item)
+        ligados.add(v['ig'])
+    print(f'Notícias feitas a partir de vídeos oficiais do Instagram: {len(novas)}')
+    return novas
 
 
 def _numeros_video(t):
@@ -859,7 +936,9 @@ def main():
         elif (ORB_ATIVO and foto_util(n.get('imagem_url')) and n.get('uf') and not n.get('img_orb2')
               and int(n.get('img_orb_falhas') or 0) < 2 and str(data or '')[:19] >= PENDENTE_DESDE):
             item['_pend'] = 1  # foto ainda não comparada por recorte/zoom (fotos_orb.py)
-        if do_titulo:
+        if balanco(titulo):
+            item['bl'] = 1  # balanço de período: sem quantidade do dia, fora dos destaques (classificar.balanco)
+        elif do_titulo:
             q = {k: v for k, v in quantidades(do_titulo).items() if k != 'val'}
             if q:
                 item['_q'] = q
@@ -1141,6 +1220,7 @@ def main():
         secoes = resumo_secoes(item, fatos, contexto.get(item['i']))
         alvo['s'] = '\n\n'.join(t for _, t in secoes)
         alvo['sx'] = [list(x) for x in secoes]
+    saida.extend(noticias_do_instagram(videos_yt, detalhes, {it['i'] for it in saida}))
     for lote in list(detalhes):
         for chave in [c for c, v in detalhes[lote].items() if not v]:
             del detalhes[lote][chave]

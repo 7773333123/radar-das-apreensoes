@@ -55,6 +55,38 @@ def titulo(legenda):
     return re.sub(r'\s+', ' ', linha)[:200]
 
 
+RELEASE = 'capas-ig'
+
+
+def guardar_capas(novos, contas):
+    """Capa dos vídeos de contas OFICIAIS (dono, 01/12/2026: vídeo oficial sem notícia vira notícia): a imagem do
+    Instagram é temporária, então vai para o release "capas-ig" do GitHub (sem custo na Vercel) e o endereço fica em "img"."""
+    repo = os.environ.get('GITHUB_REPOSITORY', '')
+    if not repo or not os.environ.get('GH_TOKEN'):
+        return
+    import subprocess
+    import tempfile
+    pendentes = [v for v in novos.values() if v.get('capa') and not v.get('img')
+                 and contas.get(v.get('conta'), {}).get('tipo') != 'imprensa']
+    if not pendentes:
+        return
+    if subprocess.run(['gh', 'release', 'view', RELEASE, '-R', repo], capture_output=True).returncode:
+        subprocess.run(['gh', 'release', 'create', RELEASE, '-R', repo, '--title', 'Capas dos vídeos do Instagram',
+                        '--notes', 'Capas dos vídeos oficiais usadas nas notícias (videos_instagram.py).'], capture_output=True)
+    pasta = Path(tempfile.mkdtemp())
+    for v in pendentes[:40]:
+        nome = v['ig'].replace('/', '-') + '.jpg'
+        try:
+            with urllib.request.urlopen(v['capa'], timeout=20) as r:
+                (pasta / nome).write_bytes(r.read())
+            ok = subprocess.run(['gh', 'release', 'upload', RELEASE, str(pasta / nome), '--clobber', '-R', repo],
+                                capture_output=True).returncode == 0
+        except Exception:  # noqa: BLE001 - capa expirada ou rede: tenta de novo na próxima rodada
+            ok = False
+        if ok:
+            v['img'] = f'https://github.com/{repo}/releases/download/{RELEASE}/{nome}'
+
+
 def main():
     token = os.environ.get('RADAR_META', '').strip()
     if not token:
@@ -104,7 +136,10 @@ def main():
             falhas.append(f'{usuario} ({str(erro)[:60]})')
     for v in antigos:  # mantém os já vistos dentro da janela (cada conta é lida a cada ~1 h)
         if v.get('d', '') >= limite:
+            if v['ig'] in novos and v.get('img'):
+                novos[v['ig']]['img'] = v['img']  # capa já guardada
             novos.setdefault(v['ig'], v)
+    guardar_capas(novos, contas)
     lista = sorted(novos.values(), key=lambda v: v['d'], reverse=True)
     SAIDA.write_text(json.dumps({'atualizado_em': datetime.now(timezone.utc).isoformat(timespec='seconds'),
                                  'videos': lista}, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')

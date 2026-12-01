@@ -46,6 +46,8 @@ Regras definidas pelo dono do site. Valem para a coleta, a geração do site e q
   6 maiores elegíveis do dia; a Fronteira gira entre as 3 primeiras do nível mais alto (`RODIZIO` em `assets/central.js`).
   **Relevância mínima no topo** (27/11/2026): 10 kg+ de droga (cocaína/crack 2 kg+), fuzil, 3+ armas, 100+ munições ou
   R$ 100 mil+; enquanto o dia não tiver 2 assim, os destaques ficam com as maiores de ontem (`relevante` em `assets/central.js`).
+  **Balanço de período fora do topo** (01/12/2026): "entre janeiro e…", "atinge 300 armas", "resultados da operação" ficam no
+  site sem quantidade do dia e nunca vão aos destaques (`classificar.balanco`, campo `bl`; teste em `testes/test_balanco.py`).
   **Cocaína sempre entre as principais** (24/11/2026): vale muito mais por quilo; se nem a 1ª nem a 2ª é de
   cocaína/pasta base/crack, a 2ª vira a maior de cocaína do dia com foto (`kgCoca`).
   Faixa abaixo delas, Fronteira e listas das editorias: COM FOTO antes de sem foto (26/11/2026; ter link não é ter
@@ -74,6 +76,10 @@ Regras definidas pelo dono do site. Valem para a coleta, a geração do site e q
   **O que não tem relação com o Brasil não entra no site** (25/11/2026): autoridade estrangeira pela nacionalidade
   ("Marinha francesa", "polícia espanhola", "Guarda Costeira americana") e oceano/mar estrangeiro ("no Pacífico",
   "no Mediterrâneo", "no Caribe") também são exterior; casos de teste em `python classificar.py`.
+- **Vídeo oficial do Instagram vira notícia** (01/12/2026): vídeo de conta OFICIAL com apreensão e quantidade que não
+  liga a nenhuma notícia do site vira notícia (legenda = fonte primária; capa no release `capas-ig`, sem custo na Vercel;
+  `gerar_feed_site.noticias_do_instagram`). Perfil de imprensa só liga vídeo. Feeds: no máximo 1 acesso por site e 12 ao
+  mesmo tempo (`coletar_feeds_estaduais`), sem contornar bloqueio.
 - Coletas: `expressa.yml` (feeds → site a cada ~8 min, faixa AGORA atualizada em seguida) e `rapido.yml`
   (complementar: Google, Bing, links, leitura, fotos), em paralelo, 21/11/2026. A faixa AGORA confere
   `agora.json` a cada 30 s.
