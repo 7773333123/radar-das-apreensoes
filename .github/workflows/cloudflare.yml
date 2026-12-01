@@ -1,7 +1,7 @@
 # Publica o site na Cloudflare Pages (plano gratuito), 01/12/2026: saída da Vercel (US$ 108 + US$ 84 no mês).
 # Só quando muda o que o site serve (páginas, assets, funções); as notícias vêm do GitHub Pages e não passam por aqui.
 # Segredos (Settings > Secrets and variables > Actions): CLOUDFLARE_API_TOKEN (permissão "Cloudflare Pages: Edit")
-# e CLOUDFLARE_ACCOUNT_ID. Nunca escrever os valores no código nem no chat.
+# (CLOUDFLARE_ACCOUNT_ID é opcional: o número da conta já está abaixo). Nunca escrever os valores no código nem no chat.
 name: Publicar site na Cloudflare
 on:
   workflow_dispatch:
@@ -29,7 +29,8 @@ jobs:
     timeout-minutes: 15
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      # Número da conta (não é senha; aparece no endereço do painel da Cloudflare).
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || 'c72d6e09fac1164b4d7efe797760d918' }}
     steps:
       - name: Conferir os segredos
         id: seg
