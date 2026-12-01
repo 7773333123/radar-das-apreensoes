@@ -133,3 +133,6 @@ Regras definidas pelo dono do site. Valem para a coleta, a geração do site e q
   (`duplicatas.agrupar`); sem foto limpa, fica sem foto (`sf`: o site não busca a foto original). Rotina
   `marcas_dagua.yml` (a cada 6 h); testes em `testes/test_marcas_dagua.py`. Veículo de divisa
   (campo `fronteira` em fontes.json, sem estado) não aprende estado (`localizar_uf.ufs_aprendidas`).
+- **Sempre o melhor que for GRATUITO** (dono, 01/12/2026): antes de usar serviço, hospedagem ou ferramenta paga, usar a
+  opção gratuita equivalente (GitHub Actions/Pages, Cloudflare Pages plano grátis). Só propor algo pago se não houver
+  opção gratuita, avisando o custo ANTES. Nunca cadastrar cartão em serviço novo.
