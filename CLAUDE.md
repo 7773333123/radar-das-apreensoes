@@ -96,6 +96,10 @@ Regras definidas pelo dono do site. Valem para a coleta, a geração do site e q
   as ~80 mil notícias; `cache_disco.py` guarda em disco (fora do Git, só durante a execução) o resultado de
   `resumo_fatos.extrair` e de `localizar_uf` e só calcula notícia nova ou alterada (11 → 4 min; site idêntico).
   A chave inclui a versão do código: mudou regra, o cache se apaga sozinho.
+- **Fronteira primeiro na busca** (01/12/2026, "a fronteira tem as melhores notícias"): toda rodada da coleta
+  complementar começa por buscas fixas das últimas 24 h (Foz/Ponte da Amizade, PRF/Receita/PF/DOF nos polos, cigarros e
+  mercadorias do Paraguai; `coletor.FRONTEIRA_PRIORIDADE`) e consulta os 20 polos e 20 sites de fronteira (antes 10 e 10).
+  Recusa por excesso (429) espera 30 s, sem insistir.
 - **Faixa AGORA sempre em dia** (22/11/2026): notícia nova não pode ficar retida. Na fila de leitura
   (`ler_materias.py`) as das últimas 48 h passam à frente de tudo; a coleta expressa lê as das últimas 6 h na
   mesma rodada (`--recentes 6`). `verificar_site.yml` mede o atraso (meta: até ~30 min).

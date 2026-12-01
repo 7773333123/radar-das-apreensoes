@@ -175,6 +175,16 @@ def preencher_ufs(itens, fontes):
     return alteradas
 
 
+# Buscas fixas da fronteira em toda rodada (01/12/2026).
+FRONTEIRA_PRIORIDADE = [
+    '(apreensão OR apreende OR apreendido OR contrabando OR descaminho) ("Foz do Iguaçu" OR "Ponte da Amizade" OR "Santa Terezinha de Itaipu")',
+    '(PRF OR "Receita Federal" OR "Polícia Federal") (apreende OR apreensão OR apreendidos) ("Foz do Iguaçu" OR "Guaíra" OR "Medianeira" OR "Cascavel")',
+    '(PRF OR "Receita Federal" OR DOF OR "Polícia Federal") (apreende OR apreensão) ("Ponta Porã" OR "Dourados" OR "Corumbá" OR "Mundo Novo" OR "Naviraí")',
+    '(cigarros OR eletrônicos OR celulares OR mercadorias OR pneus) (apreende OR apreensão OR apreendidos) (Paraguai OR fronteira OR "BR-277" OR "BR-163")',
+    '(maconha OR cocaína OR "pasta base" OR skunk) (toneladas OR "kg") (Paraguai OR Bolívia OR fronteira) apreensão',
+]
+
+
 def carregar_polos():
     arquivo = Path(__file__).resolve().parent / 'polos_fronteira.json'
     try:
@@ -511,6 +521,10 @@ def executar():
                 for polo in polos:
                     consultas.append((f'{TERMOS_APREENSAO} {termos_polo(polo)} after:{inicio} before:{fim}', None))
     else:
+        # FRONTEIRA PRIMEIRO (dono, 01/12/2026: "a fronteira tem as melhores notícias"): buscas fixas das últimas 24 h
+        # em toda rodada, antes de tudo, para Foz/Ponte da Amizade e os polos com mais apreensões.
+        for termos in FRONTEIRA_PRIORIDADE:
+            consultas.append((f'{termos} when:1d', None))
         for categoria, termos in TEMAS.items():
             consultas.append((termos + ' Brasil when:7d', categoria))
         for nome, dominio in FONTES.items():
@@ -561,10 +575,10 @@ def executar():
                 consultas = consultas[:i]
                 completo = False
                 break
-            time.sleep(4)
+            time.sleep(30 if '429' in str(exc) or 'Too Many' in str(exc) else 4)  # recusa por excesso: espera mais
             continue
         seguidas = 0
-        time.sleep(1.5 if args.historico else 0.5)
+        time.sleep(1.5 if args.historico else 1.0)
     if args.retroativo:
         # O workflow retroativo só passa ao mês anterior quando a busca do mês terminou.
         Path('retroativo_google.json').write_text(json.dumps({'mes': args.retroativo, 'completo': completo,
