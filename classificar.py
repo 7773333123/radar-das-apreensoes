@@ -192,7 +192,10 @@ _BALANCO = re.compile(
     r'\b(?:entre (?:janeiro|fevereiro|mar[çc]o|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)\b'
     r'|desde (?:o in[íi]cio d[oe]|janeiro)|ao longo d[oe] (?:ano|m[êe]s|semestre)|no acumulado|acumulad[oa]s? (?:em|no|do|de)'
     r'|balan[çc]o|atinge (?:a marca de )?\d|registra \d[\d.]* ocorr|em \d+ (?:dias|meses) de opera|resultados? d[ao] opera[çc][ãa]o'
-    r'|neste ano|este ano|no ano de|no primeiro semestre|no segundo semestre|(?:em|no) 20\d\d\b)', re.I)
+    r'|neste ano|este ano|no ano de|no primeiro semestre|no segundo semestre|(?:em|no) 20\d\d\b'
+    # 01/12/2026: "1,1 tonelada em dez meses de 2026" subia ao topo.
+    r'|em (?:\d+|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove|dez|onze|doze) (?:semanas|meses|anos)\b'
+    r'|(?:meses|semestre|trimestre) de 20\d\d)', re.I)
 
 
 def balanco(titulo):

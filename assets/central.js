@@ -258,19 +258,30 @@ function renderInicio() {
   // RODÍZIO DOS DESTAQUES (dono do site, 26/11/2026: "está muito tempo as mesmas fotos"): a cada 2 horas
   // os 2 primeiros destaques giram, em pares, entre as 6 maiores do dia (mesmas regras: foto do material,
   // sem morte, sem desdobramento); a maior volta ao topo a cada ciclo. A Fronteira gira entre as 3 primeiras.
-  const RODIZIO = Math.floor(agora / (2 * 3600e3));
   const ordPrinc = [...basePrinc].sort(porVolume);
   const ordRelev = ordPrinc.filter(relevante);
   const top6 = (ordRelev.length >= 2 ? ordRelev : ordPrinc).slice(0, 6);
-  const parRod = top6.length > 2 ? (RODIZIO % Math.ceil(top6.length / 2)) * 2 : 0;
+  // SEM RODÍZIO NA 1ª E 2ª (dono, 01/12/2026: "as 3 primeiras são as de maior relevância"): o rodízio de 26/11 punha
+  // a 3ª-6ª maior no topo durante boa parte do dia. Agora a 1ª é sempre a maior e a 2ª a segunda maior.
+  const parRod = 0;
+  // Mesmo fato duas vezes no topo (01/12/2026: "Receita apreende mais de R$ 1 mi em mercadorias na BR-277" às 7h e às 14h,
+  // ainda não unidas pelo juiz de duplicatas): mesmo peso e 3+ palavras em comum = a mesma apreensão; fica uma só.
+  const palavrasT = (n) => new Set(fold(n.titulo || '').split(/[^a-z0-9$]+/).filter((w) => w.length > 3));
+  const mesmoFato = (a, b) => {
+    if (!a || !b || a === b) return a === b;
+    if (pesoApreensao(a) !== pesoApreensao(b) || !pesoApreensao(a) || (a.uf && b.uf && a.uf !== b.uf)) return false;
+    const pb = palavrasT(b);
+    return [...palavrasT(a)].filter((w) => pb.has(w)).length >= 3;
+  };
   const manchete = top6[parRod];
-  const segunda0 = top6[parRod + 1] || top6.find((n) => n !== manchete);
+  const segunda0 = top6.find((n, k) => k > parRod && !mesmoFato(n, manchete)) || ordPrinc.find((n) => !mesmoFato(n, manchete));
   // Cocaína sempre entre as principais (dono do site, 24/11/2026): vale muito mais por quilo que a
   // maconha. Se nenhuma das duas é de cocaína/pasta base/crack, a 2ª vira a maior de cocaína do dia (com foto).
   const kgCoca = (n) => (n.q?.coc || 0) + (n.q?.cra || 0);
   const coca = [...basePrinc].filter((n) => n.img && !fora(n) && kgCoca(n) > 0)
     .sort((a, b) => kgCoca(b) - kgCoca(a) || pontosManchete(b) - pontosManchete(a) || b.data - a.data)[0];
-  const segunda = coca && manchete && !kgCoca(manchete) && !(segunda0 && kgCoca(segunda0)) ? coca : segunda0;
+  // Só cocaína em GRANDE escala (5 kg+, dono 01/12/2026): "pacotes de cocaína" de 1 kg tirava da 2ª uma apreensão maior.
+  const segunda = coca && kgCoca(coca) >= 5 && manchete && !kgCoca(manchete) && !(segunda0 && kgCoca(segunda0) >= 5) ? coca : segunda0;
   const principais = [manchete || ns[0], segunda].filter(Boolean);
   const usados = new Set(principais);
   // 3ª principal, da Fronteira: 1) PRF em Foz do Iguaçu ou Santa Terezinha de Itaipu; 2) Ponte da Amizade;
@@ -294,8 +305,8 @@ function renderInicio() {
   const frRelev = frHoje.filter(relevante).length ? frHoje.filter(relevante) : candFr(48).filter(relevante);
   const poolFr = frRelev.length ? frRelev : (frHoje.length ? frHoje : candFr(48));
   const ordFr = [...poolFr].sort((a, b) => nivelFr(a) - nivelFr(b) || (Boolean(b.fotoMaterial) - Boolean(a.fotoMaterial)) || pesoApreensao(b) - pesoApreensao(a) || nota(b) - nota(a) || b.data - a.data);
-  const topFr = ordFr.filter((n) => nivelFr(n) === nivelFr(ordFr[0] || {})).slice(0, 3);  // gira só dentro do nível mais alto
-  const terceira = topFr.length ? topFr[RODIZIO % topFr.length] : ordFr[0];
+  // Fronteira: a maior do nível mais alto, sem rodízio (dono, 01/12/2026).
+  const terceira = ordFr.find((n) => !principais.some((p) => mesmoFato(n, p)));
   if (terceira) { principais.push(terceira); usados.add(terceira); }
   // Faixa abaixo das principais (24/11/2026): maior quantidade de droga primeiro, depois as de mais
   // repercussão (importância: tamanho da apreensão + veículos que publicaram).
