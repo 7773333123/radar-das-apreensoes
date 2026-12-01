@@ -211,7 +211,26 @@ function renderInicio() {
   // relevância para estar no principal"): 10 kg+ de droga (cocaína/crack: 2 kg+), fuzil, 3+ armas, 100+ munições ou R$ 100 mil+. Enquanto o dia
   // não tiver 2 assim, os destaques continuam com as maiores de ontem.
   const kgD = (n) => ['coc', 'mac', 'skh', 'cra', 'dro'].reduce((t, k) => t + (n.q?.[k] || 0), 0);
-  const relevante = (n) => kgD(n) >= 10 || (n.q?.coc || 0) + (n.q?.cra || 0) >= 2 || (n.q?.fuz || 0) >= 1 || (n.q?.arm || 0) >= 3 || (n.q?.mun || 0) >= 100 || (n.vq || 0) >= 100000;
+  // PESO DA APREENSÃO em R$ aproximados (dono, 01/12/2026: "maiores apreensões, cocaína em grande escala, depois outras
+  // drogas; valem também apreensões milionárias: celulares, cigarros e mercadorias que movimentam muito dinheiro").
+  // Cocaína/crack ~R$ 50 mil/kg, outras drogas ~R$ 2 mil/kg, fuzil R$ 60 mil, arma R$ 6 mil, munição R$ 15.
+  // Valor em R$ (vq) só conta quando é do MATERIAL apreendido (contrabando, mercadorias, dinheiro, veículos),
+  // nunca fraude, lavagem, bloqueio de bens ou prejuízo; "N celulares" sem valor = R$ 2 mil cada.
+  const VALOR_NAO_MATERIAL = /confer[êe]ncia|semin[áa]rio|palestra|curso|evento|balan[çc]o|fraude|lavagem|bloquei|sequestr|desvi|golpe|preju[íi]zo|movimenta|cripto|sonega|INSS|esquema|faturamento|lucro|rombo/i;
+  const MATERIAL_VALOR = /\b(?:apreend\w*|encontr\w*|flagr\w*|intercept\w*|retid\w*)\b[^.]*\b(?:R\$|celulares|smartphones|cigarros?|mercadorias?|eletr[ôo]nicos|carga|dinheiro|esp[ée]cie|joias|ouro|pneus|bebidas|perfumes|produtos)|\b(?:R\$|celulares|cigarros?|mercadorias?|carga|dinheiro)\b[^.]*\b(?:apreendid\w*|encontrad\w*|retid\w*)/i;
+  const valorMaterial = (n) => {
+    const t = n.titulo || '';
+    let v = (n.vq && n.vq < 2e9 && MATERIAL_VALOR.test(t) && !VALOR_NAO_MATERIAL.test(t) && [2, 3, 4, 6, 8].includes(n.cats[0] ?? 8)) ? n.vq : 0;
+    const cel = t.match(/(\d[\d.]*)\s*(mil\s+)?(?:aparelhos\s+)?(?:celulares|smartphones|iPhones)/i);
+    if (cel) v = Math.max(v, parseFloat(cel[1].replace(/\./g, '')) * (cel[2] ? 1000 : 1) * 2000);
+    return v;
+  };
+  const pesoApreensao = (n) => {
+    const q = n.q || {};
+    return ((q.coc || 0) + (q.cra || 0)) * 50000 + ((q.mac || 0) + (q.skh || 0) + (q.dro || 0)) * 2000 +
+      (q.fuz || 0) * 60000 + (q.arm || 0) * 6000 + (q.mun || 0) * 15 + valorMaterial(n);
+  };
+  const relevante = (n) => pesoApreensao(n) >= 100000 || kgD(n) >= 10 || (n.q?.coc || 0) + (n.q?.cra || 0) >= 2 || (n.q?.fuz || 0) >= 1 || (n.q?.arm || 0) >= 3 || (n.q?.mun || 0) >= 100;
   const elegivelHoje = doDia.filter((n) => elegivel(n) && n.fotoMaterial && relevante(n));
   const pool = elegivelHoje.length >= 2 ? doDia : [...doDia, ...comFoto.filter((n) => diaBR(n.data) === ontem)];
   // Ordem dos destaques: por TIPO (drogas, armas, contrabando, veículos,
@@ -229,7 +248,9 @@ function renderInicio() {
   // de droga; depois os critérios já estabelecidos (pontosManchete). 3ª = Fronteira (abaixo).
   const kgDroga = (n) => ['coc', 'mac', 'skh', 'cra', 'dro'].reduce((t, k) => t + (n.q?.[k] || 0), 0);
   const fora = (n) => desdobramento(n) || soPessoa(n);
-  const porVolume = (a, b) => (fora(a) - fora(b)) || (Boolean(b.img) - Boolean(a.img)) || (kgDroga(b) - kgDroga(a)) ||
+  // Vídeo de apreensão grande dá mais engajamento (dono, 01/12/2026): entre as relevantes, com vídeo vem antes.
+  const comVideoRelev = (n) => Boolean(n.video) && relevante(n);
+  const porVolume = (a, b) => (fora(a) - fora(b)) || (Boolean(b.img) - Boolean(a.img)) || (pesoApreensao(b) - pesoApreensao(a)) || (comVideoRelev(b) - comVideoRelev(a)) ||
     (pontosManchete(b) - pontosManchete(a)) || (b.data - a.data);
   const candPrinc = pool.filter((n) => elegivel(n) && !fora(n));
   const comMaterial = candPrinc.filter((n) => n.fotoMaterial);
@@ -272,14 +293,14 @@ function renderInicio() {
   const frHoje = candFr(24).filter(ehHoje);
   const frRelev = frHoje.filter(relevante).length ? frHoje.filter(relevante) : candFr(48).filter(relevante);
   const poolFr = frRelev.length ? frRelev : (frHoje.length ? frHoje : candFr(48));
-  const ordFr = [...poolFr].sort((a, b) => nivelFr(a) - nivelFr(b) || (Boolean(b.fotoMaterial) - Boolean(a.fotoMaterial)) || kgDroga(b) - kgDroga(a) || nota(b) - nota(a) || b.data - a.data);
+  const ordFr = [...poolFr].sort((a, b) => nivelFr(a) - nivelFr(b) || (Boolean(b.fotoMaterial) - Boolean(a.fotoMaterial)) || pesoApreensao(b) - pesoApreensao(a) || nota(b) - nota(a) || b.data - a.data);
   const topFr = ordFr.filter((n) => nivelFr(n) === nivelFr(ordFr[0] || {})).slice(0, 3);  // gira só dentro do nível mais alto
   const terceira = topFr.length ? topFr[RODIZIO % topFr.length] : ordFr[0];
   if (terceira) { principais.push(terceira); usados.add(terceira); }
   // Faixa abaixo das principais (24/11/2026): maior quantidade de droga primeiro, depois as de mais
   // repercussão (importância: tamanho da apreensão + veículos que publicaram).
   // Com foto antes de sem foto em toda lista (26/11/2026: notícia sem foto abria a Fronteira).
-  const porPrioridade = (a, b) => (fora(a) - fora(b)) || (Boolean(b.img) - Boolean(a.img)) || (kgDroga(b) - kgDroga(a)) || (importancia(b) - importancia(a)) || (b.data - a.data);
+  const porPrioridade = (a, b) => (fora(a) - fora(b)) || (Boolean(b.img) - Boolean(a.img)) || (comVideoRelev(b) - comVideoRelev(a)) || (pesoApreensao(b) - pesoApreensao(a)) || (importancia(b) - importancia(a)) || (b.data - a.data);
   const lado = destaques.filter((n) => !usados.has(n)).sort(porPrioridade).slice(0, 4);
   lado.forEach((n) => usados.add(n));
 

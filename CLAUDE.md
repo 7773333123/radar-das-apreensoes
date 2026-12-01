@@ -8,6 +8,8 @@ Regras definidas pelo dono do site. Valem para a coleta, a geração do site e q
   (usado por `classificar.relevante`); casos de teste em `python classificar.py`.
 - Termos de apreensão casam só a palavra inteira: "comunica/comunicado/comunicação" não é "munição"
   (avisos de falecimento e comunicados entravam como armas, 21/11/2026).
+- **Justiça não entra** (01/12/2026): STF, STJ, TRF, TJ, julgamento, condenação, recurso, habeas corpus, denúncia, júri
+  só entram com o verbo da apreensão no título (`classificar.judicial`; casos em `python classificar.py`).
 - **Busca sem apreensão não entra** ("nenhum entorpecente foi localizado", "nada foi encontrado"), 21/11/2026:
   `classificar.sem_apreensao`.
 - **Avisos fúnebres nunca entram** (funerária comunica falecimento, nota de pesar, velório, missa de
@@ -17,7 +19,7 @@ Regras definidas pelo dono do site. Valem para a coleta, a geração do site e q
   estado do fato, 5) a mais completa (`duplicatas._pontos`). A página
   lista todas as fontes com data e hora ("Fontes desta notícia"). Pequenas diferenças entre fontes (número
   arredondado, detalhe a mais) são ajuste da mesma informação: publica-se UMA notícia, nunca duas.
-- **Trecho da reportagem (imprensa sem licença livre): alvo 65% do texto (faixa 60-70%)**, sempre no fim
+- **Trecho da reportagem (imprensa sem licença livre): alvo 70% do texto (faixa 65-75%, dono 01/12/2026)**, sempre no fim
   de uma frase (`ler_materias.trecho_de_abertura`); matéria livre/oficial: texto integral.
 - **PADRÃO da página inicial: só notícias com a data do dia** (horário de Brasília), 21/11/2026: destaques,
   Fronteira, Em alta e editorias (editoria sem notícia hoje não aparece). Exceção (22/11/2026): a Fronteira com
@@ -48,6 +50,12 @@ Regras definidas pelo dono do site. Valem para a coleta, a geração do site e q
   R$ 100 mil+; enquanto o dia não tiver 2 assim, os destaques ficam com as maiores de ontem (`relevante` em `assets/central.js`).
   **Balanço de período fora do topo** (01/12/2026): "entre janeiro e…", "atinge 300 armas", "resultados da operação" ficam no
   site sem quantidade do dia e nunca vão aos destaques (`classificar.balanco`, campo `bl`; teste em `testes/test_balanco.py`).
+  **Peso da apreensão** (01/12/2026, substitui "só kg de droga"): 1ª, 2ª, Fronteira e listas pela soma em R$ aproximados
+  (`pesoApreensao` em `assets/central.js`): cocaína/crack R$ 50 mil/kg (sempre acima das outras drogas), outras drogas
+  R$ 2 mil/kg, fuzil R$ 60 mil, arma R$ 6 mil, munição R$ 15 e o VALOR do material apreendido (mercadorias, celulares,
+  cigarros, dinheiro; "N celulares" = R$ 2 mil cada). Valor de fraude, lavagem, bloqueio de bens ou evento não conta.
+  Relevante para o topo = peso de R$ 100 mil+ (ou as regras mínimas acima).
+  **Vídeo primeiro** (01/12/2026): entre as relevantes, notícia com vídeo vem antes no topo e nas listas (`comVideoRelev`).
   **Cocaína sempre entre as principais** (24/11/2026): vale muito mais por quilo; se nem a 1ª nem a 2ª é de
   cocaína/pasta base/crack, a 2ª vira a maior de cocaína do dia com foto (`kgCoca`).
   Faixa abaixo delas, Fronteira e listas das editorias: COM FOTO antes de sem foto (26/11/2026; ter link não é ter

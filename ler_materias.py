@@ -48,7 +48,7 @@ RUIDO = re.compile(r'^(?:Leia (?:tamb[ée]m|mais)|Veja (?:tamb[ée]m|mais|o v[í
 # Trecho da reportagem com crédito e link (decisão do responsável pelo site):
 # 70% do texto original, sempre terminando numa frase; o restante fica só no site de origem.
 TRECHO_MIN, TRECHO_MAX, TRECHO_FRACAO = 600, 15000, 0.7
-TRECHO_FRACAO_ALVO, TRECHO_FRACAO_MAX = 0.65, 0.72  # alvo 65%; nunca acima de 72% (salvo frase única)
+TRECHO_FRACAO_ALVO, TRECHO_FRACAO_MAX = 0.70, 0.75  # alvo 70% (dono, 01/12/2026); nunca acima de 75% (salvo frase única)
 # Sites de órgãos públicos (polícias, secretarias, gov.br, Justiça, MP): notas
 # oficiais feitas para divulgação, reproduzidas na íntegra com crédito.
 OFICIAL = re.compile(r'\.(?:gov|jus|mp|leg|def)\.br$', re.I)
@@ -157,8 +157,8 @@ def corpo_limpo(paragrafos):
 def trecho_de_abertura(paragrafos):
     """Trecho da reportagem, do início, para exibir com crédito e link.
 
-    Alvo: 65% do texto da reportagem (faixa 60-70%), sempre terminando numa frase. Entre todos os
-    pontos de corte possíveis (fim de cada frase), escolhe o mais perto de 65%; o restante fica só
+    Alvo: 70% do texto da reportagem (faixa 65-75%, dono 01/12/2026), sempre terminando numa frase. Entre todos os
+    pontos de corte possíveis (fim de cada frase), escolhe o mais perto de 70%; o restante fica só
     no site de origem. (Antes: juntava parágrafos até 70% e, com frase longa no limite, parava em
     50-60% ou passava de 80%; 21% das notícias ficavam fora da faixa, 21/11/2026.)
     """

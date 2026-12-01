@@ -199,8 +199,22 @@ def balanco(titulo):
     return bool(_BALANCO.search(titulo or ''))
 
 
+# Justiça (dono, 01/12/2026: "notícias de STF e STJ e órgãos judiciais que falam de julgamentos não interessam"): tribunal,
+# julgamento, condenação, recurso, habeas corpus, denúncia... só entram se o título traz a apreensão em si (verbo de
+# apreender/apreensão com quantidade ou material), nunca pela palavra "operação" ou "preso" sozinha.
+_JUDICIAL = re.compile(
+    r'\b(?:STF|STJ|TSE|TST|TRF\d?|TJ[A-Z]{0,2}|CNJ|Supremo|Superior Tribunal|tribunal|ministr[oa] (?:do|da) (?:STF|STJ|Supremo)'
+    r'|julg(?:a|am|ou|amento|ado|ada)|condena(?:do|da|dos|das|ção|ções)?|absolv|recurso|habeas|r[ée]us?\b|senten[çc]a|'
+    r'den[uú]ncia do MP|denunciad|j[uú]ri|audi[êe]ncia de cust[óo]dia|prescri[çc]|inelegib|liminar|ac[óo]rd[ãa]o)', re.I)
+_APREENSAO_DE_FATO = re.compile(r'\bapreend(?:e|em|eu|eram)\b|\bencontr(?:a|am|ou|aram)\b.*\b(?:kg|quilos|toneladas|armas?|fuzis?|drogas?|coca[íi]na|maconha)\b', re.I)
+
+
+def judicial(titulo):
+    return bool(_JUDICIAL.search(titulo or '')) and not _APREENSAO_DE_FATO.search(titulo or '')
+
+
 def relevante(titulo):
-    if apreensao_sentimento(titulo) or aviso_funebre(titulo) or sem_apreensao(titulo) or exterior(titulo):
+    if apreensao_sentimento(titulo) or aviso_funebre(titulo) or sem_apreensao(titulo) or exterior(titulo) or judicial(titulo):
         return False
     if _DEBATE.search(titulo) and not _APREENDE.search(titulo):
         return False
@@ -230,6 +244,11 @@ def categorias(titulo, texto=''):
 
 if __name__ == '__main__':
     casos = [
+        ('Caso Genivaldo: TRF5 mantém condenações de ex-PRFs a até 28 anos', None),
+        ('STJ nega habeas corpus a traficante preso com 500 kg de cocaína', None),
+        ('STF julga recurso sobre apreensão de celulares', None),
+        ('Justiça condena homem preso com 30 kg de maconha', None),
+        ('Polícia Federal apreende 200 kg de cocaína em operação autorizada pelo STF', 0),
         ('Uma tonelada de substâncias proibidas escondidas em laranjas é apreendida em Londres', None),
         ('ESTOURO! Catarina Miranda ‘rasga’ produção do «BB All Stars» em pleno direto no ‘Especial’', None),
         ('PF apreende ouro de garimpo ilegal no Amapá', 4),
