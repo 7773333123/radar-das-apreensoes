@@ -219,14 +219,28 @@ def main():
     pulados = [f for f in feeds if desligado(f)]
     feeds = [f for f in feeds if not desligado(f)]
 
+    # Um acesso por site de cada vez (01/12/2026): desde 27/11 ~110 sites passaram a responder com a mesma página de
+    # erro, sinal de excesso de acessos simultâneos à hospedagem. Coleta educada: no máximo 1 conexão por domínio e
+    # 12 no total (não é contornar bloqueio: é pedir menos de uma vez).
+    import threading
+    from urllib.parse import urlparse
+    travas = {}
+    trava_geral = threading.Lock()
+
+    def trava_do(url):
+        dom = urlparse(url).netloc.lower().removeprefix('www.')
+        with trava_geral:
+            return travas.setdefault(dom, threading.Lock())
+
     def tentar(feed):
-        try:
-            return feed, list(ler_feed(feed)), None
-        except Exception as exc:  # feed fora do ar não interrompe a coleta
-            return feed, [], exc
+        with trava_do(feed['url']):
+            try:
+                return feed, list(ler_feed(feed)), None
+            except Exception as exc:  # feed fora do ar não interrompe a coleta
+                return feed, [], exc
 
     # Baixa todos os feeds em paralelo; o processamento abaixo segue a ordem da lista.
-    with ThreadPoolExecutor(max_workers=24) as pool:  # ~1.300 feeds por rodada
+    with ThreadPoolExecutor(max_workers=12) as pool:  # ~1.300 feeds por rodada
         resultados = list(pool.map(tentar, feeds))
     novas, completadas, falhas = incorporar(noticias, resultados)
     for feed, itens, erro in resultados:

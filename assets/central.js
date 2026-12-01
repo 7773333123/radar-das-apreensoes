@@ -205,7 +205,8 @@ function renderInicio() {
   // continua com as apreensões mais relevantes até o novo dia ter as suas.
   const MORTE = /\b(morre|morreu|morrem|mort[oa]s?|[óo]bito|assassinad|executad|homic[íi]dio|cad[áa]ver|corpos?\s+(?:[ée]|s[ãa]o|foi|foram)\s+encontrad|carbonizad|latroc[íi]nio)/i;
   const desdobra0 = (n) => /\b(solta|soltura|liberad[oa]|absolvid|julgament|condenad|habeas|den[uú]ncia|audi[êe]ncia|foragid|incinera|destr[oó]i|queima)/i.test(n.titulo);
-  const elegivel = (n) => Boolean(n.img) && !desdobra0(n) && !MORTE.test(n.titulo);
+  // Balanço de período (bl, classificar.balanco, 01/12/2026) nunca vai ao topo.
+  const elegivel = (n) => Boolean(n.img) && !n.balanco && !desdobra0(n) && !MORTE.test(n.titulo);
   // RELEVÂNCIA MÍNIMA para o topo (dono, 27/11/2026: medicamentos na PRC-280 e tráfico pequeno em Cascavel "têm pouca
   // relevância para estar no principal"): 10 kg+ de droga (cocaína/crack: 2 kg+), fuzil, 3+ armas, 100+ munições ou R$ 100 mil+. Enquanto o dia
   // não tiver 2 assim, os destaques continuam com as maiores de ontem.
