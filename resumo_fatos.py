@@ -9,6 +9,8 @@ O texto original continua disponível pelo link da fonte.
 Ordem de confiança: título > resumo da fonte > texto da página.
 """
 import re
+
+from cache_disco import persistente
 import unicodedata
 from datetime import datetime
 
@@ -271,6 +273,7 @@ DECIMAL_PARTIDO = re.compile(r'\b(\d{1,3}) (\d{1,2})(?= (?:toneladas?|quilos?|kg
 MILHAR_ESPACO = re.compile(r'\b(\d{1,3}) (\d{3})(?= (?:toneladas?|quilos?|kg|gramas?|g|muni[çc][õo]es|cartuchos|por[çc][õo]es|pinos|pedras|tabletes|maços|pacotes)\b)', re.I)
 
 
+@persistente('extrair')
 def extrair(titulo, resumo='', texto=''):
     """Fatos objetivos da notícia. Campos vazios ficam de fora."""
     titulo, resumo, texto = (MILHAR_ESPACO.sub(r'\1\2', DECIMAL_PARTIDO.sub(r'\1,\2', x or '')) for x in (titulo, resumo, texto))

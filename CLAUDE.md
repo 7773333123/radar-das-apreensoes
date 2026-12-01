@@ -91,6 +91,10 @@ Regras definidas pelo dono do site. Valem para a coleta, a geração do site e q
 - Coletas: `expressa.yml` (feeds → site a cada ~8 min, faixa AGORA atualizada em seguida) e `rapido.yml`
   (complementar: Google, Bing, links, leitura, fotos), em paralelo, 21/11/2026. A faixa AGORA confere
   `agora.json` a cada 30 s.
+- **Rodada da coleta expressa em até ~8 min** (01/12/2026): a geração do site levava 12 min por rodada recalculando
+  as ~80 mil notícias; `cache_disco.py` guarda em disco (fora do Git, só durante a execução) o resultado de
+  `resumo_fatos.extrair` e de `localizar_uf` e só calcula notícia nova ou alterada (11 → 4 min; site idêntico).
+  A chave inclui a versão do código: mudou regra, o cache se apaga sozinho.
 - **Faixa AGORA sempre em dia** (22/11/2026): notícia nova não pode ficar retida. Na fila de leitura
   (`ler_materias.py`) as das últimas 48 h passam à frente de tudo; a coleta expressa lê as das últimas 6 h na
   mesma rodada (`--recentes 6`). `verificar_site.yml` mede o atraso (meta: até ~30 min).
