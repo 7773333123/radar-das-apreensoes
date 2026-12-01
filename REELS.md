@@ -27,7 +27,9 @@ sex: Ranking da semana · sáb: Esconderijos · dom: Semana em números. Capa do
 - **Final: NUNCA gerar de novo.** Cortar a narração nova antes de "Siga" e emendar `reels/final-aprovado.mp3`
   (tempos das palavras em `reels/final-aprovado.json`). Diz: "Siga o Radar das Apreensões e acompanhe todas as
   notícias em tempo real em radar das apreensões ponto côm ponto bêérre. São centenas de apreensões por dia."
-- Legenda do endereço num bloco só: "radardasapreensoes.com.br". Última cena com o endereço e @radardasapreensoes.
+- Legenda do endereço num bloco só: "radardasapreensoes.com.br" (sem ponto no fim), NUNCA a fala escrita
+  ("radar das apreensões ponto côm ponto bêérre"). `reels/final-aprovado.json` já traz o endereço num bloco só (01/12/2026):
+  usar esses tempos como estão. Última cena com o endereço e @radardasapreensoes.
 
 ## Imagem e som
 - Margens laterais de 90-110 px (tela cheia corta as laterais).
@@ -47,6 +49,11 @@ sex: Ranking da semana · sáb: Esconderijos · dom: Semana em números. Capa do
   `instagram_agora.yml` e usar os vídeos de `videos_instagram.json` (contas de `instagram_contas.json`), com crédito
   na tela, sem o áudio original e sem cortar marca d'água. Baixar só pela API oficial da Meta (campo media_url,
   via workflow `reels_fotos.yml`); nunca ferramenta de terceiros.
+- **Número igual ao da fonte oficial** (dono, 01/12/2026): antes de gravar a voz, conferir a quantidade na legenda
+  E no próprio vídeo/foto do órgão (texto escrito na tela). Se a matéria diz "meia tonelada" e o vídeo oficial diz
+  "mais de 600 quilos", vale o oficial, na fala e na tela. Corrigir depois = só a frase (com previous_text/next_text),
+  nunca a narração inteira.
+- **Conferir antes de entregar**: quadro de cada cena (número, legenda, crédito) e o quadro final com o endereço.
 - **Sempre buscar mais informação**: ler o texto inteiro (det/, nota oficial, legenda do órgão) antes de escrever;
   conferir que a quantidade é do fato do dia (nada de origem da investigação, balanço ou caso antigo) e que a foto
   é da mesma apreensão.
