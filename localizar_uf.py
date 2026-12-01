@@ -13,6 +13,8 @@ não é "Pará", e "canoas" não é a cidade de Canoas.
 import functools
 import json
 import re
+
+from cache_disco import persistente
 from functools import lru_cache
 from pathlib import Path
 
@@ -140,6 +142,7 @@ def _indice():
     return entradas, blocos
 
 
+@persistente('ufs_no_texto')
 def _ufs_no_texto(texto, detalhado=False):
     """Retorna (ufs_por_estado_ou_sigla, ufs_por_municipio[, ufs_de_municipio_apos_'em'])."""
     if not texto:
@@ -299,6 +302,7 @@ def municipios_no_texto(texto):
 
 
 @functools.lru_cache(maxsize=200000)  # o mesmo título/resumo é lido várias vezes por geração
+@persistente('municipios_no_texto')
 def _municipios_no_texto(texto):
     texto = OPERACAO.sub(' ', texto)
     texto = re.sub(r"\b[Dd][’'´`]", "d'", texto)
