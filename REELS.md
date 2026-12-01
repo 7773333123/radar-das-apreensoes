@@ -53,6 +53,9 @@ sex: Ranking da semana · sáb: Esconderijos · dom: Semana em números. Capa do
   E no próprio vídeo/foto do órgão (texto escrito na tela). Se a matéria diz "meia tonelada" e o vídeo oficial diz
   "mais de 600 quilos", vale o oficial, na fala e na tela. Corrigir depois = só a frase (com previous_text/next_text),
   nunca a narração inteira.
+- **Gasto zero além do plano** (dono, 01/12/2026): voz = ElevenLabs Creator, US$ 22/mês, 131 mil créditos, renova dia 24.
+  Recarga automática DESLIGADA (excedente custaria US$ 0,18/min). Um Reels ~1.600 créditos. Antes de gerar voz, dizer ao dono
+  quantos caracteres vai usar; se passar da cota, NÃO gerar. Corrigir só a frase errada (nunca regerar tudo). Meta, GitHub e trilha: grátis.
 - **Conferir antes de entregar**: quadro de cada cena (número, legenda, crédito) e o quadro final com o endereço.
 - **Sempre buscar mais informação**: ler o texto inteiro (det/, nota oficial, legenda do órgão) antes de escrever;
   conferir que a quantidade é do fato do dia (nada de origem da investigação, balanço ou caso antigo) e que a foto
