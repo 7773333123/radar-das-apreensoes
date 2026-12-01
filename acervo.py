@@ -45,7 +45,10 @@ TMP = Path(os.environ.get('RUNNER_TEMP', '/tmp'))
 
 
 def sh(*cmd, check=True, captura=False):
+    t0 = time.time()
     r = subprocess.run(cmd, cwd=RAIZ, text=True, capture_output=captura)
+    if cmd and cmd[0] == sys.executable:  # tempo de cada etapa da gravação (01/12/2026: rodada lenta)
+        print(f'[tempo] {" ".join(cmd[1:])[:60]}: {time.time() - t0:.0f} s', flush=True)
     if check and r.returncode:
         raise RuntimeError(f'falhou: {" ".join(cmd)}\n{r.stderr if captura else ""}')
     return r
