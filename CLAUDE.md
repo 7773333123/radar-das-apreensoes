@@ -113,7 +113,10 @@ Regras definidas pelo dono do site. Valem para a coleta, a geração do site e q
   (`assets/core.js` `buscarDados`, `api/pagina.js` `PAGES`; se o Pages falhar, usa a cópia da Vercel). Desde 01/12/2026
   (Vercel pausou o projeto no teto de gasto) a Vercel SÓ publica quando muda o que ela serve: páginas da raiz, assets/,
   img/, api/, scripts/, vercel.json, package*.json (`DO_SITE` em `scripts/vercel-ignorar.js`); Python, workflows,
-  testes, regras e dados nunca publicam. Arquivo novo de dados/estado das
+  testes, regras e dados nunca publicam.
+  **Só as páginas na Vercel** (01/12/2026, armazenamento das publicações chegou a US$ 141): o build
+  (`scripts/baixar-dados.js`) põe em public/ só páginas, assets/ e img/ (~6 MB); notícias vêm só do GitHub Pages
+  (cópia de reserva na Vercel só com a variável `RADAR_DADOS_NA_VERCEL=1`). Arquivo novo de dados/estado das
   coletas (ex.: `capas_ia.json`, `revisao_titulos.json`) TEM de entrar em `SO_DADOS`, senão cada rodada vira publicação
   (foi o que elevou o gasto a US$ 107 em 24-25/11). Build na máquina padrão (mais barata).
 - **Site no ar nunca fica parado** (24/11/2026): no conflito de gravação entre coletas, grava-se o acervo mesclado
