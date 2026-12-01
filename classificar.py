@@ -22,7 +22,7 @@ CATEGORIAS = [
 REGRAS = [re.compile(r, re.I) for r in [
     # 0 drogas
     r'\bdrogas?\b|tr[aá]fico de drogas|\btraficantes?\b|\btr[aá]fico\b(?! de (?:animais|pessoas|armas|influ[eê]ncia|[oó]rg[ãa]os))|'
-    r'coca[ií]na|maconha|entorpecent|\bcrack\b|haxixe|skunk|cannabis|ecstasy|\blsd\b|pasta base|'
+    r'coca[ií]na|folhas? de coca|maconha|entorpecent|\bcrack\b|haxixe|skunk|cannabis|ecstasy|\blsd\b|pasta base|'
     r'\bpinos?\b|papelotes?|tabletes?|lança-perfume|\bk9\b|metanfetamina|\bmdma\b|sint[ée]tic[oa]s?\b',
     # 1 armas
     r'\barmas?\b|armamentos?|fuzil|fuzis|pistolas?|rev[oó]lver|rev[oó]lveres|\bmuni[çc][ãaõo]|cartuchos?|'
@@ -57,7 +57,9 @@ FORTE = re.compile(
     r'tr[aá]fico de drogas|lavagem de dinheiro|bloqueio de bens|sequestro de bens|garimpo ilegal|'
     r'desmanche|ponto de (?:venda de drogas|tr[aá]fico)|boca de fumo|estufa de maconha|p[ée]s de maconha|'
     r'tabletes|papelotes|pinos de|(?:encontr|localiz|achad|flagr)\w* (?:\w+ )?(?:armas?|drogas?|fuzil|fuzis|muni[çc](?:[ãa]o|[õo]es))|'
-    r'canetas? emagrecedoras?', re.I)
+    r'canetas? emagrecedoras?|'
+    # 01/12/2026: "caminhão com 65 mil maços de cigarros", "160 kg de folhas de coca", "porte ilegal de arma" ficavam fora.
+    r'ma[çc]os de cigarros?|caixas de cigarros?|pacotes de cigarros?|folhas? de coca|porte ilegal de armas?', re.I)
 MEDIO = re.compile(
     r'tr[aá]fic|\bdrogas?\b|\barmas?\b|armament|opera[çc][ãa]o|mandados?|flagrante|fac[çc][ãa]o|quadrilha|'
     r'organiza[çc][ãa]o criminosa|cigarros?|medicamentos?|anabolizante|madeira|pescado|animais silvestres|'
@@ -247,6 +249,8 @@ def categorias(titulo, texto=''):
 
 if __name__ == '__main__':
     casos = [
+        ('Motorista foge e abandona caminhão com 65 mil maços de cigarros em Rondônia', 3),  # [3, 2]: o gerador põe veículo por último
+        ('Três bolivianas são presas com quase 160 kg de folhas de coca na Anhanguera', 0),
         ('Caso Genivaldo: TRF5 mantém condenações de ex-PRFs a até 28 anos', None),
         ('STJ nega habeas corpus a traficante preso com 500 kg de cocaína', None),
         ('STF julga recurso sobre apreensão de celulares', None),
