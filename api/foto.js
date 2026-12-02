@@ -1,6 +1,6 @@
 // /api/foto?i=<id>: foto principal da matéria original (miniatura das listas para notícias ainda
 // sem foto). Redireciona para a imagem do veículo; cache de 7 dias na Vercel.
-const { carregar, noticiaCompleta } = require('./pagina.js');
+const { noticiaCompleta, NO_WORKER } = require('./pagina.js');
 const { lerNoticia } = require('./_extrair.js');
 
 module.exports = async (req, res) => {
@@ -14,10 +14,11 @@ module.exports = async (req, res) => {
   }
   const i = Number(q.get('i'));
   let item = null;
-  try { await carregar(req); item = Number.isFinite(i) && ((await noticiaCompleta(i)) || {}).n; } catch (e) { console.error(e); }
+  try { item = Number.isFinite(i) && ((await noticiaCompleta(i)) || {}).n; } catch (e) { console.error(e); }
   try {
     if (!item || item.sf) throw new Error('id');  // sf: a foto da fonte tem marca d'água
     if (item.img) { res.statusCode = 302; res.setHeader('Location', item.img); res.setHeader('Cache-Control', 'public, s-maxage=604800'); return res.end(); }
+    if (NO_WORKER) throw new Error('sem foto');  // Cloudflare grátis: sem leitura da matéria na hora
     const r = await lerNoticia(item, item.u);
     if (!r || !r.img) throw new Error('sem foto');
     res.statusCode = 302;
