@@ -34,6 +34,7 @@ jobs:
         run: |
           for host in radardasapreensoes.com.br www.radardasapreensoes.com.br; do
             echo "$host central.js: corteRod=$(curl -sS "https://$host/assets/central.js?t=$(date +%s)" | grep -c corteRod) frHojeRel=$(curl -sS "https://$host/assets/central.js" | grep -c frHojeRel)"
+            echo "capa: $(curl -sS "https://$host/?t=$(date +%s)" | grep -o 'assets/central.js[^"]*')"
             curl -sSI "https://$host/assets/central.js" | grep -iE '^(cache-control|etag|cf-cache-status|age)' || true
           done
           for f in feed-recente.json feed.json; do
