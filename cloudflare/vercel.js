@@ -1,7 +1,29 @@
 // Cloudflare Pages Functions (01/12/2026: saída da Vercel, custo zero). Roda as funções de api/ (escritas no formato
 // da Vercel: req/res do Node) sem reescrevê-las: monta um req/res equivalente e devolve um Response.
 // Cada rota em functions/ só chama rodar(handler, contexto, urlInterna).
+// Cache da borda (02/12/2026, Search Console: "o host teve problemas" e o Google reduziu o rastreamento de ~8 mil para
+// ~1,5 mil páginas/dia). Resposta de função NÃO entra sozinha no cache da Cloudflare: sem isto, cada acesso (inclusive
+// do Google) remontava a página baixando o feed do GitHub Pages. Agora GET com s-maxage fica guardado na borda
+// (Cache API, gratuita) e a próxima visita recebe a cópia na hora. Falha do cache nunca derruba a página.
 export async function rodar(handler, contexto, urlInterna) {
+  const { request } = contexto;
+  const cache = request.method === 'GET' && typeof caches !== 'undefined' ? caches.default : null;
+  if (cache) {
+    try { const guardada = await cache.match(request); if (guardada) return guardada; } catch { /* sem cache */ }
+  }
+  const resposta = await montar(handler, contexto, urlInterna);
+  const cc = resposta.headers.get('Cache-Control') || '';
+  if (cache && resposta.status === 200 && /s-maxage=\d+/.test(cc) && !resposta.headers.has('Set-Cookie')) {
+    const guardar = resposta.clone();
+    const h = new Headers(guardar.headers);
+    h.set('Cache-Control', `public, max-age=${cc.match(/s-maxage=(\d+)/)[1]}`);
+    const tarefa = cache.put(request, new Response(guardar.body, { status: 200, headers: h })).catch(() => {});
+    if (contexto.waitUntil) contexto.waitUntil(tarefa);
+  }
+  return resposta;
+}
+
+async function montar(handler, contexto, urlInterna) {
   const { request, env } = contexto;
   if (typeof process !== 'undefined' && process.env && env) {
     for (const [k, v] of Object.entries(env)) if (typeof v === 'string') process.env[k] = v;
