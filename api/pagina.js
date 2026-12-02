@@ -4,6 +4,8 @@
 // Lê feed.json, feed_links.json e det/ publicados pelo próprio site (por HTTP, com cache).
 
 const SITE = 'https://www.radardasapreensoes.com.br';
+// ?v=<versão dos assets>, gravada na publicação (scripts/baixar-dados.js): código novo = endereço novo no navegador.
+const VA = (() => { try { const v = require('./versao-assets.js'); return v ? `?v=${v}` : ''; } catch { return ''; } })();
 const ESTADOS = {
   AC: 'Acre', AL: 'Alagoas', AP: 'Amapá', AM: 'Amazonas', BA: 'Bahia', CE: 'Ceará', DF: 'Distrito Federal',
   ES: 'Espírito Santo', GO: 'Goiás', MA: 'Maranhão', MT: 'Mato Grosso', MS: 'Mato Grosso do Sul', MG: 'Minas Gerais',
@@ -261,9 +263,9 @@ ${indexar ? '' : '<meta name="robots" content="noindex">'}
 <meta property="og:title" content="${esc(titulo)}"><meta property="og:description" content="${esc(descricao)}"><meta property="og:url" content="${SITE}${canonico}">
 <meta property="og:image" content="${esc(og)}"><meta property="og:locale" content="pt_BR"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff"><link rel="icon" href="/favicon.ico?v=3" sizes="48x48"><link rel="icon" href="/img/icone-192.png?v=3" type="image/png" sizes="192x192"><link rel="icon" href="/img/favicon.svg?v=3" type="image/svg+xml"><link rel="icon" href="/img/favicon-32.png?v=3" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=3"><link rel="manifest" href="/site.webmanifest">
-<link rel="preload" href="/assets/fonts/source-serif-4.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/radar.css">
+<link rel="preload" href="/assets/fonts/source-serif-4.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/radar.css${VA}">
 ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, '\\u003c')}</script>` : ''}
-<script type="module" src="/assets/pagina.js"></script><script src="/assets/dono.js"></script><script defer src="/assets/visita.js"></script><script defer src="/_vercel/insights/script.js"></script></head>
+<script type="module" src="/assets/pagina.js${VA}"></script><script src="/assets/dono.js${VA}"></script><script defer src="/assets/visita.js${VA}"></script><script defer src="/_vercel/insights/script.js"></script></head>
 <body data-pagina="estatica">${cabecalho(atual)}<main id="conteudo" class="wrap" tabindex="-1">${corpo}</main>${RODAPE}</body></html>`;
 }
 

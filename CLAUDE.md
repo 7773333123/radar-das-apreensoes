@@ -158,3 +158,7 @@ Regras definidas pelo dono do site. Valem para a coleta, a geração do site e q
   função só repassa; a notícia lê só `nt/<i % 2048>.json` (`escreverLotesNt`: entrada, campos completos e 4 relacionadas;
   substitui `det/`; o leitor do site usa o mesmo lote). Na Cloudflare não se lê a matéria original na hora (`NO_WORKER`).
   Página nova de função: montar pronta no build, nunca carregar `feed.json` na função.
+- **Código novo chega na hora ao celular** (02/12/2026: a capa no celular ficou com o código velho; a Cloudflare manda o
+  navegador guardar assets/ por 4 h, acima do `max-age=0` do `_headers`). A publicação põe `?v=<hash dos assets>` em todo
+  JS/CSS das páginas, nos imports entre módulos e em `api/pagina.js` (`versionarAssets` em `scripts/baixar-dados.js`,
+  `api/versao-assets.js`). Asset novo referenciado de outro jeito TEM de entrar nessa troca.
