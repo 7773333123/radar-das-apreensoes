@@ -30,6 +30,16 @@ jobs:
               head -c 160 /tmp/corpo | tr '\n' ' '; echo
             done
           done
+      - name: Versão da capa no ar e idade do feed
+        run: |
+          for host in radardasapreensoes.com.br www.radardasapreensoes.com.br; do
+            echo "$host central.js: corteRod=$(curl -sS "https://$host/assets/central.js?t=$(date +%s)" | grep -c corteRod) frHojeRel=$(curl -sS "https://$host/assets/central.js" | grep -c frHojeRel)"
+            curl -sSI "https://$host/assets/central.js" | grep -iE '^(cache-control|etag|cf-cache-status|age)' || true
+          done
+          for f in feed-recente.json feed.json; do
+            curl -sS "https://7773333123.github.io/radar-das-apreensoes/$f" | python3 -c 'import json,sys; d=json.load(sys.stdin); n=d["noticias"]; print("'$f'", d.get("atualizado_em"), len(n), max(x.get("d","") for x in n))'
+            curl -sSI "https://7773333123.github.io/radar-das-apreensoes/$f" | grep -iE '^(cache-control|last-modified|age)' || true
+          done
       - name: Atraso da faixa Agora (coleta x site no ar)
         run: |
           # Desde 25/11/2026 o site lê as notícias do GitHub Pages (a Vercel publica só código).
