@@ -419,7 +419,13 @@ async function paginaNoticia(i, novo = false) {
   } else {
     const trecho = t.tr && t.tr.length > (n.r || '').length ? t.tr : n.r;
     const pct = t.tr && t.tt ? Math.min(100, Math.max(1, Math.round((t.tr.length / t.tt) * 100))) : 0;
-    if (trecho) {
+    if (trecho && t.trf && trecho === t.tr) {
+      // Trecho de outra fonte da mesma notícia (a exibida ainda sem texto): crédito e link dela (gerar_feed_site).
+      const lk = /^https?:\/\//.test(t.tru || '') ? t.tru : '';
+      fonte = `<section class="bloco fonte-card"><header class="bloco-cab"><h2>O que diz a fonte</h2><p><strong>${esc(t.trf)}</strong></p></header>` +
+        `<blockquote class="reader-quote">${paragrafos(trecho)}</blockquote><footer class="fonte-pe"><span>Trecho da reportagem de ${esc(t.trf)}, reproduzido com crédito.</span>` +
+        `${lk ? `<a class="btn" href="${esc(lk)}" target="_blank" rel="noopener noreferrer">Ler a reportagem completa em ${esc(t.trf)} ↗</a>` : botao}</footer></section>`;
+    } else if (trecho) {
       fonte = `<section class="bloco fonte-card">${cab('O que diz a fonte')}<blockquote class="reader-quote">${paragrafos(trecho)}</blockquote>` +
         `<footer class="fonte-pe"><span>${t.tr ? `Trecho da reportagem${pct ? `, cerca de ${pct}% do texto original` : ''}, reproduzido com crédito.` : 'Resumo publicado pelo veículo, reproduzido com crédito.'}</span>${botao}</footer></section>`;
     } else if (botao) {
