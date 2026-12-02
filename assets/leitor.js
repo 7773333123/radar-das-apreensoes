@@ -196,6 +196,13 @@ export function iniciarLeitor(ctx, { aoFechar } = {}) {
     const resumo = t?.r || n.resumo || '';
     const bruto = t?.tr && t.tr.length > resumo.length ? t.tr : resumo;
     const trecho = fimDeFrase(bruto);
+    // Trecho emprestado de outra fonte da mesma notícia (trf/tru, gerar_feed_site): crédito e link dela.
+    if (t?.trf && bruto === t.tr) {
+      const lk = urlSegura(t.tru || '');
+      return `<section class="bloco fonte-card"><header class="bloco-cab"><h2>O que diz a fonte</h2><p><strong>${esc(t.trf)}</strong></p></header>` +
+        `<blockquote class="reader-quote">${paragrafos(trecho)}</blockquote><footer class="fonte-pe"><span>Trecho da reportagem de ${esc(t.trf)}, reproduzido com crédito.</span>` +
+        `${lk ? `<a class="btn" href="${esc(lk)}" target="_blank" rel="noopener noreferrer">Ler a reportagem completa em ${esc(t.trf)} ↗</a>` : link}</footer></section>`;
+    }
     if (!trecho) return n.url ? `<section class="bloco fonte-card">${cab('O que diz a fonte')}<footer class="fonte-pe"><span>O trecho da reportagem ainda está sendo preparado. O texto completo e as fotos estão no site de origem.</span>${link}</footer></section>` : '';
     const pct = t?.tr && t?.tt ? Math.min(100, Math.max(1, Math.round((t.tr.length / t.tt) * 100))) : 0;
     return `<section class="bloco fonte-card">${cab('O que diz a fonte')}<blockquote class="reader-quote">${paragrafos(trecho)}</blockquote>` +

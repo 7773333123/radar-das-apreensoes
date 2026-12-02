@@ -21,6 +21,9 @@ Regras definidas pelo dono do site. Valem para a coleta, a geração do site e q
   arredondado, detalhe a mais) são ajuste da mesma informação: publica-se UMA notícia, nunca duas.
 - **Trecho da reportagem (imprensa sem licença livre): alvo 70% do texto (faixa 65-75%, dono 01/12/2026)**, sempre no fim
   de uma frase (`ler_materias.trecho_de_abertura`); matéria livre/oficial: texto integral.
+  **"O que diz a fonte" nunca vazio** (dono, 02/12/2026): se a versão exibida ainda não tem trecho nem texto integral (ex.: nota
+  oficial ainda não lida), usa o trecho de OUTRA fonte da mesma notícia, com o crédito e o link dela (`trf`/`tru` em
+  `gerar_feed_site.py`; `fonteHTML` em `assets/leitor.js` e `api/pagina.js`).
 - **PADRÃO da página inicial: só notícias com a data do dia** (horário de Brasília), 21/11/2026: destaques,
   Fronteira, Em alta e editorias (editoria sem notícia hoje não aparece). Exceção (22/11/2026): a Fronteira com
   menos de 3 notícias do dia completa com as dos dias anteriores (as de hoje primeiro), para não ficar vazia. A véspera só entra enquanto o dia

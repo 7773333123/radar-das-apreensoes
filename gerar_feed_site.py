@@ -983,6 +983,26 @@ def main():
     if os.environ.get('RADAR_DUMP_ITENS'):  # diagnóstico: itens antes do agrupamento (motor de evidências)
         Path(os.environ['RADAR_DUMP_ITENS']).write_text(json.dumps(saida, ensure_ascii=False, default=list), encoding='utf-8')
     saida, removidas = agrupar_duplicatas(saida)
+    # "O que diz a fonte" nunca vazio (dono, 02/12/2026: Operação Terra do Nunca com o quadro vazio): a versão exibida
+    # (ex.: nota oficial ainda não lida) sem trecho nem texto integral usa o trecho de OUTRA fonte da mesma notícia, com
+    # o crédito e o link dela (trf/tru). Quando a exibida for lida, o trecho dela volta a valer.
+    emprestados = 0
+    for it in saida:
+        d = detalhes.setdefault(it['i'] % LOTES, {}).setdefault(str(it['i']), {})
+        if d.get('tr') or it.get('x'):
+            continue
+        for o in it.get('o') or []:
+            if len(o) < 3 or not isinstance(o[2], int):
+                continue
+            od = detalhes.get(o[2] % LOTES, {}).get(str(o[2])) or {}
+            if od.get('tr'):
+                d['tr'], d['trf'], d['tru'] = od['tr'], o[0], o[1] or ''
+                if od.get('tt'):
+                    d['tt'] = od['tt']
+                it['_tr'] = 1
+                emprestados += 1
+                break
+    print(f'Trecho de outra fonte da mesma notícia (exibida ainda sem texto): {emprestados}')
     # Relatório do auditor: pares em dúvida (não juntados), para revisão periódica.
     from duplicatas import SUSPEITAS, JUNTADAS
     # Fila do juiz: primeiro os pares com notícia em espera (até 6 h), depois os dos últimos 3
