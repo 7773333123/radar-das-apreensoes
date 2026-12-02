@@ -29,10 +29,11 @@ const compartilharHTML = (n) => {
     `<button type="button" class="share-btn" data-compartilhar="${esc(comOrigem(link, 'celular'))}" data-titulo="${esc(n.titulo)}">Compartilhar</button></div>`;
 };
 const detalhesCache = new Map();
+// Lotes pequenos nt/<i % 2048>.json (02/12/2026; mesmo NT de api/pagina.js): {n, t}; t = campos completos (antes det/).
 const carregarDetalhe = (i) => {
-  const lote = Number(i) % 256; // mesmo LOTES de gerar_feed_site.py
-  if (!detalhesCache.has(lote)) detalhesCache.set(lote, buscarDados(`det/${lote}.json`).then((r) => (r.ok ? r.json() : {})).catch(() => ({})));
-  return detalhesCache.get(lote).then((d) => d[String(i)] || {});
+  const lote = Number(i) % 2048;
+  if (!detalhesCache.has(lote)) detalhesCache.set(lote, buscarDados(`nt/${lote}.json`).then((r) => (r.ok ? r.json() : {})).catch(() => ({})));
+  return detalhesCache.get(lote).then((d) => (d[String(i)] || {}).t || {});
 };
 let linksPromise = null;
 const carregarLinks = () => (linksPromise ??= buscarDados('feed_links.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})));

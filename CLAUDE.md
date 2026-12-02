@@ -147,3 +147,9 @@ Regras definidas pelo dono do site. Valem para a coleta, a geração do site e q
   para ~1,5 mil por dia e as aparições no Google caíram junto): resposta de função não entra sozinha no cache da Cloudflare,
   então `cloudflare/vercel.js` (`rodar`) guarda na Cache API todo GET 200 com `s-maxage` e devolve a cópia nas visitas seguintes.
   Página nova de função TEM de mandar `s-maxage` para ficar rápida.
+- **Cloudflare grátis = 10 ms de processamento por acesso** (02/12/2026: e-mail "Workers CPU limit exceeded", 1.000+
+  falhas/dia; NUNCA fazer upgrade). Função nunca lê o feed inteiro: estado, cidade, categoria, relatórios, ranking e
+  sitemaps são montados em `scripts/baixar-dados.js` (`montarPaginasProntas`, publicados no GitHub Pages em `html/`) e a
+  função só repassa; a notícia lê só `nt/<i % 2048>.json` (`escreverLotesNt`: entrada, campos completos e 4 relacionadas;
+  substitui `det/`; o leitor do site usa o mesmo lote). Na Cloudflare não se lê a matéria original na hora (`NO_WORKER`).
+  Página nova de função: montar pronta no build, nunca carregar `feed.json` na função.

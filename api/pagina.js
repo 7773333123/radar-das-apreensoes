@@ -32,9 +32,64 @@ function base(req, local = false) {
   const h = req && req.headers ? String(req.headers['x-forwarded-host'] || req.headers.host || '') : '';
   return /^[a-z0-9.-]+(:\d+)?$/i.test(h) && !/^localhost|^127\./.test(h) ? `https://${h}` : SITE;
 }
+// Arquivo local (montagem das páginas prontas em scripts/baixar-dados.js, RADAR_DADOS_BASE=<pasta>): lê do disco.
+const FS = typeof process !== 'undefined' && process.getBuiltinModule ? process.getBuiltinModule('fs') : null;
 async function buscarJSON(url, opcoes = {}) {
+  if (url.startsWith('/') && FS) {
+    try { return new Response(FS.readFileSync(url.split('?')[0]), { headers: { 'Content-Type': 'application/json' } }); } catch { return new Response('', { status: 404 }); }
+  }
   const r = await fetch(url, { ...opcoes, signal: AbortSignal.timeout(9000) });
   return r;
+}
+// CLOUDFLARE GRÁTIS = 10 ms de processamento por acesso (02/12/2026: "Workers CPU limit exceeded", 1.000+ vezes/dia).
+// Ler o feed inteiro (dezenas de MB) estoura o limite e a página quebra. Na Cloudflare:
+//  - estado, cidade, categoria, relatórios, ranking e sitemaps vêm PRONTOS do GitHub Pages (html/, montados em
+//    scripts/baixar-dados.js a cada publicação dos dados): a função só repassa o arquivo;
+//  - a notícia lê só o seu lote em nt/<i % NT>.json (~40 notícias, com as relacionadas já escolhidas);
+//  - nada de ler a matéria original na hora (análise de HTML também estoura o limite).
+const NO_WORKER = typeof navigator !== 'undefined' && navigator.userAgent === 'Cloudflare-Workers';
+const NT = 2048;
+const baseDados = () => (process.env.RADAR_DADOS_BASE ? process.env.RADAR_DADOS_BASE.replace(/\/$/, '') : PAGES);
+const lotesNt = new Map();
+async function loteNt(i, novo = false) {
+  const k = i % NT;
+  const g = lotesNt.get(k);
+  if (g && !novo && Date.now() - g.t < VALIDADE) return g.p;
+  if (lotesNt.size >= 64 && !g) lotesNt.delete(lotesNt.keys().next().value);
+  // objeto = lote; null = ainda não há lotes publicados; undefined = falha (tenta o caminho antigo)
+  const p = buscarJSON(`${baseDados()}/nt/${k}.json`).then((r) => (r.ok ? r.json() : r.status === 404 ? null : undefined)).catch(() => undefined);
+  lotesNt.set(k, { t: Date.now(), p });
+  return p;
+}
+async function noticiaDoLote(i, novo = false, salto = 0) {
+  const s = await loteNt(i, novo);
+  if (!s) return s;
+  const e = s[String(i)];
+  if (!e) return false;
+  if (e.a && salto < 2) return noticiaDoLote(e.a, novo, salto + 1);
+  const n = { ...e.n }, t = e.t || {};
+  if (t.u) n.u = t.u;
+  if (t.r) n.r = t.r;
+  if (t.o) n.o = t.o;
+  return { n, t, rel: e.rel || [], cats: s._c };
+}
+// As páginas prontas já foram publicadas? (marcador: html/relatorios.html; guardado por 5 min)
+let prontas = null;
+async function temProntas() {
+  if (!prontas || Date.now() - prontas.t > VALIDADE) {
+    prontas = { t: Date.now(), p: buscarJSON(`${baseDados()}/html/relatorios.html`, { method: 'HEAD' }).then((r) => r.ok).catch(() => false) };
+  }
+  return prontas.p;
+}
+// Página pronta no GitHub Pages: html/<caminho>.html (caminho = endereço canônico sem a barra inicial).
+async function paginaPronta(caminho) {
+  if (!/^[A-Za-z0-9][A-Za-z0-9/_.-]*$/.test(caminho) || caminho.includes('..')) return { status: 404 };
+  try {
+    const r = await buscarJSON(`${baseDados()}/html/${caminho}${/\.xml$/.test(caminho) ? '' : '.html'}`);
+    if (r.status === 404) return { status: 404 };
+    if (!r.ok) return null;
+    return { status: 200, corpo: await r.text() };
+  } catch { return null; }
 }
 async function carregar(req) {
   if (cache && Date.now() - cache.t < VALIDADE) return cache;
@@ -117,7 +172,11 @@ async function buscarNoticia(i) {
 }
 // Notícia com os campos completos (link original, resumo inteiro, links das outras fontes),
 // que o feed publicado deixa em det/.
-async function noticiaCompleta(i) {
+async function noticiaCompleta(i, novo = false) {
+  const lote = await noticiaDoLote(i, novo);
+  if (lote) return lote;
+  if (lote === false) return null;
+  await carregar(null);  // sem lotes publicados ainda: caminho antigo (feed inteiro)
   const n = await buscarNoticia(i);
   if (!n) return null;
   const t = await detalhe(i);
@@ -168,6 +227,10 @@ const qtd = (v, u) => (u === 'kg' ? (v >= 1000 ? `${num(v / 1000, 1)} t` : `${nu
 const corta = (t, n) => (t.length > n ? t.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : t);
 const paragrafos = (t) => String(t || '').split(/\n{2,}/).filter((p) => p.trim()).map((p) => `<p class="reader-text">${esc(p.trim())}</p>`).join('');
 
+// Nomes das editorias sem carregar o feed (a notícia na Cloudflare lê só o seu lote, que traz _c).
+const CATS_PADRAO = ['Drogas e entorpecentes', 'Armas e munições', 'Contrabando e descaminho', 'Veículos', 'Dinheiro e valores',
+  'Crimes ambientais', 'Medicamentos e produtos', 'Operações patrimoniais', 'Outras apreensões'];
+const categorias = () => (cache && cache.feed.categorias) || CATS_PADRAO;
 function cabecalho(atual) {
   const nav = [['/', 'Notícias'], ['/observatorio', 'Observatório'], ['/relatorios', 'Relatórios']];
   return `<a class="skip" href="#conteudo">Pular para o conteúdo</a>
@@ -178,7 +241,7 @@ function cabecalho(atual) {
 <a class="ig-top" href="https://www.instagram.com/radardasapreensoes/" target="_blank" rel="noopener noreferrer" aria-label="Siga o Radar das Apreensões no Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.2c3.2 0 3.6 0 4.8.1 3.3.1 4.8 1.7 4.9 4.9.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 3.2-1.7 4.8-4.9 4.9-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-3.3-.1-4.8-1.7-4.9-4.9C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8C2.4 3.9 3.9 2.4 7.2 2.3 8.4 2.2 8.8 2.2 12 2.2zm0 4.7a5.1 5.1 0 1 0 0 10.2 5.1 5.1 0 0 0 0-10.2zm0 8.4a3.3 3.3 0 1 1 0-6.6 3.3 3.3 0 0 1 0 6.6zm5.3-9.8a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z"/></svg><span>Siga</span></a>
 <form class="searchbox" action="/" method="get" role="search" id="formBuscaPagina"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
 <label class="sr" for="buscaTopo">Pesquisar notícias</label><input type="search" id="buscaTopo" name="q" placeholder="Buscar" autocomplete="off" enterkeyhint="search"></form>
-</div><nav class="wrap sections" aria-label="Tipos de apreensão">${dados().feed.categorias.slice(0, 8).map((c, k) =>
+</div><nav class="wrap sections" aria-label="Tipos de apreensão">${categorias().slice(0, 8).map((c, k) =>
     `<a href="/categoria/${SLUG_CAT[k]}">${esc(c)}</a>`).join('')}</nav></header>`;
 }
 const IG_CARD = '<a class="ig-card" href="https://www.instagram.com/radardasapreensoes/" target="_blank" rel="noopener noreferrer"><span class="ig-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.2c3.2 0 3.6 0 4.8.1 3.3.1 4.8 1.7 4.9 4.9.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 3.2-1.7 4.8-4.9 4.9-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-3.3-.1-4.8-1.7-4.9-4.9C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8C2.4 3.9 3.9 2.4 7.2 2.3 8.4 2.2 8.8 2.2 12 2.2zm0 4.7a5.1 5.1 0 1 0 0 10.2 5.1 5.1 0 0 0 0-10.2zm0 8.4a3.3 3.3 0 1 1 0-6.6 3.3 3.3 0 0 1 0 6.6zm5.3-9.8a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z"/></svg></span><span class="ig-tx"><b>Siga o Radar no Instagram</b><small>As maiores apreensões do dia em vídeo · @radardasapreensoes</small></span><span class="ig-btn">Seguir</span></a>';
@@ -294,6 +357,7 @@ function kpis(itens) {
 // ---------- páginas ----------
 // Notícia ainda sem trecho ou sem fotos da matéria: lê o original na hora (até 4,5 s).
 async function completar(n, t) {
+  if (NO_WORKER) return t;
   const falta = !(Array.isArray(t.p) && t.p.length) && !t.tr;
   const poucasFotos = !n.sf && !(Array.isArray(t.g) && t.g.length > 1);  // sf: foto da fonte tem marca d'água
   if (!falta && !poucasFotos) return t;
@@ -319,12 +383,11 @@ function compartilharHTML(n) {
     `<button type="button" class="share-btn" data-compartilhar="${esc(origem('celular'))}" data-titulo="${esc(n.t)}">Compartilhar</button></div>`;
 }
 
-async function paginaNoticia(i) {
-  const { feed } = dados();
-  const comp = await noticiaCompleta(i);
+async function paginaNoticia(i, novo = false) {
+  const comp = await noticiaCompleta(i, novo);
   if (!comp) return null;
   const { n } = comp;
-  const cats = feed.categorias;
+  const cats = comp.cats || dados().feed.categorias;
   const t = await completar(n, comp.t);
   const url = urlOk(n.u) || urlOk(t._u || '');
   const d = data(n);
@@ -362,8 +425,7 @@ async function paginaNoticia(i) {
     }
   }
   // Relacionadas: mesmo estado e tipo, mais próximas no tempo.
-  const relacionadas = feed.noticias.filter((x) => x.i !== i && x.uf && x.uf === n.uf && (x.c || [])[0] === (n.c || [])[0])
-    .sort((a, b) => Math.abs(data(a) - d) - Math.abs(data(b) - d)).slice(0, 6);
+  const relacionadas = comp.rel || relacionadasDe(dados().feed.noticias, n);
   const descricao = corta((t.s || n.r || n.t).split('\n')[0], 160);
   const corpo = `<article class="artigo">${kicker(n, cats)}<h1 class="art-titulo">${esc(n.t)}</h1>
 <div class="meta">${esc(fmtData(d, true))} · ${n.fp ? 'Fonte primária: ' : ''}${esc(n.f || '')}${url ? ` · <a href="${esc(url)}" target="_blank" rel="noopener noreferrer">ver original ↗</a>` : ''}</div>
@@ -385,6 +447,12 @@ ${relacionadas.length ? `<div class="section-head"><h2>Mais de ${esc(cats[(n.c |
     publisher: { '@type': 'Organization', name: 'Radar das Apreensões', logo: { '@type': 'ImageObject', url: `${SITE}/img/icone-512.png` } },
   };
   return { html: pagina({ titulo: `${corta(n.t, 90)} | Radar das Apreensões`, descricao, canonico: urlNoticia(n), imagem: fotos[0], atual: 'Notícias', corpo, jsonld, indexar: indexavel(n) }), canonico: urlNoticia(n) };
+}
+
+function relacionadasDe(noticias, n) {
+  const d = data(n);
+  return noticias.filter((x) => x.i !== n.i && x.uf && x.uf === n.uf && (x.c || [])[0] === (n.c || [])[0])
+    .sort((a, b) => Math.abs(data(a) - d) - Math.abs(data(b) - d)).slice(0, 6);
 }
 
 // Mini-painel das páginas de estado e cidade (24/11/2026): números dos últimos 30 dias, posição do
@@ -697,31 +765,59 @@ function naoEncontrada() {
     corpo: '<header class="pg-head"><h1 class="art-titulo">Página não encontrada</h1><p class="dek">O endereço pode ter mudado. <a href="/">Voltar às notícias</a>.</p></header>' });
 }
 
+async function paginaAoVivo(tipo, id, u) {
+  if (tipo === 'estado') return paginaEstado(id.toUpperCase());
+  if (tipo === 'cidade') return paginaCidade(id.toUpperCase(), (u.searchParams.get('cidade') || '').toLowerCase());
+  if (tipo === 'categoria') return paginaCategoria(id.toLowerCase());
+  if (tipo === 'relatorios') return paginaRelatorios();
+  if (tipo === 'relatorio') return paginaRelatorio(id);
+  if (tipo === 'maiores') return paginaMaiores(id, (u.searchParams.get('uf') || '').toUpperCase());
+  return null;
+}
+
+// Endereços das páginas prontas (scripts/baixar-dados.js monta cada uma com o handler abaixo).
+function rotasProntas() {
+  const { indice } = dados();
+  const ano = new Date().getUTCFullYear();
+  const anos = Object.keys(indice?.anos || {}).filter((a) => a >= '2015' && a <= String(ano) && (indice.anos[a] || 0) >= 200);
+  if (!anos.includes(String(ano))) anos.push(String(ano));
+  return [
+    ...Object.keys(ESTADOS).map((uf) => `/api/pagina?tipo=estado&id=${uf}`),
+    ...cidades().map(([uf, c]) => `/api/pagina?tipo=cidade&id=${uf}&cidade=${slug(c)}`),
+    ...SLUG_CAT.map((c) => `/api/pagina?tipo=categoria&id=${c}`),
+    '/api/pagina?tipo=relatorios',
+    ...meses().map(([ym]) => `/api/pagina?tipo=relatorio&id=${ym}`),
+    ...anos.flatMap((a) => ['', ...Object.keys(ESTADOS)].map((uf) => `/api/pagina?tipo=maiores&id=${a}${uf ? '&uf=' + uf : ''}`)),
+  ];
+}
+
 module.exports = async (req, res) => {
   const u = new URL(req.url, SITE);
   const tipo = u.searchParams.get('tipo');
   const id = u.searchParams.get('id') || '';
   let r = null;
   try {
-    await carregar(req);
-    if (tipo === 'noticia') {
+    if (tipo === 'institucional') r = paginaInstitucional(id);
+    else if (tipo === 'noticia') {
       const i = Number((id.match(/^\d+/) || [''])[0]);
       r = await paginaNoticia(i);
-      // Notícia nova (já na faixa Agora) que o feed guardado nesta instância ainda não tem:
-      // relê o feed.json uma vez antes de responder "não encontrada".
-      if (!r && cache && Date.now() - cache.t > 30e3) {
-        cache.t = 0;
-        await carregar(req);
-        r = await paginaNoticia(i);
-      }
+      // Notícia nova (já na faixa Agora) que o lote guardado nesta instância ainda não tem: relê uma vez.
+      if (!r) r = await paginaNoticia(i, true);
+    } else if (NO_WORKER && !process.env.RADAR_PAGINAS_AO_VIVO) {
+      const ano = new Date().getUTCFullYear();
+      const uf = (u.searchParams.get('uf') || '').toUpperCase();
+      const caminho = tipo === 'estado' ? `estado/${id.toUpperCase()}`
+        : tipo === 'cidade' ? `cidade/${id.toUpperCase()}/${(u.searchParams.get('cidade') || '').toLowerCase()}`
+          : tipo === 'categoria' ? `categoria/${id.toLowerCase()}` : tipo === 'relatorios' ? 'relatorios'
+            : tipo === 'relatorio' ? `relatorio/${id}` : tipo === 'maiores' ? `maiores-apreensoes/${id || ano}${uf ? '/' + uf : ''}` : '';
+      const p = caminho ? await paginaPronta(caminho) : { status: 404 };
+      if (p && p.status === 200) r = { html: p.corpo, canonico: '/' + caminho };
+      // Pages fora do ar, ou páginas prontas ainda não publicadas (transição): monta na hora.
+      else if (!p || !(await temProntas())) { await carregar(req); r = await paginaAoVivo(tipo, id, u); }
+    } else {
+      await carregar(req);
+      r = await paginaAoVivo(tipo, id, u);
     }
-    else if (tipo === 'estado') r = paginaEstado(id.toUpperCase());
-    else if (tipo === 'cidade') r = paginaCidade(id.toUpperCase(), (u.searchParams.get('cidade') || '').toLowerCase());
-    else if (tipo === 'categoria') r = paginaCategoria(id.toLowerCase());
-    else if (tipo === 'relatorios') r = paginaRelatorios();
-    else if (tipo === 'relatorio') r = await paginaRelatorio(id);
-    else if (tipo === 'maiores') r = await paginaMaiores(id, (u.searchParams.get('uf') || '').toUpperCase());
-    else if (tipo === 'institucional') r = paginaInstitucional(id);
   } catch (e) {
     console.error(e);
     res.statusCode = 500;
@@ -744,6 +840,11 @@ module.exports.carregar = carregar;
 module.exports.noticiaCompleta = noticiaCompleta;
 module.exports.urlNoticia = urlNoticia;
 module.exports.indexavel = indexavel;
+module.exports.rotasProntas = rotasProntas;
+module.exports.relacionadasDe = relacionadasDe;
+module.exports.paginaPronta = paginaPronta;
+module.exports.NO_WORKER = NO_WORKER;
+module.exports.NT = NT;
 module.exports.meses = meses;
 module.exports.SLUG_CAT = SLUG_CAT;
 module.exports.ESTADOS = ESTADOS;

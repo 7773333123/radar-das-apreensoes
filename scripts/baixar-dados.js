@@ -83,7 +83,7 @@ function enxugarParaNavegador(feed, recente) {
   // por ano e mês (filtros, Relatórios) e anos/ids.json diz em que ano está cada notícia.
   const corte = new Date(Date.now() - DIAS_FEED * 864e5).toISOString().slice(0, 10);
   const { noticias: todas, ...cabeca } = feed;
-  const recentes = [], porAno = {}, ids = {}, contAno = {}, contMes = {};
+  const recentes = [], porAno = {}, ids = {}, contAno = {}, contMes = {}, todasEnx = [];
   // Candidatos do ranking "Maiores apreensões do ano" (02/12/2026): arquivo pequeno para a página não
   // carregar o ano inteiro (anos/AAAA.json tem dezenas de MB; a função da Cloudflare tem pouca memória).
   const { candidatoRanking } = require('../api/pagina.js');
@@ -92,6 +92,7 @@ function enxugarParaNavegador(feed, recente) {
     const n = enxuto(todas[k]);
     todas[k] = null;  // libera a versão completa
     const d = n.d || '';
+    todasEnx.push(n);
     if (candidatoRanking(n)) (ranking[d.slice(0, 4)] ??= []).push({ i: n.i, t: n.t, d: n.d, uf: n.uf, rd: n.rd, q: n.q, no: (n.o || []).length });
     if (d >= '2000') {
       contAno[d.slice(0, 4)] = (contAno[d.slice(0, 4)] || 0) + 1;
@@ -119,25 +120,75 @@ function enxugarParaNavegador(feed, recente) {
   }
   console.log(`Feed para o navegador: ${(saida['feed.json'].length / 1e6).toFixed(1)} MB, ${recentes.length} notícias desde ${corte}; ` +
     `anos à parte: ${Object.keys(porAno).sort().join(', ')}`);
-  return { saida, extras };
+  return { saida, extras, todasEnx, categorias: cabeca.categorias };
 }
 
-// det/<lote>.json: junta o lote de todas as partes e os campos completos (extras), um lote por vez.
-function escreverDet(pastasDet, extras, destino) {
-  fs.mkdirSync(destino, { recursive: true });
-  const lotes = new Set(Object.keys(extras));
-  for (const p of pastasDet) for (const f of fs.readdirSync(p)) lotes.add(f);
-  for (const lote of lotes) {
+// LOTES DAS NOTÍCIAS (02/12/2026, Cloudflare grátis = 10 ms por acesso): nt/<i % NT>.json com, para cada notícia,
+// a entrada da lista (n), os campos completos (t, antes em det/) e as relacionadas já escolhidas (rel); versões unidas
+// apontam para a exibida (a). ~40 notícias por lote: a página da notícia e o leitor baixam e leem poucos KB.
+// Substitui det/<i % 256>.json (lotes de MB, pesados demais para a função e para o celular).
+function escreverLotesNt(pastasDet, extras, todasEnx, categorias, destino) {
+  const { NT } = require('../api/pagina.js');
+  const lotes = Array.from({ length: NT }, () => ({ _c: categorias }));
+  const porI = new Map(todasEnx.map((n) => [n.i, n]));
+  const curta = (x) => ({ i: x.i, t: x.t, d: x.d, f: x.f, c: x.c, uf: x.uf, img: x.img });  // o mínimo para a lista (tamanho do Pages)
+  // Relacionadas: mesmo estado e tipo, as 4 mais próximas no tempo.
+  const grupos = new Map();
+  for (const n of todasEnx) if (n.uf && n.d) { const k = `${n.uf}|${(n.c || [])[0]}`; if (!grupos.has(k)) grupos.set(k, []); grupos.get(k).push(n); }
+  const rel = new Map();
+  const ms = (n) => Date.parse(n.d.length === 16 ? n.d + 'Z' : n.d) || 0;
+  for (const g of grupos.values()) {
+    g.sort((a, b) => ms(a) - ms(b));
+    for (let k = 0; k < g.length; k++) {
+      const viz = g.slice(Math.max(0, k - 4), k).concat(g.slice(k + 1, k + 5));
+      rel.set(g[k].i, viz.sort((a, b) => Math.abs(ms(a) - ms(g[k])) - Math.abs(ms(b) - ms(g[k]))).slice(0, 4).map(curta));
+    }
+  }
+  for (const n of todasEnx) {
+    lotes[n.i % NT][n.i] = { n, ...(rel.has(n.i) ? { rel: rel.get(n.i) } : {}) };
+    for (const o of n.o || []) if (o[2] && !porI.has(o[2])) lotes[o[2] % NT][o[2]] ??= { a: n.i };
+  }
+  // Campos completos: lote a lote do det/ antigo (todas as partes) + extras (u, r, o completos).
+  const nomes = new Set(Object.keys(extras));
+  for (const p of pastasDet) for (const f of fs.readdirSync(p)) nomes.add(f);
+  for (const nome of nomes) {
     const obj = {};
     for (const p of pastasDet) {
-      const arq = path.join(p, lote);
+      const arq = path.join(p, nome);
       if (fs.existsSync(arq)) Object.assign(obj, JSON.parse(fs.readFileSync(arq, 'utf8')));
     }
-    for (const [i, campos] of Object.entries(extras[lote] || {})) Object.assign(obj[i] ??= {}, campos);
-    fs.writeFileSync(path.join(destino, lote), JSON.stringify(obj));
-    delete extras[lote];
+    for (const [i, campos] of Object.entries(extras[nome] || {})) Object.assign(obj[i] ??= {}, campos);
+    for (const [i, t] of Object.entries(obj)) { const e = lotes[Number(i) % NT][i]; if (e && e.n) e.t = t; }
+    delete extras[nome];
   }
-  return lotes.size;
+  fs.mkdirSync(destino, { recursive: true });
+  for (let k = 0; k < NT; k++) { fs.writeFileSync(path.join(destino, `${k}.json`), JSON.stringify(lotes[k])); lotes[k] = null; }
+  return NT;
+}
+
+// PÁGINAS PRONTAS (02/12/2026): estado, cidade, categoria, relatórios, ranking e sitemaps montados aqui, com o mesmo
+// código das funções (api/pagina.js, api/sitemap.js) lendo os arquivos do disco; a Cloudflare só repassa html/<caminho>.html.
+async function montarPaginasProntas(PUB) {
+  process.env.RADAR_DADOS_BASE = PUB;
+  const pg = require('../api/pagina.js');
+  const sm = require('../api/sitemap.js');
+  await pg.carregar(null);
+  const t0 = Date.now();
+  let ok = 0, falhas = 0;
+  const gravar = (rel, corpo) => { const arq = path.join(PUB, 'html', rel); fs.mkdirSync(path.dirname(arq), { recursive: true }); fs.writeFileSync(arq, corpo); };
+  for (const url of pg.rotasProntas()) {
+    const q = new URL(url, 'https://x').searchParams;
+    const tipo = q.get('tipo'), id = q.get('id') || '', uf = q.get('uf') || '';
+    const caminho = tipo === 'cidade' ? `cidade/${id}/${q.get('cidade')}` : tipo === 'relatorios' ? 'relatorios'
+      : tipo === 'maiores' ? `maiores-apreensoes/${id}${uf ? '/' + uf : ''}` : `${tipo}/${id}`;
+    let corpo = '', status = 200;
+    const res = { setHeader() {}, getHeader() {}, end(b) { corpo = b || ''; }, set statusCode(v) { status = v; }, get statusCode() { return status; } };
+    try { await pg({ url, headers: {} }, res); } catch (e) { status = 500; console.error(url, e.message); }
+    if (status === 200 && corpo) { gravar(`${caminho}.html`, corpo); ok++; } else falhas++;
+  }
+  gravar('sitemap.xml', await sm.montar({ url: '/api/sitemap', headers: {} }));
+  gravar('sitemap-noticias.xml', await sm.montar({ url: '/api/sitemap?tipo=noticias', headers: {} }));
+  console.log(`Páginas prontas: ${ok} (sem página: ${falhas}) + sitemaps em ${((Date.now() - t0) / 1000).toFixed(0)} s.`);
 }
 
 // Ponteiro mais novo da main: a coleta apaga os pacotes antigos ao gravar, então um build que
@@ -204,7 +255,7 @@ function soPaginas() {
   const pastas = fs.existsSync(path.join(tmp, 'partes'))
     ? fs.readdirSync(path.join(tmp, 'partes')).sort().map((p) => path.join(tmp, 'partes', p)) : [tmp];
   const { feed, recente, links } = juntarPartes(pastas);
-  const { saida, extras } = enxugarParaNavegador(feed, recente);
+  const { saida, extras, todasEnx, categorias } = enxugarParaNavegador(feed, recente);
   // A Vercel publica a pasta public/: páginas, arquivos estáticos e os dados.
   // (As funções em api/ buscam estes mesmos arquivos publicados, por HTTP.)
   const PUB = path.join(RAIZ, 'public');
@@ -219,8 +270,9 @@ function soPaginas() {
     fs.writeFileSync(path.join(PUB, nome), conteudo);
   }
   fs.writeFileSync(path.join(PUB, 'feed_links.json'), JSON.stringify(links));
-  const nLotes = escreverDet(pastas.map((d) => path.join(d, 'det')).filter((d) => fs.existsSync(d)), extras, path.join(PUB, 'det'));
+  const nLotes = escreverLotesNt(pastas.map((d) => path.join(d, 'det')).filter((d) => fs.existsSync(d)), extras, todasEnx, categorias, path.join(PUB, 'nt'));
   fs.rmSync(tmp, { recursive: true, force: true });
-  console.log(`Dados do site prontos: ${pacotes.length} pacote(s) (versão de ${versao.atualizado_em}); det: ${nLotes} lotes; ` +
+  try { await montarPaginasProntas(PUB); } catch (e) { console.error('Páginas prontas não montadas (o site monta na hora):', e); }
+  console.log(`Dados do site prontos: ${pacotes.length} pacote(s) (versão de ${versao.atualizado_em}); nt: ${nLotes} lotes; ` +
     `memória máxima ${(process.resourceUsage().maxRSS / 1024).toFixed(0)} MB`);
 })().catch((e) => { console.error(e); process.exit(1); });
