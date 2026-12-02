@@ -723,3 +723,11 @@ a.ed-qtd:hover { background: var(--accent); color: #fff; text-decoration: none; 
 .reader-video .yt iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 10px; }
 .reader-video .ig { width: 100%; max-width: 400px; margin: 0 auto 8px; }
 .reader-video .ig iframe { display: block; width: 100%; height: 720px; max-height: 85vh; border: 0; border-radius: 10px; background: #fff; }
+
+/* Ranking "Maiores apreensões do ano" (02/12/2026): títulos h2 com o visual dos painéis e filtro por estado/ano. */
+.panel h2.h3 { font: 800 13px/1.2 var(--sans); letter-spacing: .1em; text-transform: uppercase; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; color: var(--accent); }
+.panel h2.h3::before { content: ''; flex: none; width: 4px; height: 15px; border-radius: 2px; background: var(--accent); }
+.filtros-ranking { margin: 0 0 18px; font: 14px/1.9 var(--sans); }
+.filtros-ranking p { margin: 0 0 6px; }
+.filtros-ranking a { display: inline-block; padding: 0 6px; border-radius: 4px; color: var(--ink); text-decoration: none; }
+.filtros-ranking a[aria-current="page"] { background: var(--accent); color: #fff; }

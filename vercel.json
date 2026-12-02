@@ -134,6 +134,18 @@
       "destination": "/api/pagina?tipo=categoria&id=:tipo"
     },
     {
+      "source": "/maiores-apreensoes",
+      "destination": "/api/pagina?tipo=maiores"
+    },
+    {
+      "source": "/maiores-apreensoes/:ano",
+      "destination": "/api/pagina?tipo=maiores&id=:ano"
+    },
+    {
+      "source": "/maiores-apreensoes/:ano/:uf",
+      "destination": "/api/pagina?tipo=maiores&id=:ano&uf=:uf"
+    },
+    {
       "source": "/relatorios",
       "destination": "/api/pagina?tipo=relatorios"
     },
