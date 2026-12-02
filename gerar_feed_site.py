@@ -1003,6 +1003,17 @@ def main():
                 emprestados += 1
                 break
     print(f'Trecho de outra fonte da mesma notícia (exibida ainda sem texto): {emprestados}')
+    # NUNCA em branco (dono, 02/12/2026): sem trecho, texto integral ou resumo do veículo (nem de outra fonte), a notícia
+    # espera fora do site a leitura da matéria (a coleta expressa lê as das últimas 24 h na mesma rodada; ~8 min).
+    def _sem_texto(it):
+        d = detalhes.get(it['i'] % LOTES, {}).get(str(it['i']), {})
+        return not (d.get('tr') or it.get('x') or (it.get('r') or '').strip() or d.get('r'))
+    em_branco = {it['i'] for it in saida if _sem_texto(it)}
+    if em_branco:
+        saida = [it for it in saida if it['i'] not in em_branco]
+        removidas |= em_branco
+        antes -= len(em_branco)
+    print(f'Sem nenhum texto ainda (aguardando a leitura da matéria): {len(em_branco)} fora do site por enquanto')
     # Relatório do auditor: pares em dúvida (não juntados), para revisão periódica.
     from duplicatas import SUSPEITAS, JUNTADAS
     # Fila do juiz: primeiro os pares com notícia em espera (até 6 h), depois os dos últimos 3
