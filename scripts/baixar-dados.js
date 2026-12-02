@@ -217,6 +217,31 @@ async function baixarPacotes(versao) {
   return { tmp, pacotes };
 }
 
+// VERSÃO DOS ASSETS (02/12/2026): a Cloudflare guarda assets/ no navegador por 4 h (Browser Cache TTL da zona, acima do
+// max-age=0 do _headers), e a capa ficava com o código velho no celular. Cada publicação põe ?v=<hash dos assets> nos
+// endereços de JS/CSS (páginas, imports entre módulos e api/pagina.js via api/versao-assets.js): código novo = endereço novo.
+const VERSAO_ASSETS = (() => {
+  const h = require('crypto').createHash('sha1');
+  const dir = path.join(RAIZ, 'assets');
+  for (const f of fs.readdirSync(dir).filter((f) => /\.(js|css)$/.test(f)).sort()) h.update(f).update(fs.readFileSync(path.join(dir, f)));
+  return h.digest('hex').slice(0, 10);
+})();
+fs.writeFileSync(path.join(RAIZ, 'api', 'versao-assets.js'), `module.exports = '${VERSAO_ASSETS}';\n`);
+function versionarAssets(PUB) {
+  const v = `?v=${VERSAO_ASSETS}`;
+  const htmls = fs.readdirSync(PUB).filter((f) => f.endsWith('.html'));
+  for (const f of htmls) {
+    const a = path.join(PUB, f);
+    fs.writeFileSync(a, fs.readFileSync(a, 'utf8').replace(/((?:src|href)=["'])(\/?assets\/[\w-]+\.(?:js|css))(["'])/g, `$1$2${v}$3`));
+  }
+  const dir = path.join(PUB, 'assets');
+  for (const f of fs.readdirSync(dir).filter((f) => f.endsWith('.js'))) {
+    const a = path.join(dir, f);
+    fs.writeFileSync(a, fs.readFileSync(a, 'utf8').replace(/((?:from\s*|import\s*\(?\s*)["']\.\/[\w-]+\.js)(["'])/g, `$1${v}$2`));
+  }
+  console.log(`Assets versionados: ${v} (${htmls.length} páginas).`);
+}
+
 // SÓ AS PÁGINAS NA VERCEL (01/12/2026): o armazenamento das publicações chegou a US$ 141 no mês e a Vercel pausou o
 // projeto. Cada publicação levava uma cópia inteira das notícias (feed, det/, dados/), mas o site e as funções já
 // leem tudo do GitHub Pages (assets/core.js buscarDados, api/pagina.js PAGES). Agora public/ leva só páginas, assets/
@@ -234,6 +259,7 @@ function soPaginas() {
   for (const f of ['_headers', '_redirects', '404.html']) {
     if (fs.existsSync(path.join(RAIZ, 'cloudflare', f))) fs.copyFileSync(path.join(RAIZ, 'cloudflare', f), path.join(PUB, f));
   }
+  versionarAssets(PUB);
   console.log(`Só as páginas na Vercel (dados no GitHub Pages): ${estaticos.length} itens em public/.`);
 }
 
@@ -265,6 +291,7 @@ function soPaginas() {
   for (const f of estaticos) {
     if (fs.existsSync(path.join(RAIZ, f))) fs.cpSync(path.join(RAIZ, f), path.join(PUB, f), { recursive: true });
   }
+  versionarAssets(PUB);
   for (const [nome, conteudo] of Object.entries(saida)) {
     fs.mkdirSync(path.dirname(path.join(PUB, nome)), { recursive: true });
     fs.writeFileSync(path.join(PUB, nome), conteudo);
