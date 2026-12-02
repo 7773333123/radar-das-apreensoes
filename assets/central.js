@@ -277,6 +277,11 @@ function renderInicio() {
     if (!top6.some((t) => mesmoFato(t, n))) top6.push(n);
     if (top6.length === 6) break;
   }
+  // Rodízio só entre apreensões de porte parecido (dono, 02/12/2026: "R$ 5 milhões em ouro" e "670 kg de maconha" saíram
+  // do topo para dar vez a 143 kg e 60 kg): entra na vaga quem tem ao menos METADE do peso da 2ª maior do dia.
+  // As muito maiores ficam fixas no topo; as parecidas giram.
+  const corteRod = top6.length > 1 ? pesoApreensao(top6[1]) / 2 : 0;
+  for (let k = top6.length - 1; k >= 2; k--) if (pesoApreensao(top6[k]) < corteRod) top6.splice(k, 1);
   const RODIZIO = Math.floor(agora / (2 * 3600e3));
   const parRod = top6.length > 2 ? (RODIZIO % Math.ceil(top6.length / 2)) * 2 : 0;
   const manchete = top6[parRod];
