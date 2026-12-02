@@ -260,10 +260,6 @@ function renderInicio() {
   // sem morte, sem desdobramento); a maior volta ao topo a cada ciclo. A Fronteira gira entre as 3 primeiras.
   const ordPrinc = [...basePrinc].sort(porVolume);
   const ordRelev = ordPrinc.filter(relevante);
-  const top6 = (ordRelev.length >= 2 ? ordRelev : ordPrinc).slice(0, 6);
-  // SEM RODÍZIO NA 1ª E 2ª (dono, 01/12/2026: "as 3 primeiras são as de maior relevância"): o rodízio de 26/11 punha
-  // a 3ª-6ª maior no topo durante boa parte do dia. Agora a 1ª é sempre a maior e a 2ª a segunda maior.
-  const parRod = 0;
   // Mesmo fato duas vezes no topo (01/12/2026: "Receita apreende mais de R$ 1 mi em mercadorias na BR-277" às 7h e às 14h,
   // ainda não unidas pelo juiz de duplicatas): mesmo peso e 3+ palavras em comum = a mesma apreensão; fica uma só.
   const palavrasT = (n) => new Set(fold(n.titulo || '').split(/[^a-z0-9$]+/).filter((w) => w.length > 3));
@@ -273,8 +269,18 @@ function renderInicio() {
     const pb = palavrasT(b);
     return [...palavrasT(a)].filter((w) => pb.has(w)).length >= 3;
   };
+  // RODÍZIO VOLTA (dono, 02/12/2026, substitui o "sem rodízio" de 01/12): a cada 2 h a 1ª e a 2ª giram, em pares,
+  // entre as 6 maiores relevantes do dia (sem repetir a mesma apreensão); a Fronteira gira entre as 3 primeiras
+  // do nível mais alto. Cocaína em grande escala continua garantida na 2ª.
+  const top6 = [];
+  for (const n of (ordRelev.length >= 2 ? ordRelev : ordPrinc)) {
+    if (!top6.some((t) => mesmoFato(t, n))) top6.push(n);
+    if (top6.length === 6) break;
+  }
+  const RODIZIO = Math.floor(agora / (2 * 3600e3));
+  const parRod = top6.length > 2 ? (RODIZIO % Math.ceil(top6.length / 2)) * 2 : 0;
   const manchete = top6[parRod];
-  const segunda0 = top6.find((n, k) => k > parRod && !mesmoFato(n, manchete)) || ordPrinc.find((n) => !mesmoFato(n, manchete));
+  const segunda0 = top6[parRod + 1] || top6.find((n) => n !== manchete) || ordPrinc.find((n) => !mesmoFato(n, manchete));
   // Cocaína sempre entre as principais (dono do site, 24/11/2026): vale muito mais por quilo que a
   // maconha. Se nenhuma das duas é de cocaína/pasta base/crack, a 2ª vira a maior de cocaína do dia (com foto).
   const kgCoca = (n) => (n.q?.coc || 0) + (n.q?.cra || 0);
@@ -305,8 +311,10 @@ function renderInicio() {
   const frRelev = frHoje.filter(relevante).length ? frHoje.filter(relevante) : candFr(48).filter(relevante);
   const poolFr = frRelev.length ? frRelev : (frHoje.length ? frHoje : candFr(48));
   const ordFr = [...poolFr].sort((a, b) => nivelFr(a) - nivelFr(b) || (Boolean(b.fotoMaterial) - Boolean(a.fotoMaterial)) || pesoApreensao(b) - pesoApreensao(a) || nota(b) - nota(a) || b.data - a.data);
-  // Fronteira: a maior do nível mais alto, sem rodízio (dono, 01/12/2026).
-  const terceira = ordFr.find((n) => !principais.some((p) => mesmoFato(n, p)));
+  // Fronteira: gira a cada 2 h entre as 3 primeiras do nível mais alto (dono, 02/12/2026).
+  const livresFr = ordFr.filter((n) => !principais.some((p) => mesmoFato(n, p)));
+  const topFr = livresFr.filter((n) => nivelFr(n) === nivelFr(livresFr[0] || {})).slice(0, 3);
+  const terceira = topFr.length ? topFr[RODIZIO % topFr.length] : livresFr[0];
   if (terceira) { principais.push(terceira); usados.add(terceira); }
   // Faixa abaixo das principais (24/11/2026): maior quantidade de droga primeiro, depois as de mais
   // repercussão (importância: tamanho da apreensão + veículos que publicaram).

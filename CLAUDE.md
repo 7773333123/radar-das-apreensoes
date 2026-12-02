@@ -44,8 +44,9 @@ Regras definidas pelo dono do site. Valem para a coleta, a geração do site e q
   desdobramento. Enquanto o dia não tiver 3 notícias assim, os destaques vêm das MAIORES de ontem inteiro (nunca das
   últimas da noite): depois da meia-noite a capa continua com as mais relevantes até o novo dia ter as suas
   (`assets/central.js`: `elegivel`, `MORTE`, `pool`). A Fronteira (3ª) também segue `elegivel` e prefere foto do material.
-  **Sem rodízio** (01/12/2026, substitui o rodízio de 26/11): a 1ª é SEMPRE a maior apreensão, a 2ª a segunda maior e a
-  Fronteira a maior do nível mais alto; o rodízio punha a 3ª-6ª maior no topo. A mesma apreensão nunca ocupa dois lugares
+  **Rodízio dos destaques** (dono, 02/12/2026; substitui o "sem rodízio" de 01/12): a cada 2 h a 1ª e a 2ª giram, em pares,
+  entre as 6 maiores relevantes do dia; a Fronteira gira entre as 3 primeiras do nível mais alto (`RODIZIO` em
+  `assets/central.js`). A mesma apreensão nunca ocupa dois lugares nem duas vagas do rodízio
   (`mesmoFato`: mesmo peso e 3+ palavras em comum). Troca da 2ª por cocaína só com 5 kg+ (cocaína em grande escala).
   **Relevância mínima no topo** (27/11/2026): 10 kg+ de droga (cocaína/crack 2 kg+), fuzil, 3+ armas, 100+ munições ou
   R$ 100 mil+; enquanto o dia não tiver 2 assim, os destaques ficam com as maiores de ontem (`relevante` em `assets/central.js`).
