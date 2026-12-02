@@ -62,3 +62,10 @@ sex: Ranking da semana · sáb: Esconderijos · dom: Semana em números. Capa do
   é da mesma apreensão.
 - Entregar o vídeo e a legenda pronta SEMPRE num bloco de código (botão de copiar; dono, 01/12/2026), texto puro, 5 hashtags, para o dono **aprovar antes de postar**. Se pedir
   mudança, uma rodada de ajuste.
+
+## Aprendizados (02/12/2026)
+- **Nome difícil na voz** (ex.: "Anhanguera"): a ElevenLabs errou com "Anhanguéra", "Anhãnguéra" e "Anhangüéra". Se o nome não
+  for essencial, NÃO falar: reescrever a frase ("Numa rodovia de Americana…") e tirar o nome também da tela.
+- **Stories em quiz APROVADO pelo dono ("ficou excelente")**: pergunta ("74 kg de cocaína num carro. Onde estava?"), raio-X
+  ilustrado do carro (marcado "ilustração"), 3 opções, contagem 3-2-1 com tique, revelação com impacto e, no fim, a foto real,
+  os números e o site. 15 s, sem narração (zero crédito), trilha sintetizada. Sugerir a figurinha nativa de Quiz ao postar.
