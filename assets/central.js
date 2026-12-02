@@ -292,7 +292,7 @@ function renderInicio() {
   const usados = new Set(principais);
   // 3ª principal, da Fronteira: 1) PRF em Foz do Iguaçu ou Santa Terezinha de Itaipu; 2) Ponte da Amizade;
   // 3) Foz e Santa Terezinha por outros órgãos; 4) demais, na ordem regional (prioridadeFr). Dentro de cada
-  // nível, a maior apreensão de droga. Com foto; do dia (sem nenhuma hoje, das últimas 48 h).
+  // nível, a maior apreensão de droga. Com foto; SEMPRE do dia (sem nenhuma hoje, das últimas 48 h).
   const FOZ_ST = /Foz do Igua[çc]u|Santa Terezinha de Itaipu/i;
   const PRF = /\bPRF\b|Pol[ií]cia Rodovi[áa]ria Federal/i;
   const PONTE = /Ponte da Amizade/i;
@@ -306,10 +306,12 @@ function renderInicio() {
   };
   const candFr = (h) => ns.filter((n) => n.polo && elegivel(n) && !usados.has(n) && !fora(n) && n.data && horas(n) <= h && n.data.getTime() <= agora + 3600000)
     .sort((a, b) => Boolean(b.fotoMaterial) - Boolean(a.fotoMaterial));
-  // Fronteira no topo também com relevância mínima; sem nenhuma relevante em 48 h, vale a regra antiga.
+  // REGRA DEFINITIVA (dono, 02/12/2026: "a da fronteira está desatualizada"): a 3ª é SEMPRE de HOJE quando houver
+  // alguma notícia de fronteira elegível do dia; relevância mínima só escolhe DENTRO do dia (antes, sem relevante
+  // hoje, uma relevante de ontem ficava no topo). Só sem nenhuma de hoje vale a das últimas 48 h.
   const frHoje = candFr(24).filter(ehHoje);
-  const frRelev = frHoje.filter(relevante).length ? frHoje.filter(relevante) : candFr(48).filter(relevante);
-  const poolFr = frRelev.length ? frRelev : (frHoje.length ? frHoje : candFr(48));
+  const frHojeRel = frHoje.filter(relevante);
+  const poolFr = frHojeRel.length ? frHojeRel : (frHoje.length ? frHoje : candFr(48).filter((n) => diaBR(n.data) === ontem));
   const ordFr = [...poolFr].sort((a, b) => nivelFr(a) - nivelFr(b) || (Boolean(b.fotoMaterial) - Boolean(a.fotoMaterial)) || pesoApreensao(b) - pesoApreensao(a) || nota(b) - nota(a) || b.data - a.data);
   // Fronteira: gira a cada 2 h entre as 3 primeiras do nível mais alto (dono, 02/12/2026).
   const livresFr = ordFr.filter((n) => !principais.some((p) => mesmoFato(n, p)));
