@@ -28,6 +28,8 @@ module.exports = async (req, res) => {
   const hoje = new Date().toISOString().slice(0, 10);
   const urls = [
     ['/', hoje, 'hourly'], ['/observatorio', hoje, 'daily'], ['/relatorios', hoje, 'daily'],
+    [`/maiores-apreensoes/${hoje.slice(0, 4)}`, hoje, 'daily'],
+    ...Object.keys(ESTADOS).map((uf) => [`/maiores-apreensoes/${hoje.slice(0, 4)}/${uf}`, hoje, 'daily']),
     ['/sobre', '', 'monthly'], ['/termos', '', 'yearly'], ['/privacidade', '', 'yearly'], ['/remocao', '', 'yearly'],
     ...Object.keys(ESTADOS).map((uf) => [`/estado/${uf}`, hoje, 'hourly']),
     ...cidades().filter(([, , v]) => v >= 3).map(([uf, c]) => [urlCidade(uf, c), hoje, 'daily']),

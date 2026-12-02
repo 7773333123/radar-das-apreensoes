@@ -184,7 +184,7 @@ function cabecalho(atual) {
 const IG_CARD = '<a class="ig-card" href="https://www.instagram.com/radardasapreensoes/" target="_blank" rel="noopener noreferrer"><span class="ig-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.2c3.2 0 3.6 0 4.8.1 3.3.1 4.8 1.7 4.9 4.9.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 3.2-1.7 4.8-4.9 4.9-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-3.3-.1-4.8-1.7-4.9-4.9C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8C2.4 3.9 3.9 2.4 7.2 2.3 8.4 2.2 8.8 2.2 12 2.2zm0 4.7a5.1 5.1 0 1 0 0 10.2 5.1 5.1 0 0 0 0-10.2zm0 8.4a3.3 3.3 0 1 1 0-6.6 3.3 3.3 0 0 1 0 6.6zm5.3-9.8a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z"/></svg></span><span class="ig-tx"><b>Siga o Radar no Instagram</b><small>As maiores apreensões do dia em vídeo · @radardasapreensoes</small></span><span class="ig-btn">Seguir</span></a>';
 const RODAPE = `<footer class="footer"><div class="wrap cols">
 <div><h4>Radar das Apreensões</h4><p>O conteúdo das reportagens pertence aos veículos de origem; cada notícia leva à fonte original.</p></div>
-<div><h4>Navegue</h4><p><a href="/observatorio">Observatório</a> · <a href="/relatorios">Relatórios mensais</a></p><p><a href="/sobre">Sobre e expediente</a></p><p><a href="https://www.instagram.com/radardasapreensoes/" target="_blank" rel="noopener noreferrer">Instagram @radardasapreensoes</a></p></div>
+<div><h4>Navegue</h4><p><a href="/observatorio">Observatório</a> · <a href="/relatorios">Relatórios mensais</a> · <a href="/maiores-apreensoes">Maiores apreensões do ano</a></p><p><a href="/sobre">Sobre e expediente</a></p><p><a href="https://www.instagram.com/radardasapreensoes/" target="_blank" rel="noopener noreferrer">Instagram @radardasapreensoes</a></p></div>
 <div><h4>Transparência</h4><p><a href="/termos">Termos de uso</a> · <a href="/privacidade">Privacidade</a></p><p><a href="/remocao">Correções e pedidos de remoção</a></p>
 <p><button type="button" class="theme-toggle" id="tema">Alternar tema claro/escuro</button></p></div>
 </div></footer>`;
@@ -452,7 +452,7 @@ function paginaEstado(uf) {
     posicao: pos ? `${pos}º estado com mais notícias no país` : '',
     titulo: `Apreensões ${PREP[uf]} ${nome}`, h1: `Apreensões ${PREP[uf]} ${nome}`, canonico: `/estado/${uf}`, atual: 'Notícias', itens,
     intro: `Notícias de apreensões de drogas, armas, contrabando e outros bens ${PREP[uf]} ${nome}, reunidas de veículos de imprensa e órgãos públicos e atualizadas o dia todo.`,
-    rodape: listaCidades(uf) + `<p class="more"><a class="btn ghost" href="/#uf=${uf}">Ver todas e filtrar</a> <a class="btn ghost" href="/observatorio#uf=${uf}">Abrir no Observatório</a></p>`,
+    rodape: listaCidades(uf) + `<p class="more"><a class="btn ghost" href="/maiores-apreensoes/${new Date().getUTCFullYear()}/${uf}">Maiores apreensões do ano ${PREP[uf]} ${esc(nome)}</a> <a class="btn ghost" href="/#uf=${uf}">Ver todas e filtrar</a> <a class="btn ghost" href="/observatorio#uf=${uf}">Abrir no Observatório</a></p>`,
   }), canonico: `/estado/${uf}` };
 }
 
@@ -511,7 +511,7 @@ function paginaRelatorios() {
   const lista = meses().filter(([, v]) => v >= 20);
   const anos = new Map();
   for (const [ym, v] of lista) { const a = ym.slice(0, 4); if (!anos.has(a)) anos.set(a, []); anos.get(a).push([ym, v]); }
-  const corpo = `<header class="pg-head"><h1 class="art-titulo">Relatórios mensais</h1><p class="dek">Para cada mês: total de notícias, estados e tipos mais frequentes, quantidades citadas e as maiores apreensões noticiadas. Gerados automaticamente a partir do acervo, sem duplicatas.</p></header>
+  const corpo = `<header class="pg-head"><h1 class="art-titulo">Relatórios mensais</h1><p class="dek">Para cada mês: total de notícias, estados e tipos mais frequentes, quantidades citadas e as maiores apreensões noticiadas. Gerados automaticamente a partir do acervo, sem duplicatas.</p><p class="more"><a class="btn" href="/maiores-apreensoes">Ranking: maiores apreensões do ano</a></p></header>
 ${AVISO_COBERTURA}
 ${[...anos].map(([a, ms]) => `<div class="section-head"><h2>${a}</h2></div><ul class="meses">${ms.map(([ym, v]) =>
     `<li><a href="/relatorio/${ym}"><strong>${esc(nomeMes(ym))}</strong><span>${num(v)} notícias</span></a></li>`).join('')}</ul>`).join('')}`;
@@ -552,6 +552,85 @@ ${repercutidas.length ? `<div class="section-head"><h2>Mais repercutidas</h2></d
   return { html: pagina({ titulo: `Apreensões em ${nomeMes(ym)}: relatório mensal | Radar das Apreensões`,
     descricao: `${num(itens.length)} notícias de apreensões no Brasil em ${nomeMes(ym)}: estados, tipos e maiores apreensões noticiadas.`,
     canonico: `/relatorio/${ym}`, atual: 'Relatórios', corpo }), canonico: `/relatorio/${ym}` };
+}
+
+// ---------- Maiores apreensões do ano (dono, 02/12/2026: "referência de pesquisa e consulta") ----------
+// Ranking por material, para responder a buscas amplas ("maior apreensão de cocaína de 2026"). Só entra
+// o fato do dia com o material NO TÍTULO; balanço de período, desdobramento, morte e armas brancas ficam
+// fora; o mesmo fato noticiado por vários veículos conta uma vez (quantidade ±5%: 7 dias no mesmo estado, 36 h entre estados).
+const RANKING = [
+  ['cocaina', 'Cocaína', (q) => q.coc || 0, 'kg', /coca[ií]na|pasta[- ]base|\bcoca\b/i],
+  ['maconha', 'Maconha e skunk', (q) => (q.mac || 0) + (q.skh || 0), 'kg', /maconha|skunk|haxixe|\bmaco/i],
+  ['crack', 'Crack', (q) => q.cra || 0, 'kg', /crack/i],
+  ['fuzis', 'Fuzis', (q) => q.fuz || 0, 'un', /fuzi[sl]|\bar-?15\b|\bak-?47\b/i],
+  ['armas', 'Armas de fogo', (q) => Math.max(q.arm || 0, q.fuz || 0), 'un', /\barmas?\b|arsenal|pistola|rev[óo]lver|espingarda|fuzi[sl]/i],
+  ['municoes', 'Munições', (q) => q.mun || 0, 'un', /muni[çc][ãa]o|muni[çc][õo]es|proj[ée]te|cartucho/i],
+];
+// Palavra inteira com acento (\b do JavaScript não conhece "ç", "õ"...): letra antes/depois não conta.
+const FORA_RANKING = new RegExp('(?<![a-zà-ü])(apreens[õo]es|balan[çc]o|aumenta|aumento|cresce|crescimento|alcan[çc]a|acumula|completa|anivers\\w*|trimestre|semestre|'
+  + 'primeiros? (?:meses|dias)|em \\d+ (?:dias|meses|anos)|desde|ranking|recorde de|resultados?|metas?|armas? brancas?|encaminh\\w*|incinera\\w*|'
+  + 'destr[oó]i|destrui\\w*|morre|morto|morte|solt[ao]|soltura|condena\\w*|julgamento|habeas|liberdade|den[uú]ncia|programa|'
+  + 'em um ano|por ano|no ano|dispara|disparar|suspeit[oa] de (?:trocar|desviar)|desvi[ao]\\w*|aponta|diverg[êe]nc\\w*|pe[çc]as)(?![a-zà-ü])|%', 'i');
+// O título tem de contar a apreensão (não análise, perfil ou investigação sobre ela).
+const VERBO_RANKING = /apreen|flagr|encontr|localiz|intercept|descobr|achad|pres[oa]s? com|prend\w* .{0,60}\bcom\b|carga|carregamento/i;
+// A quantidade tem de estar no título (02/12/2026: "Grande quantidade de cocaína" em Cascavel virou 4,9 t por erro de
+// leitura de "4,928 kg"); e o fato tem de ser no Brasil (estado ou rodovia identificados).
+const QTD_NO_TITULO = /\d|tonelad|\b(uma|um|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove|dez|cem|mil|meia)\b/i;
+function entraNoRanking(n, re) {
+  const t = n.t || '';
+  return !n.bl && n.d && (n.uf || n.rd) && re.test(t) && VERBO_RANKING.test(t) && QTD_NO_TITULO.test(t) && !FORA_RANKING.test(t);
+}
+function rankingMaterial(itens, [, , valor, , re], max = 10) {
+  const cand = itens.filter((n) => n.q && valor(n.q) > 0 && entraNoRanking(n, re))
+    .sort((a, b) => valor(b.q) - valor(a.q) || (b.o || []).length - (a.o || []).length);
+  const fica = [];
+  for (const n of cand) {
+    const v = valor(n.q), d = data(n);
+    // Mesmo estado: até 7 dias (republicação atrasada); estados diferentes (divisa, órgão de outro estado): até 36 h.
+    const igual = fica.find((m) => Math.abs(valor(m.q) - v) <= Math.max(v, valor(m.q)) * 0.05
+      && Math.abs(data(m) - d) <= (!m.uf || !n.uf || m.uf === n.uf ? 7 : 1.5) * 864e5);
+    if (igual) continue;
+    fica.push(n);
+    if (fica.length >= max) break;
+  }
+  return fica.map((n) => [n, valor(n.q)]);
+}
+async function paginaMaiores(ano, uf) {
+  const { feed, indice } = dados();
+  const atual = new Date().getUTCFullYear();
+  if (ano && !/^\d{4}$/.test(ano)) return null;
+  ano = Number(ano) || atual;
+  if (ano < 2006 || ano > atual) return null;
+  if (uf && !ESTADOS[uf]) return null;
+  const doAno = (indice?.arquivos || []).includes(String(ano)) ? await anoArquivo(ano) : [];
+  const vistos = new Set();
+  const itens = [...feed.noticias, ...doAno].filter((n) => n.d && n.d.startsWith(String(ano)) && (!uf || n.uf === uf)
+    && !vistos.has(n.i) && vistos.add(n.i));
+  const blocos = RANKING.map((r) => [r, rankingMaterial(itens, r)]).filter(([, l]) => l.length);
+  const onde = uf ? ` ${PREP[uf]} ${ESTADOS[uf]}` : ' no Brasil';
+  const caminho = (a, u) => `/maiores-apreensoes/${a}${u ? '/' + u : ''}`;
+  const canonico = caminho(ano, uf);
+  const lider = blocos.find(([r]) => r[0] === 'cocaina') || blocos[0];
+  const dek = `Ranking das maiores apreensões de cocaína, maconha, crack, fuzis, armas e munições noticiadas${onde} em ${ano}, `
+    + `atualizado todo dia a partir de mais de mil veículos de imprensa e órgãos públicos.`
+    + (lider ? ` A maior de ${lider[0][1].toLowerCase()} até agora: ${qtd(lider[1][0][1], lider[0][3])}.` : '');
+  const anos = Object.keys(indice?.anos || {}).filter((a) => a >= '2015' && a <= String(atual) && (indice.anos[a] || 0) >= 200).sort().reverse();
+  const corpo = `<header class="pg-head"><p class="kicker">Ranking ${ano}</p><h1 class="art-titulo">Maiores apreensões de ${ano}${esc(onde)}</h1><p class="dek">${esc(dek)}</p></header>
+<nav class="filtros-ranking" aria-label="Filtrar"><p><strong>Estado:</strong> <a href="${caminho(ano)}"${uf ? '' : ' aria-current="page"'}>Brasil</a> ${Object.keys(ESTADOS).map((u) =>
+    `<a href="${caminho(ano, u)}"${u === uf ? ' aria-current="page"' : ''}>${u}</a>`).join(' ')}</p>
+${anos.length > 1 ? `<p><strong>Ano:</strong> ${anos.map((a) => `<a href="${caminho(a, uf)}"${a === String(ano) ? ' aria-current="page"' : ''}>${a}</a>`).join(' ')}</p>` : ''}</nav>
+${blocos.length ? `<div class="duas">${blocos.map(([[slugR, nome, , u], l]) =>
+    `<section class="panel" id="${slugR}"><h2 class="h3">${esc(nome)}</h2><ol class="top">${l.map(([n, v]) =>
+      `<li><strong>${esc(qtd(v, u))}</strong> <a href="${urlNoticia(n)}">${esc(n.t)}</a> <span class="meta">${esc(fmtData(data(n)))}${n.uf && !uf ? ' · ' + n.uf : ''}</span></li>`).join('')}</ol></section>`).join('')}</div>`
+    : '<p class="dek">Ainda não há apreensões com quantidade divulgada neste recorte.</p>'}
+<section class="panel"><h2 class="h3">Como o ranking é feito</h2>
+<p class="reader-text">Entram as apreensões noticiadas no ano com a quantidade informada pela imprensa ou pelo órgão público. O mesmo fato publicado por vários veículos conta uma vez. Balanços de período (“apreensões do semestre”), destruição de material já apreendido e desdobramentos judiciais ficam de fora. Os números são os divulgados na data e podem ter sido revistos depois; não são estatística oficial.</p>
+<p class="reader-text">Para citar: <em>“Radar das Apreensões, ranking das maiores apreensões de ${ano}${esc(onde)}, consultado em ${esc(fmtData(new Date()))}”</em>, com o link desta página.</p></section>
+<p class="more"><a class="btn ghost" href="/relatorios">Relatórios mensais</a> ${uf ? `<a class="btn ghost" href="/estado/${uf}">Notícias ${PREP[uf]} ${esc(ESTADOS[uf])}</a>` : ''} <a class="btn ghost" href="/observatorio">Observatório</a></p>`;
+  const jsonld = { '@context': 'https://schema.org', '@type': 'ItemList', name: `Maiores apreensões de ${ano}${onde}`,
+    itemListElement: (lider ? lider[1] : []).map(([n], k) => ({ '@type': 'ListItem', position: k + 1, url: SITE + urlNoticia(n), name: n.t })) };
+  return { html: pagina({ titulo: `Maiores apreensões de ${ano}${onde}: ranking de drogas e armas | Radar das Apreensões`,
+    descricao: dek, canonico, atual: 'Relatórios', corpo, jsonld, indexar: blocos.length >= 2 }), canonico };
 }
 
 
@@ -631,6 +710,7 @@ module.exports = async (req, res) => {
     else if (tipo === 'categoria') r = paginaCategoria(id.toLowerCase());
     else if (tipo === 'relatorios') r = paginaRelatorios();
     else if (tipo === 'relatorio') r = await paginaRelatorio(id);
+    else if (tipo === 'maiores') r = await paginaMaiores(id, (u.searchParams.get('uf') || '').toUpperCase());
     else if (tipo === 'institucional') r = paginaInstitucional(id);
   } catch (e) {
     console.error(e);
@@ -659,3 +739,5 @@ module.exports.SLUG_CAT = SLUG_CAT;
 module.exports.ESTADOS = ESTADOS;
 module.exports.cidades = cidades;
 module.exports.urlCidade = urlCidade;
+module.exports.rankingMaterial = rankingMaterial;
+module.exports.RANKING = RANKING;

@@ -137,3 +137,8 @@ Regras definidas pelo dono do site. Valem para a coleta, a geração do site e q
 - **Sempre o melhor que for GRATUITO** (dono, 01/12/2026): antes de usar serviço, hospedagem ou ferramenta paga, usar a
   opção gratuita equivalente (GitHub Actions/Pages, Cloudflare Pages plano grátis). Só propor algo pago se não houver
   opção gratuita, avisando o custo ANTES. Nunca cadastrar cartão em serviço novo.
+- **Ranking "Maiores apreensões do ano"** (dono, 02/12/2026: site como referência de consulta): `/maiores-apreensoes/AAAA[/UF]`
+  (`paginaMaiores` em `api/pagina.js`; rota em `functions/maiores-apreensoes/`; no sitemap o ano corrente e os 27 estados).
+  Cocaína, maconha e skunk, crack, fuzis, armas e munições, 10 de cada. Só entra o fato do dia com o material, o verbo da
+  apreensão e a quantidade NO TÍTULO, no Brasil (estado ou rodovia); balanço, desdobramento, morte, destruição, peças e
+  armas brancas ficam fora (`FORA_RANKING`). O mesmo fato conta uma vez (quantidade ±5%: 7 dias no mesmo estado, 36 h entre estados).
