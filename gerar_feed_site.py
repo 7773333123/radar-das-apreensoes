@@ -574,8 +574,10 @@ def noticias_do_instagram(videos, detalhes, ja, horas=72):
         item = {'i': i, 't': titulo, 'f': f'{orgao} (Instagram)', 'd': str(v.get('d', ''))[:16],
                 'u': f"https://www.instagram.com/{v['ig']}/", 'img': v['img'], 'r': resumo or titulo,
                 'c': classificar_categorias(titulo, texto) or [8], 'q': q, 'vd': 1, 'fp': 1}
-        if v.get('uf'):
-            item['uf'] = v['uf']
+        # Conta nacional (PRF, PF) sem estado: o estado vem da legenda ("BR-153, em Hidrolândia (GO)"), 02/12/2026.
+        uf = v.get('uf') or inferir_uf({'titulo': titulo, 'resumo': texto[:600]})
+        if uf:
+            item['uf'] = uf
         detalhes.setdefault(i % LOTES, {})[str(i)] = {'tr': texto, 'ig': [v['ig']], 'vf': v.get('orgao', ''),
                                                       'fc': v.get('orgao', ''), 's': resumo or titulo, 'f': fatos_ig}
         novas.append(item)
