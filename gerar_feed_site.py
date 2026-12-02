@@ -521,9 +521,19 @@ def _titulo_legenda(linhas):
     if letras and sum(c.isupper() for c in letras) / len(letras) > 0.6:  # TUDO EM MAIÚSCULAS: frase normal com siglas
         t = t.lower()
         t = _SIGLA.sub(lambda m: m.group(0).upper(), t)
+        t = re.sub(r'\br\$', 'R$', t)  # "R$" não fecha palavra: a sigla acima não o pega
         t = t[:1].upper() + t[1:]
         t = re.sub(r'\b([Oo]pera[çc][ãa]o) (\w)', lambda m: f'Operação {m.group(2).upper()}', t)
     return t
+
+
+# Balanço do mês/ano na legenda ("Novembro foi marcado por...", "menor número de homicídios para o mês"): fora.
+_PERIODO_IG = re.compile(r'(?i)\b(?:janeiro|fevereiro|março|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro) '
+                         r'(?:foi|registrou|teve|fechou)\b|\b(?:no|para o|durante o|neste|este) (?:mês|ano)\b|'
+                         r'\bnos últimos \d+ (?:dias|meses|anos)\b|\bresultados? d[oa]s?\b')
+_MEIA_T = re.compile(r'\bmeia tonelada\b', re.I)
+_MATERIAL_VALOR = re.compile(r'(?i)\b(cigarros?|mercadorias?|contrabando|descaminho|eletr[ôo]nicos|celulares|perfumes|pneus|'
+                             r'bebidas|dinheiro|em esp[ée]cie|ouro|joias|medicamentos|agrot[óo]xicos)\b')
 
 
 def noticias_do_instagram(videos, detalhes, ja, horas=72):
@@ -538,13 +548,17 @@ def noticias_do_instagram(videos, detalhes, ja, horas=72):
         if not v.get('ig') or v.get('tipo') == 'imprensa' or not v.get('img') or v['ig'] in ligados \
                 or str(v.get('d', ''))[:16] < limite:
             continue
-        linhas = _legenda_limpa(v.get('leg'))
+        linhas = [_MEIA_T.sub('500 kg', x) for x in _legenda_limpa(v.get('leg'))]
         titulo = _titulo_legenda(linhas)
         texto = '\n\n'.join(linhas)
-        if len(titulo) < 25 or not relevante(titulo) or _exterior(titulo) or balanco(titulo) or balanco(texto[:300]):
+        # 02/12/2026 (dono: "a PRF e o Instagram estão cheios de vídeos que não estão no site"): o título da legenda
+        # muitas vezes não traz o verbo ("75 quilos de drogas retirados de circulação"); vale a 1ª frase do texto.
+        if len(titulo) < 25 or not (relevante(titulo) or relevante(texto[:300])) or _exterior(titulo) \
+                or balanco(titulo) or balanco(texto[:300]) or _PERIODO_IG.search(f'{linhas[0] if linhas else ""} {titulo}'):
             continue
         fatos_ig = extrair(titulo, texto[:600])
-        q = {k: x for k, x in quantidades(fatos_ig).items() if k != 'val'}
+        # Valor só do MATERIAL apreendido (cigarros, mercadorias, celulares, dinheiro), nunca de fraude ou bloqueio.
+        q = {k: x for k, x in quantidades(fatos_ig).items() if k != 'val' or _MATERIAL_VALOR.search(titulo)}
         if not q:
             continue  # sem quantidade apreendida: não vira notícia
         i = int(hashlib.sha1(v['ig'].encode()).hexdigest()[:13], 16)

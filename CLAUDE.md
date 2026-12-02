@@ -97,7 +97,7 @@ Regras definidas pelo dono do site. Valem para a coleta, a geração do site e q
   "no Mediterrâneo", "no Caribe") também são exterior; casos de teste em `python classificar.py`.
 - **Vídeo oficial do Instagram vira notícia** (01/12/2026): vídeo de conta OFICIAL com apreensão e quantidade que não
   liga a nenhuma notícia do site vira notícia (legenda = fonte primária; capa no release `capas-ig`, sem custo na Vercel;
-  `gerar_feed_site.noticias_do_instagram`). Perfil de imprensa só liga vídeo. Feeds: no máximo 1 acesso por site e 12 ao
+  `gerar_feed_site.noticias_do_instagram`). Perfil de imprensa só liga vídeo. Legenda sem o verbo no título ("75 quilos de drogas retirados de circulação") vale pela 1ª frase; "meia tonelada" = 500 kg; valor conta só se o título for do material (cigarros, mercadorias, dinheiro, ouro); balanço do mês na legenda fica fora (`_PERIODO_IG`, dono 02/12/2026). Feeds: no máximo 1 acesso por site e 12 ao
   mesmo tempo (`coletar_feeds_estaduais`), sem contornar bloqueio.
 - Coletas: `expressa.yml` (feeds → site a cada ~8 min, faixa AGORA atualizada em seguida) e `rapido.yml`
   (complementar: Google, Bing, links, leitura, fotos), em paralelo, 21/11/2026. A faixa AGORA confere
