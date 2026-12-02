@@ -1226,6 +1226,19 @@ def main():
         if aj:
             if aj.get('t'):
                 item['t'] = aj['t']
+            # Estado/cidade, resumo do veículo e ficha de fatos corrigidos à mão (dono, 02/12/2026: Operação Iznop
+            # aparecia no RS, com "R$ 4,3 milhões" e título só sobre Paulo Guedes).
+            if aj.get('uf'):
+                item['uf'] = aj['uf']
+                if aj.get('cid'):
+                    item['cid'] = aj['cid']
+                else:
+                    item.pop('cid', None)
+            if aj.get('r'):
+                item['r'] = aj['r']
+            if isinstance(aj.get('f'), dict):
+                fatos = dict(aj['f'])
+                alvo['f'] = dict(aj['f'])
             if aj.get('img'):
                 item['img'], item['pm'] = aj['img'], 1
                 if aj.get('fc'):
