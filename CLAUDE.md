@@ -143,3 +143,7 @@ Regras definidas pelo dono do site. Valem para a coleta, a geração do site e q
   Cocaína, maconha e skunk, crack, fuzis, armas e munições, 10 de cada. Só entra o fato do dia com o material, o verbo da
   apreensão e a quantidade NO TÍTULO, no Brasil (estado ou rodovia); balanço, desdobramento, morte, destruição, peças e
   armas brancas ficam fora (`FORA_RANKING`). O mesmo fato conta uma vez (quantidade ±5%: 7 dias no mesmo estado, 36 h entre estados).
+- **Páginas do servidor guardadas na borda** (02/12/2026, Search Console: "o host teve problemas", rastreamento caiu de ~8 mil
+  para ~1,5 mil por dia e as aparições no Google caíram junto): resposta de função não entra sozinha no cache da Cloudflare,
+  então `cloudflare/vercel.js` (`rodar`) guarda na Cache API todo GET 200 com `s-maxage` e devolve a cópia nas visitas seguintes.
+  Página nova de função TEM de mandar `s-maxage` para ficar rápida.
