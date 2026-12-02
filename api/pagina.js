@@ -580,9 +580,22 @@ function entraNoRanking(n, re) {
   const t = n.t || '';
   return !n.bl && n.d && (n.uf || n.rd) && re.test(t) && VERBO_RANKING.test(t) && QTD_NO_TITULO.test(t) && !FORA_RANKING.test(t);
 }
+// Notícia que pode entrar em algum ranking (usado também por scripts/baixar-dados.js para anos/ranking.json).
+const candidatoRanking = (n) => Boolean(n.q) && RANKING.some(([, , valor, , re]) => valor(n.q) > 0 && entraNoRanking(n, re));
+const nFontes = (n) => (n.o ? n.o.length : n.no || 0);
+async function candidatosDoAno(ano) {
+  const c = dados();
+  if (!c.ranking || Date.now() - c.ranking.t > VALIDADE) {
+    const r = await buscarJSON(`${c.base}/anos/ranking.json`).then((x) => (x.ok ? x.json() : {})).catch(() => ({}));
+    c.ranking = { t: Date.now(), r };
+  }
+  const vistos = new Set();
+  return [...c.feed.noticias.filter((n) => n.d && n.d.startsWith(String(ano)) && candidatoRanking(n)), ...(c.ranking.r[String(ano)] || [])]
+    .filter((n) => !vistos.has(n.i) && vistos.add(n.i));
+}
 function rankingMaterial(itens, [, , valor, , re], max = 10) {
   const cand = itens.filter((n) => n.q && valor(n.q) > 0 && entraNoRanking(n, re))
-    .sort((a, b) => valor(b.q) - valor(a.q) || (b.o || []).length - (a.o || []).length);
+    .sort((a, b) => valor(b.q) - valor(a.q) || nFontes(b) - nFontes(a));
   const fica = [];
   for (const n of cand) {
     const v = valor(n.q), d = data(n);
@@ -602,10 +615,7 @@ async function paginaMaiores(ano, uf) {
   ano = Number(ano) || atual;
   if (ano < 2006 || ano > atual) return null;
   if (uf && !ESTADOS[uf]) return null;
-  const doAno = (indice?.arquivos || []).includes(String(ano)) ? await anoArquivo(ano) : [];
-  const vistos = new Set();
-  const itens = [...feed.noticias, ...doAno].filter((n) => n.d && n.d.startsWith(String(ano)) && (!uf || n.uf === uf)
-    && !vistos.has(n.i) && vistos.add(n.i));
+  const itens = (await candidatosDoAno(ano)).filter((n) => !uf || n.uf === uf);
   const blocos = RANKING.map((r) => [r, rankingMaterial(itens, r)]).filter(([, l]) => l.length);
   const onde = uf ? ` ${PREP[uf]} ${ESTADOS[uf]}` : ' no Brasil';
   const caminho = (a, u) => `/maiores-apreensoes/${a}${u ? '/' + u : ''}`;
@@ -741,3 +751,4 @@ module.exports.cidades = cidades;
 module.exports.urlCidade = urlCidade;
 module.exports.rankingMaterial = rankingMaterial;
 module.exports.RANKING = RANKING;
+module.exports.candidatoRanking = candidatoRanking;

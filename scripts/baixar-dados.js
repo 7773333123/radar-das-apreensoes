@@ -84,10 +84,15 @@ function enxugarParaNavegador(feed, recente) {
   const corte = new Date(Date.now() - DIAS_FEED * 864e5).toISOString().slice(0, 10);
   const { noticias: todas, ...cabeca } = feed;
   const recentes = [], porAno = {}, ids = {}, contAno = {}, contMes = {};
+  // Candidatos do ranking "Maiores apreensões do ano" (02/12/2026): arquivo pequeno para a página não
+  // carregar o ano inteiro (anos/AAAA.json tem dezenas de MB; a função da Cloudflare tem pouca memória).
+  const { candidatoRanking } = require('../api/pagina.js');
+  const ranking = {};
   for (let k = 0; k < todas.length; k++) {
     const n = enxuto(todas[k]);
     todas[k] = null;  // libera a versão completa
     const d = n.d || '';
+    if (candidatoRanking(n)) (ranking[d.slice(0, 4)] ??= []).push({ i: n.i, t: n.t, d: n.d, uf: n.uf, rd: n.rd, q: n.q, no: (n.o || []).length });
     if (d >= '2000') {
       contAno[d.slice(0, 4)] = (contAno[d.slice(0, 4)] || 0) + 1;
       contMes[d.slice(0, 7)] = (contMes[d.slice(0, 7)] || 0) + 1;
@@ -102,6 +107,7 @@ function enxugarParaNavegador(feed, recente) {
   saida['anos/indice.json'] = JSON.stringify({ recorte: corte, atualizado_em: feed.atualizado_em, total: todas.length,
     anos: contAno, meses: contMes, arquivos: Object.keys(porAno).sort() });
   saida['anos/ids.json'] = JSON.stringify(ids);
+  saida['anos/ranking.json'] = JSON.stringify(ranking);
   if (recente) saida['feed-recente.json'] = JSON.stringify({ ...recente, noticias: recente.noticias.map(enxuto) });
   // agora.json: só as 40 mais novas (poucos KB). A página confere a cada minuto e, se chegou
   // notícia, busca o feed-recente.json (pesado) para atualizar tudo.
