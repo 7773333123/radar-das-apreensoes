@@ -50,7 +50,9 @@ Regras definidas pelo dono do site. Valem para a coleta, a geração do site e q
   **Rodízio dos destaques** (dono, 02/12/2026; substitui o "sem rodízio" de 01/12): a cada 2 h a 1ª e a 2ª giram, em pares,
   entre as 6 maiores relevantes do dia; a Fronteira gira entre as 3 primeiras do nível mais alto (`RODIZIO` em
   `assets/central.js`). A mesma apreensão nunca ocupa dois lugares nem duas vagas do rodízio
-  (`mesmoFato`: mesmo peso e 3+ palavras em comum). Troca da 2ª por cocaína só com 5 kg+ (cocaína em grande escala).
+  (`mesmoFato`: mesmo peso e 3+ palavras em comum). Rodízio só entre apreensões de porte parecido (dono, 02/12/2026: R$ 5 milhões em ouro e
+  670 kg de maconha saíram do topo para 143 kg e 60 kg): vaga do rodízio só com ao menos METADE do peso da 2ª maior do dia;
+  as muito maiores ficam fixas (`corteRod`). Troca da 2ª por cocaína só com 5 kg+ (cocaína em grande escala).
   **Relevância mínima no topo** (27/11/2026): 10 kg+ de droga (cocaína/crack 2 kg+), fuzil, 3+ armas, 100+ munições ou
   R$ 100 mil+; enquanto o dia não tiver 2 assim, os destaques ficam com as maiores de ontem (`relevante` em `assets/central.js`).
   **Balanço de período fora do topo** (01/12/2026): "entre janeiro e…", "atinge 300 armas", "resultados da operação", "1,1 t em dez meses de 2026" ficam no
