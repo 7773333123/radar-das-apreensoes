@@ -63,6 +63,11 @@ sex: Ranking da semana · sáb: Esconderijos · dom: Semana em números. Capa do
 - Entregar o vídeo e a legenda pronta SEMPRE num bloco de código (botão de copiar; dono, 01/12/2026), texto puro, 5 hashtags, para o dono **aprovar antes de postar**. Se pedir
   mudança, uma rodada de ajuste.
 
+## Vídeos
+- **Sempre que houver vídeo, ele ENTRA no Reels** (dono, 03/12/2026, regra): antes de montar, procurar o vídeo de CADA notícia em
+  `videos_instagram.json` (rodar `instagram_agora.yml` antes) e usar o da conta oficial; sem oficial, o de imprensa das contas
+  de `instagram_contas.json`. Foto só quando não existir vídeo.
+
 ## Palavras
 - **Nunca "bala(s)"** (dono, 03/12/2026): na fala, na tela e na legenda, sempre "munição" / "munições".
 
