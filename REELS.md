@@ -63,6 +63,9 @@ sex: Ranking da semana · sáb: Esconderijos · dom: Semana em números. Capa do
 - Entregar o vídeo e a legenda pronta SEMPRE num bloco de código (botão de copiar; dono, 01/12/2026), texto puro, 5 hashtags, para o dono **aprovar antes de postar**. Se pedir
   mudança, uma rodada de ajuste.
 
+## Palavras
+- **Nunca "bala(s)"** (dono, 03/12/2026): na fala, na tela e na legenda, sempre "munição" / "munições".
+
 ## Aprendizados (02/12/2026)
 - **Nome difícil na voz** (ex.: "Anhanguera"): a ElevenLabs errou com "Anhanguéra", "Anhãnguéra" e "Anhangüéra". Se o nome não
   for essencial, NÃO falar: reescrever a frase ("Numa rodovia de Americana…") e tirar o nome também da tela.
