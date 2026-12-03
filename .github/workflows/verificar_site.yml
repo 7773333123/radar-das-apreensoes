@@ -120,9 +120,9 @@ jobs:
           MIN: ${{ inputs.cpu_minutos }}
         run: |
           # E-mail "Workers CPU limit exceeded" (03/12/2026): ouve as funções no ar e conta o resultado de cada acesso.
-          curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/radar-das-apreensoes/deployments?per_page=8" | python3 -c 'import json,sys
-          for d in json.load(sys.stdin)["result"]: print(d["id"], d["created_on"], d.get("environment"), d.get("uses_functions"), (d.get("latest_stage") or {}).get("status"), d.get("url"))'
-          dep=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/radar-das-apreensoes/deployments?env=production&per_page=1" | python3 -c 'import json,sys; print(json.load(sys.stdin)["result"][0]["id"])')
+          curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/radar-das-apreensoes/deployments?per_page=25&env=production" | python3 -c 'import json,sys
+          for d in json.load(sys.stdin)["result"]: print(d["id"], d["created_on"], d.get("environment"), d.get("uses_functions"), (d.get("latest_stage") or {}).get("status"), d.get("url"), (d.get("deployment_trigger") or {}).get("type"), ((d.get("deployment_trigger") or {}).get("metadata") or {}).get("commit_message","")[:50])'
+          dep=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/radar-das-apreensoes/deployments?env=production&per_page=25" | python3 -c 'import json,sys; r=json.load(sys.stdin)["result"]; print(next((d["id"] for d in r if (d.get("latest_stage") or {}).get("status")=="success"), r[0]["id"]))')
           echo "Publicação: $dep"
           timeout $((MIN*60)) npx --yes wrangler@4 pages deployment tail "$dep" --project-name radar-das-apreensoes --format json > /tmp/tail.json 2>/tmp/tail.err || true
           grep -v "^\s*$" /tmp/tail.err | head -15
