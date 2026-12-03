@@ -59,7 +59,6 @@ jobs:
           echo "SEM CACHE - respostas por código:"; cut -d' ' -f1 /tmp/res2 | sort | uniq -c
           echo "SEM CACHE - erros:"; grep -E '^(5|000)' /tmp/res2 | head -40 || true
           for u in $(grep -E '^5' /tmp/res2 | head -3 | cut -d' ' -f3); do curl -sS -A "$UA" "$u" | head -c 400; echo; done
-          printf 'POST visita: '; curl -sS -o /dev/null -w '%{http_code}\n' -X POST -H 'Origin: https://www.radardasapreensoes.com.br' -H 'Content-Type: application/json' -d '{"p":"/teste-diagnostico"}' https://www.radardasapreensoes.com.br/api/visita
       - name: Versão da capa no ar e idade do feed
         run: |
           for host in radardasapreensoes.com.br www.radardasapreensoes.com.br; do
