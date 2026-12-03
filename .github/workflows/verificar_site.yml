@@ -9,6 +9,11 @@ on:
         required: false
         default: ''
         type: string
+      cpu_minutos:
+        description: 'Minutos ouvindo os registros da Cloudflare (estouro do limite de CPU); 0 = não ouvir'
+        required: false
+        default: '0'
+        type: string
 permissions:
   contents: read
   deployments: read
@@ -106,4 +111,37 @@ jobs:
               estado = st[0]["state"] if st else "sem status"
               dur = f'{round((t(fim["created_at"]) - ini).total_seconds() / 60)} min' if fim else f'ainda {estado} ha {round((agora - ini).total_seconds() / 60)} min'
               print(f'{ini:%H:%M} {d["environment"][:12]:12} {d["sha"][:7]} {estado:10} {dur}')
+          PY
+      - name: Registros da Cloudflare (quem estoura o limite de CPU)
+        if: inputs.cpu_minutos != '0' && inputs.cpu_minutos != ''
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || 'c72d6e09fac1164b4d7efe797760d918' }}
+          MIN: ${{ inputs.cpu_minutos }}
+        run: |
+          # E-mail "Workers CPU limit exceeded" (03/12/2026): ouve as funções no ar e conta o resultado de cada acesso.
+          dep=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/radar-das-apreensoes/deployments?env=production&per_page=1" | python3 -c 'import json,sys; print(json.load(sys.stdin)["result"][0]["id"])')
+          echo "Publicação: $dep"
+          timeout $((MIN*60)) npx --yes wrangler@4 pages deployment tail "$dep" --project-name radar-das-apreensoes --format json > /tmp/tail.json 2>/tmp/tail.err || true
+          tail -5 /tmp/tail.err
+          python3 - <<'PY'
+          import json, collections, re
+          txt = open('/tmp/tail.json').read()
+          dec = json.JSONDecoder(); i = 0; evs = []
+          while True:
+              m = re.compile(r'\S').search(txt, i)
+              if not m: break
+              try: o, i = dec.raw_decode(txt, m.start()); evs.append(o)
+              except Exception: i = m.start() + 1
+          out = collections.Counter(e.get('outcome') for e in evs)
+          print('Acessos ouvidos:', len(evs), dict(out))
+          ruins = collections.Counter()
+          for e in evs:
+              if e.get('outcome') != 'ok':
+                  u = ((e.get('event') or {}).get('request') or {}).get('url', '?')
+                  ruins[(e.get('outcome'), re.sub(r'\d{6,}[^/?]*', 'ID', u.split('?')[0]))] += 1
+          for (o, u), n in ruins.most_common(30): print(n, o, u)
+          for e in evs:
+              if e.get('outcome') != 'ok':
+                  print(json.dumps({k: e.get(k) for k in ('outcome','exceptions','logs')})[:600]); break
           PY
