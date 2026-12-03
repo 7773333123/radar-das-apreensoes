@@ -30,6 +30,19 @@ jobs:
               head -c 160 /tmp/corpo | tr '\n' ' '; echo
             done
           done
+      - name: Erros 5xx nas páginas do sitemap (como o Googlebot)
+        run: |
+          # Search Console avisa "Erro no servidor (5xx)": pede as páginas dos sitemaps como o Googlebot
+          # e conta as respostas por código (até 600 endereços, 8 ao mesmo tempo).
+          UA='Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)'
+          for sm in sitemap.xml sitemap-noticias.xml; do
+            curl -sS -A "$UA" "https://www.radardasapreensoes.com.br/$sm" | grep -o '<loc>[^<]*' | sed 's/<loc>//'
+          done | sort -u | shuf -n 600 > /tmp/urls || true
+          echo "Endereços testados: $(wc -l < /tmp/urls)"
+          xargs -P 8 -I{} curl -sS -o /dev/null -A "$UA" -w '%{http_code} %{time_total} {}\n' --max-time 30 {} < /tmp/urls > /tmp/res || true
+          echo "Respostas por código:"; cut -d' ' -f1 /tmp/res | sort | uniq -c
+          echo "Erros (5xx/000):"; grep -E '^(5|000)' /tmp/res | head -40 || true
+          echo "Mais lentas:"; sort -k2 -nr /tmp/res | head -5
       - name: Versão da capa no ar e idade do feed
         run: |
           for host in radardasapreensoes.com.br www.radardasapreensoes.com.br; do
