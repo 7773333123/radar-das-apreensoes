@@ -40,7 +40,14 @@ jobs:
             conta="${par%%:*}"; cod="${par##*:}"
             case "$conta$cod" in *[!A-Za-z0-9._-]*|'') echo "ignorado: $par"; continue;; esac
             u=$(curl -s -H "Authorization: Bearer $RADAR_META" "https://graph.facebook.com/v21.0/17841452435152748?fields=business_discovery.username($conta)%7Bmedia.limit(60)%7Bpermalink,media_url%7D%7D" \
-              | python3 -c "import json,sys; d=json.load(sys.stdin); print(next((m.get('media_url','') for m in d.get('business_discovery',{}).get('media',{}).get('data',[]) if '$cod' in m.get('permalink','')), ''))")
+              | python3 -c "
+          import json,sys
+          d=json.load(sys.stdin); ms=d.get('business_discovery',{}).get('media',{}).get('data',[])
+          m=next((m for m in ms if '$cod' in m.get('permalink','')), None)
+          if 'error' in d: print('ERRO API:', d['error'].get('message','')[:200], file=sys.stderr)
+          elif not m: print('não está entre os', len(ms), 'últimos posts', file=sys.stderr)
+          elif not m.get('media_url'): print('post achado, mas a Meta não entrega o arquivo (media_url vazio; ex.: música com direitos)', file=sys.stderr)
+          print((m or {}).get('media_url',''))")
             [ -n "$u" ] && curl -sSL --max-time 90 --max-filesize 60000000 -o "fotos/$cod.mp4" "$u" || echo "vídeo não achado: $par"
           done
           ls -la fotos
