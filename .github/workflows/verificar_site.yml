@@ -9,13 +9,18 @@ on:
         required: false
         default: ''
         type: string
+      cpu_minutos:
+        description: 'Minutos ouvindo os registros da Cloudflare (estouro do limite de CPU); 0 = não ouvir'
+        required: false
+        default: '0'
+        type: string
 permissions:
   contents: read
   deployments: read
 jobs:
   verificar:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 25
     steps:
       - name: Conferir endereços
         env:
@@ -43,6 +48,17 @@ jobs:
           echo "Respostas por código:"; cut -d' ' -f1 /tmp/res | sort | uniq -c
           echo "Erros (5xx/000):"; grep -E '^(5|000)' /tmp/res | head -40 || true
           echo "Mais lentas:"; sort -k2 -nr /tmp/res | head -5
+          # Sem o cache da borda (?nc=): a função roda de verdade. Cloudflare grátis estoura em 10 ms de CPU
+          # (erro 1102 / 503); e-mail "Workers CPU limit exceeded", 03/12/2026.
+          ids=$(grep -o 'noticia/[0-9]*' /tmp/urls | cut -d/ -f2 | head -120)
+          { head -150 /tmp/urls | sed "s/\$/?nc=$RANDOM/"
+            for i in $ids; do echo "https://www.radardasapreensoes.com.br/api/foto?i=$i"; echo "https://www.radardasapreensoes.com.br/noticia/$i"; done | head -80
+            for x in / /observatorio /relatorios /maiores-apreensoes /estado/SP /categoria/armas /sitemap.xml /sitemap-noticias.xml /api/pagina /api/materia?i=1; do echo "https://www.radardasapreensoes.com.br$x"; done
+          } > /tmp/urls2
+          xargs -P 8 -I{} curl -sS -o /tmp/c_$$ -A "$UA" -w '%{http_code} %{time_total} {}\n' --max-time 30 {} < /tmp/urls2 > /tmp/res2 || true
+          echo "SEM CACHE - respostas por código:"; cut -d' ' -f1 /tmp/res2 | sort | uniq -c
+          echo "SEM CACHE - erros:"; grep -E '^(5|000)' /tmp/res2 | head -40 || true
+          for u in $(grep -E '^5' /tmp/res2 | head -3 | cut -d' ' -f3); do curl -sS -A "$UA" "$u" | head -c 400; echo; done
       - name: Versão da capa no ar e idade do feed
         run: |
           for host in radardasapreensoes.com.br www.radardasapreensoes.com.br; do
@@ -94,4 +110,41 @@ jobs:
               estado = st[0]["state"] if st else "sem status"
               dur = f'{round((t(fim["created_at"]) - ini).total_seconds() / 60)} min' if fim else f'ainda {estado} ha {round((agora - ini).total_seconds() / 60)} min'
               print(f'{ini:%H:%M} {d["environment"][:12]:12} {d["sha"][:7]} {estado:10} {dur}')
+          PY
+      - name: Registros da Cloudflare (quem estoura o limite de CPU)
+        if: inputs.cpu_minutos != '0' && inputs.cpu_minutos != ''
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || 'c72d6e09fac1164b4d7efe797760d918' }}
+          MIN: ${{ inputs.cpu_minutos }}
+        run: |
+          # E-mail "Workers CPU limit exceeded" (03/12/2026): ouve as funções no ar e conta o resultado de cada acesso.
+          curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/radar-das-apreensoes/deployments?per_page=25&env=production" | python3 -c 'import json,sys
+          for d in json.load(sys.stdin)["result"]: print(d["id"], d["created_on"], d.get("environment"), d.get("uses_functions"), (d.get("latest_stage") or {}).get("status"), d.get("url"), (d.get("deployment_trigger") or {}).get("type"), ((d.get("deployment_trigger") or {}).get("metadata") or {}).get("commit_message","")[:50])'
+          curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/radar-das-apreensoes" > /tmp/proj.json
+          python3 -c 'import json; p=json.load(open("/tmp/proj.json"))["result"]; c=p.get("canonical_deployment") or {}; print("NO AR:", c.get("id"), c.get("created_on"), c.get("uses_functions"), (c.get("deployment_trigger") or {}).get("type")); print("source:", json.dumps(p.get("source"))[:300]); print("build:", json.dumps(p.get("build_config")))'
+          dep=$(python3 -c 'import json; print(json.load(open("/tmp/proj.json"))["result"]["canonical_deployment"]["id"])')
+          echo "Publicação: $dep"
+          timeout $((MIN*60)) npx --yes wrangler@4 pages deployment tail "$dep" --project-name radar-das-apreensoes --format json > /tmp/tail.json 2>/tmp/tail.err || true
+          grep -v "^\s*$" /tmp/tail.err | head -15
+          python3 - <<'PY'
+          import json, collections, re
+          txt = open('/tmp/tail.json').read()
+          dec = json.JSONDecoder(); i = 0; evs = []
+          while True:
+              m = re.compile(r'\S').search(txt, i)
+              if not m: break
+              try: o, i = dec.raw_decode(txt, m.start()); evs.append(o)
+              except Exception: i = m.start() + 1
+          out = collections.Counter(e.get('outcome') for e in evs)
+          print('Acessos ouvidos:', len(evs), dict(out))
+          ruins = collections.Counter()
+          for e in evs:
+              if e.get('outcome') != 'ok':
+                  u = ((e.get('event') or {}).get('request') or {}).get('url', '?')
+                  ruins[(e.get('outcome'), re.sub(r'\d{6,}[^/?]*', 'ID', u.split('?')[0]))] += 1
+          for (o, u), n in ruins.most_common(30): print(n, o, u)
+          for e in evs:
+              if e.get('outcome') != 'ok':
+                  print(json.dumps({k: e.get(k) for k in ('outcome','exceptions','logs')})[:600]); break
           PY
