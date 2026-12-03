@@ -123,7 +123,7 @@ jobs:
           dep=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/radar-das-apreensoes/deployments?env=production&per_page=1" | python3 -c 'import json,sys; print(json.load(sys.stdin)["result"][0]["id"])')
           echo "Publicação: $dep"
           timeout $((MIN*60)) npx --yes wrangler@4 pages deployment tail "$dep" --project-name radar-das-apreensoes --format json > /tmp/tail.json 2>/tmp/tail.err || true
-          tail -5 /tmp/tail.err
+          grep -v "^\s*$" /tmp/tail.err | head -15
           python3 - <<'PY'
           import json, collections, re
           txt = open('/tmp/tail.json').read()
