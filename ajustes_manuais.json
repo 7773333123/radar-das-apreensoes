@@ -1,5 +1,5 @@
 {
- "sobre": "Ajustes à mão pedidos pelo dono do site (gerar_feed_site.AJUSTES). Chave = id da notícia (feed \"i\"). Campos: t (título), img (capa), fc (crédito da foto), ig (reel/CÓDIGO do Instagram), vf (crédito do vídeo), q (quantidades no lugar das lidas do texto), ap (lista \"apreendido\" da ficha e do resumo). \"novas\": matérias feitas à mão a partir do vídeo oficial do órgão no Instagram (campos do feed + tr, fc, ig, vf).",
+ "sobre": "Ajustes à mão pedidos pelo dono do site (gerar_feed_site.AJUSTES). Chave = id da notícia (feed \"i\"). Campos: t (título), img (capa), fc (crédito da foto), ig (reel/CÓDIGO do Instagram), vf (crédito do vídeo), q (quantidades no lugar das lidas do texto), vq (valor do material em R$), ap (lista \"apreendido\" da ficha e do resumo). \"novas\": matérias feitas à mão a partir do vídeo oficial do órgão no Instagram (campos do feed + tr, fc, ig, vf).",
  "noticias": {
   "752187651151967": {
    "ig": "reel/DgDjU30mWNl",
@@ -137,6 +137,15 @@
     "relógios e joias de luxo"
    ],
    "obs": "Operação Iznop (PF, 01/12/2026, OnilX). Pedido do dono em 02/12/2026: notícia completa com fotos oficiais da PF e vídeo; o site mostrava RS, 'R$ 4,3 milhões' e título só sobre Paulo Guedes. Nota oficial: gov.br/pf (pf-combate-organizacao-criminosa-suspeita-de-fraudes-com-criptoativos). Ferrari de R$ 8 mi em Ponta Grossa (aRede, BNews)."
+  },
+  "846374535458080": {
+   "vq": 3580000,
+   "ap": [
+    "894 celulares (iPhones, Xiaomi e Poco)",
+    "R$ 80 mil em dinheiro",
+    "2 veículos"
+   ],
+   "obs": "PRF na BR-463, Dourados (MS), 03/12/2026: 894 celulares em fundos falsos de dois Santa Fé, avaliados em R$ 3,5 milhões, e R$ 80 mil em espécie; o site lia só os R$ 80 mil. Pedido do dono em 04/12/2026."
   }
  },
  "novas": [

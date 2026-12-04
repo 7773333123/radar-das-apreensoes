@@ -1252,6 +1252,9 @@ def main():
                     item['q'] = aj['q']
                 else:
                     item.pop('q', None)
+            # Valor do material à mão (dono, 04/12/2026: 894 celulares avaliados em R$ 3,5 milhões; o site lia só os R$ 80 mil).
+            if aj.get('vq'):
+                item['vq'] = float(aj['vq'])
             if aj.get('ap'):
                 fatos = dict(fatos or {})
                 fatos['apreendido'] = list(aj['ap'])
