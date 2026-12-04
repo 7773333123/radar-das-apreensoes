@@ -85,6 +85,10 @@ Regras definidas pelo dono do site. Valem para a coleta, a geração do site e q
   (`resumo_fatos.numerais_por_extenso`, `_idade_dos_presos`). Títulos das fontes: `revisar_titulos.py` (Claude Haiku,
   teto US$ 2/mês, na coleta expressa) corrige só erros claros; trava mantém números e nomes (`aceitavel`);
   registro em `revisao_titulos.json`. Roteiro dos Reels passa pela mesma revisão.
+- **Instagram sempre em dia** (dono, 04/12/2026: "se manter atualizado de todas as fontes de Instagram"): toda conta de
+  `instagram_contas.json` é lida em rodízio pela coleta expressa (~1 h a volta); o filtro da legenda é LARGO (`videos_instagram.APREENSAO`:
+  celulares, ouro, presos, operação...) e só descarta campanha/capacitação. Vídeo de apreensão que não entrou = ajustar o filtro na hora.
+  Conferir uma conta: `instagram_agora.yml` com a entrada `conta` (lista os últimos posts e se passam no filtro).
 - **Nunca "bala(s)"** (dono, 03/12/2026): no texto do Radar, nos Reels e nas legendas, sempre "munição" / "munições".
 - Presos: o texto do Radar usa iniciais e idade; **se a fonte original publicou o nome, ele pode ficar** (dono, 26/11/2026)
   — o monitoramento não trata isso como erro. **Foto com rosto pode** (24/11/2026): se o veículo
