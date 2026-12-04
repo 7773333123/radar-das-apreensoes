@@ -25,6 +25,8 @@ Regras definidas pelo dono do site. Valem para a coleta, a geração do site e q
   oficial ainda não lida), usa o trecho de OUTRA fonte da mesma notícia, com o crédito e o link dela (`trf`/`tru` em
   `gerar_feed_site.py`; `fonteHTML` em `assets/leitor.js` e `api/pagina.js`). Sem nenhum texto (nem trecho, nem resumo do veículo, nem de
   outra fonte), a notícia espera fora do site a leitura da matéria (~8 min, `_sem_texto`): nunca entra em branco.
+  **Só o resumo do veículo não basta** (dono, 04/12/2026: "muito pequeno o texto"): sem trecho/texto integral (dela ou de outra
+  fonte), a notícia espera a leitura fora do site por até 3 h (`_so_resumo`); só depois disso (leitura bloqueada) entra com o resumo.
 - **PADRÃO da página inicial: só notícias com a data do dia** (horário de Brasília), 21/11/2026: destaques,
   Fronteira, Em alta e editorias (editoria sem notícia hoje não aparece). Exceção (22/11/2026): a Fronteira com
   menos de 3 notícias do dia completa com as dos dias anteriores (as de hoje primeiro), para não ficar vazia. A véspera só entra enquanto o dia
