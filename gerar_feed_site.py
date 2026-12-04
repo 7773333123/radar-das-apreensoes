@@ -1024,21 +1024,21 @@ def main():
     def _sem_texto(it):
         d = detalhes.get(it['i'] % LOTES, {}).get(str(it['i']), {})
         return not (d.get('tr') or it.get('x') or (it.get('r') or '').strip() or d.get('r'))
-    # Trecho de ~70% (dono, 04/12/2026: "muito pequeno o texto"; a PCPR em Missal entrou só com as 2 linhas do resumo do
-    # veículo): nas primeiras 3 h a notícia sem trecho nem texto integral (dela ou de outra fonte) espera a leitura da
-    # matéria fora do site (a expressa lê as recentes na mesma rodada). Depois disso a leitura falhou (bloqueio, paywall)
-    # e ela entra com o resumo do veículo, para não sumir.
-    espera_trecho = (_dt.now(_tz.utc) - _td(hours=3)).isoformat()[:16]
+    # Publicada JÁ COMPLETA (dono, 04/12/2026: "a regra tem que ser quando publicada já dessa maneira, e não corrigir depois";
+    # a PCPR em Missal entrou só com as 2 linhas do resumo do veículo): notícia nova sem trecho de ~70% nem texto integral
+    # (dela ou de outra fonte) NÃO entra no site; espera a leitura da matéria, que traz junto o trecho e a galeria de fotos
+    # (a expressa lê as recentes na mesma rodada). Leitura bloqueada já fica fora (_bloq). O acervo anterior não muda.
+    COMPLETA_DESDE = '2026-12-04T12:00'
 
     def _so_resumo(it):
         d = detalhes.get(it['i'] % LOTES, {}).get(str(it['i']), {})
-        return not (d.get('tr') or it.get('x') or it.get('ig')) and str(it.get('d', ''))[:16] >= espera_trecho
+        return not (d.get('tr') or it.get('x') or it.get('ig')) and str(it.get('d', ''))[:16] >= COMPLETA_DESDE
     em_branco = {it['i'] for it in saida if _sem_texto(it) or _so_resumo(it)}
     if em_branco:
         saida = [it for it in saida if it['i'] not in em_branco]
         removidas |= em_branco
         antes -= len(em_branco)
-    print(f'Sem texto/trecho ainda (aguardando a leitura da matéria, até 3 h): {len(em_branco)} fora do site por enquanto')
+    print(f'Sem texto/trecho ainda (aguardando a leitura da matéria): {len(em_branco)} fora do site por enquanto')
     # Relatório do auditor: pares em dúvida (não juntados), para revisão periódica.
     from duplicatas import SUSPEITAS, JUNTADAS
     # Fila do juiz: primeiro os pares com notícia em espera (até 6 h), depois os dos últimos 3
