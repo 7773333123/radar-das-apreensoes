@@ -31,10 +31,15 @@ API = 'https://graph.facebook.com/v21.0/'
 HORAS = 72
 # ~4 rodadas/h x 15 = 60 consultas/h (o app tem ~100/h); instagram_agora.yml lê todas de uma vez (IG_LOTE).
 LOTE = int(os.environ.get('IG_LOTE') or 15)
-APREENSAO = re.compile(r'apreen|cocaína|cocaina|maconha|skunk|haxixe|crack|droga|entorpecente|fuzil|fuzis|arma|'
-                       r'munição|munições|contrabando|descaminho|cigarro|tráfico|trafico|flagrante|'
-                       # celulares e eletrônicos (dono, 04/12/2026: vídeo da PRF-MS com 894 celulares ficou de fora)
-                       r'celulares|iphone|eletrônico|eletronico|mercadoria|retid|recolhid|escondid|fundo falso', re.I)
+# Filtro largo (dono, 04/12/2026: "sempre se manter atualizado de todas as fontes"; vídeos de celulares, ouro e
+# presos ficavam de fora). Ligar à notícia e virar notícia têm as próprias travas (quantidade, balanço), então aqui
+# só se descarta o que claramente não é ocorrência (campanha, capacitação, trânsito).
+APREENSAO = re.compile(r'apreen|cocaína|cocaina|maconha|skunk|haxixe|crack|pasta base|ecstasy|droga|entorpecente|'
+                       r'fuzil|fuzis|\barmas?\b|\barmad[oa]s?\b|pistola|revólver|revolver|espingarda|carabina|munição|munições|explosiv|'
+                       r'contrabando|descaminho|cigarro|tráfico|trafico|flagrante|\bpres[oa]s?\b|prend|prisão|'
+                       r'celulares|iphone|eletrônico|eletronico|mercadoria|ouro|dinheiro|em espécie|'
+                       r'roubad|furtad|recuperad|retid|recolhid|escondid|fundo falso|ocult|carga|tonelada|\bkg\b|quilos|'
+                       r'anabolizante|medicamento|agrotóxico|agrotoxico|madeira ilegal|garimpo|operação', re.I)
 
 
 def consultar(usuario, token):
