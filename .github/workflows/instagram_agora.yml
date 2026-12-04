@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       conta:
-        description: 'Só diagnóstico: listar os últimos posts desta conta (não grava nada)'
+        description: 'Só diagnóstico: uma conta (lista os posts) ou várias separadas por espaço (só confere se existem); não grava nada'
         required: false
         default: ''
 permissions:
@@ -31,13 +31,22 @@ jobs:
           RADAR_META: ${{ secrets.RADAR_META }}
           CONTA: ${{ inputs.conta }}
         run: |
-          case "$CONTA" in *[!A-Za-z0-9._]*) echo "conta inválida"; exit 1;; esac
+          case "$CONTA" in *[!A-Za-z0-9._\ ]*) echo "conta inválida"; exit 1;; esac
           python3 - <<'PY'
-          import os, json, videos_instagram as v
-          for m in v.consultar(os.environ['CONTA'], os.environ['RADAR_META']):
-              leg = (m.get('caption') or '').replace('\n', ' ')
-              print(m.get('timestamp','')[:16], m.get('media_type'), v.codigo(m.get('permalink','')),
-                    'PASSA' if v.APREENSAO.search(leg) else 'filtro', '|', leg[:110])
+          import os, urllib.error, videos_instagram as v
+          contas = os.environ['CONTA'].split()
+          for c in contas:
+              try:
+                  ms = v.consultar(c, os.environ['RADAR_META'])
+              except urllib.error.HTTPError as e:
+                  print(f'@{c}: NÃO ACHADA ({e.code}) {e.read()[:160]!r}'); continue
+              ult = ms[0].get('timestamp', '')[:10] if ms else '-'
+              print(f'@{c}: OK, {len(ms)} posts, último {ult}')
+              if len(contas) == 1:
+                  for m in ms:
+                      leg = (m.get('caption') or '').replace('\n', ' ')
+                      print(m.get('timestamp','')[:16], m.get('media_type'), v.codigo(m.get('permalink','')),
+                            'PASSA' if v.APREENSAO.search(leg) else 'filtro', '|', leg[:110])
           PY
       - name: Ler todas as contas
         if: ${{ inputs.conta == '' }}
