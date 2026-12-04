@@ -4,6 +4,11 @@ name: Instagram agora (todas as contas de uma vez)
 # rodízio da coleta expressa (15 contas por rodada). Útil logo depois de trocar o token RADAR_META.
 on:
   workflow_dispatch:
+    inputs:
+      conta:
+        description: 'Só diagnóstico: listar os últimos posts desta conta (não grava nada)'
+        required: false
+        default: ''
 permissions:
   contents: write
 concurrency:
@@ -20,13 +25,29 @@ jobs:
         uses: actions/setup-python@v6
         with:
           python-version: '3.12'
+      - name: Diagnóstico de uma conta
+        if: ${{ inputs.conta != '' }}
+        env:
+          RADAR_META: ${{ secrets.RADAR_META }}
+          CONTA: ${{ inputs.conta }}
+        run: |
+          case "$CONTA" in *[!A-Za-z0-9._]*) echo "conta inválida"; exit 1;; esac
+          python3 - <<'PY'
+          import os, json, videos_instagram as v
+          for m in v.consultar(os.environ['CONTA'], os.environ['RADAR_META']):
+              leg = (m.get('caption') or '').replace('\n', ' ')
+              print(m.get('timestamp','')[:16], m.get('media_type'), v.codigo(m.get('permalink','')),
+                    'PASSA' if v.APREENSAO.search(leg) else 'filtro', '|', leg[:110])
+          PY
       - name: Ler todas as contas
+        if: ${{ inputs.conta == '' }}
         env:
           RADAR_META: ${{ secrets.RADAR_META }}
           GH_TOKEN: ${{ github.token }}
           IG_LOTE: '100'
         run: python videos_instagram.py
       - name: Guardar
+        if: ${{ inputs.conta == '' }}
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'

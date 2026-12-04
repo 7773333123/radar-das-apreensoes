@@ -34,7 +34,7 @@ LOTE = int(os.environ.get('IG_LOTE') or 15)
 APREENSAO = re.compile(r'apreen|cocaína|cocaina|maconha|skunk|haxixe|crack|droga|entorpecente|fuzil|fuzis|arma|'
                        r'munição|munições|contrabando|descaminho|cigarro|tráfico|trafico|flagrante|'
                        # celulares e eletrônicos (dono, 04/12/2026: vídeo da PRF-MS com 894 celulares ficou de fora)
-                       r'celular|celulares|iphone|eletrônico|eletronico|mercadoria|retid|recolhid|escondid|fundo falso', re.I)
+                       r'celulares|iphone|eletrônico|eletronico|mercadoria|retid|recolhid|escondid|fundo falso', re.I)
 
 
 def consultar(usuario, token):
