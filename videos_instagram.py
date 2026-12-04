@@ -32,7 +32,9 @@ HORAS = 72
 # ~4 rodadas/h x 15 = 60 consultas/h (o app tem ~100/h); instagram_agora.yml lê todas de uma vez (IG_LOTE).
 LOTE = int(os.environ.get('IG_LOTE') or 15)
 APREENSAO = re.compile(r'apreen|cocaína|cocaina|maconha|skunk|haxixe|crack|droga|entorpecente|fuzil|fuzis|arma|'
-                       r'munição|munições|contrabando|descaminho|cigarro|tráfico|trafico|flagrante', re.I)
+                       r'munição|munições|contrabando|descaminho|cigarro|tráfico|trafico|flagrante|'
+                       # celulares e eletrônicos (dono, 04/12/2026: vídeo da PRF-MS com 894 celulares ficou de fora)
+                       r'celular|celulares|iphone|eletrônico|eletronico|mercadoria|retid|recolhid|escondid|fundo falso', re.I)
 
 
 def consultar(usuario, token):
