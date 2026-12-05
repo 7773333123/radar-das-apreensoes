@@ -30,7 +30,8 @@ REGRAS = [re.compile(r, re.I) for r in [
     # 2 contrabando
     r'contraband|descaminho|cigarros?(?! eletr)|cigarros? eletr[ôo]nicos?|vapes?\b|aduan|'
     r'mercadorias? (?:irregular|il[ií]cit|estrangeir|sem nota)|sem nota fiscal|vinhos?\b|eletr[ôo]nicos? (?:importad|estrangeir)|'
-    r'pneus (?:importad|contraband)|agrot[oó]xicos? (?:contraband|il[ei]g)',
+    r'pneus (?:importad|contraband)|agrot[oó]xicos? (?:contraband|il[ei]g)|celulares|smartphones?|iphones?|'
+    r'eletr[ôo]nicos|notebooks?|tablets?|perfumes?|drones?\b|brinquedos|whisk(?:y|ies)|rel[óo]gios',
     # 3 veículos
     r've[ií]culos?|\bcarros?\b|caminh[ãa]o|caminh[õo]es|carretas?|motocicletas?|\bmotos?\b|caminhonetes?|'
     r'embarca[çc]|lanchas?|aeronaves?|avi[ãa]o|avi[õo]es|helic[oó]ptero|desmanche|clonad|adulterad',
@@ -64,7 +65,11 @@ MEDIO = re.compile(
     r'tr[aá]fic|\bdrogas?\b|\barmas?\b|armament|opera[çc][ãa]o|mandados?|flagrante|fac[çc][ãa]o|quadrilha|'
     r'organiza[çc][ãa]o criminosa|cigarros?|medicamentos?|anabolizante|madeira|pescado|animais silvestres|'
     r'garimpo|merc[uú]rio|ve[ií]culos? (?:roubad|furtad|clonad|adulterad)|receptação|explosiv|'
-    r'mercadorias?|\bouro\b|dinheiro', re.I)
+    r'mercadorias?|\bouro\b|dinheiro|'
+    # Itens diferentes (dono, 05/12/2026: canetas emagrecedoras, celulares, cigarros, eletrônicos e afins sempre na coleta).
+    r'celulares|smartphones?|iphones?|eletr[ôo]nicos?|notebooks?|tablets?|drones?|vapes?\b|pods?\b|perfumes?|'
+    r'pneus|agrot[óo]xicos?|tirzepatida|semaglutida|mounjaro|ozempic|bebidas|whisk(?:y|ies)|brinquedos|'
+    r'roupas|t[êe]nis\b|rel[óo]gios|joias|cosm[ée]ticos', re.I)
 ACAO = re.compile(
     r'combat|\bpren(?:de|dem|deu|deram)\b|\bpres[oa]s?\b|\bpris[ãa]o|\bpris[õo]es|\bdetid|cumpr|deflagr|desarticul|'
     r'flagr|captur|apreend|apreens|\bfecha\b|\bfecham\b|desmont|estour|intercept|localiz|encontr|recuper(?!a[çc][ãa]o d[aoe] (?:Amaz|flores|[áa]rea|mata|bioma|solo|nascente|rio))|'
@@ -267,6 +272,10 @@ if __name__ == '__main__':
         ('Redução da maioridade penal ameaça ampliar poder das facções nos presídios', None),
         ('Polícia apreende mercúrio e fecha garimpo ilegal que pertenceria a detento; dois são presos', 5),
         ('PRF apreende 120 ampolas de tirzepatida introduzidas ilegalmente no país em Seberi', 6),
+        ('Receita Federal retém 300 celulares e 50 notebooks em ônibus na BR-277', 2),
+        ('PRF recupera carga de eletrônicos roubada em Guarulhos', 2),
+        ('Polícia flagra mulher com 40 canetas emagrecedoras sem nota em Cascavel', 6),
+        ('Mounjaro sem registro: PF prende dois e recolhe 200 doses em Foz do Iguaçu', 6),
         ('Polícia Civil apreende caminhão e prende dois suspeitos por estelionato e receptação em Sarandi', 3),
         ('Operação Gerência cumpre três mandados de prisão preventiva em Charqueadas', 8),
         ('PRF apreende 1,1 tonelada de maconha e 10 pistolas na BR-163', 0),
