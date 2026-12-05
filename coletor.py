@@ -184,6 +184,18 @@ FRONTEIRA_PRIORIDADE = [
     '(maconha OR cocaína OR "pasta base" OR skunk) (toneladas OR "kg") (Paraguai OR Bolívia OR fronteira) apreensão',
 ]
 
+# Itens diferentes em toda rodada (dono, 05/12/2026: "canetas emagrecedoras, celulares, cigarros... eletrônicos etc,
+# deixe sempre em sua coleta"): últimas 24 h, antes dos temas gerais.
+ITENS_DIVERSOS = [
+    '("canetas emagrecedoras" OR tirzepatida OR mounjaro OR ozempic OR semaglutida) (apreende OR apreensão OR apreendidas OR PRF OR Receita)',
+    '(celulares OR iPhones OR smartphones) (apreende OR apreensão OR apreendidos OR retidos OR recupera)',
+    '(cigarros OR "cigarros eletrônicos" OR vapes OR pods) (apreende OR apreensão OR apreendidos OR carga)',
+    '(eletrônicos OR notebooks OR drones OR perfumes OR relógios) (apreende OR apreensão OR apreendidos OR contrabando)',
+    '(pneus OR agrotóxicos OR whisky OR bebidas OR brinquedos OR "mercadorias") (apreende OR apreensão OR contrabando OR descaminho)',
+    '(medicamentos OR anabolizantes OR "produtos falsificados" OR pirataria) (apreende OR apreensão OR apreendidos)',
+    '(ouro OR joias OR "animais silvestres" OR "madeira ilegal") (apreende OR apreensão OR apreendidos)',
+]
+
 
 def carregar_polos():
     arquivo = Path(__file__).resolve().parent / 'polos_fronteira.json'
@@ -524,6 +536,8 @@ def executar():
         # FRONTEIRA PRIMEIRO (dono, 01/12/2026: "a fronteira tem as melhores notícias"): buscas fixas das últimas 24 h
         # em toda rodada, antes de tudo, para Foz/Ponte da Amizade e os polos com mais apreensões.
         for termos in FRONTEIRA_PRIORIDADE:
+            consultas.append((f'{termos} when:1d', None))
+        for termos in ITENS_DIVERSOS:
             consultas.append((f'{termos} when:1d', None))
         for categoria, termos in TEMAS.items():
             consultas.append((termos + ' Brasil when:7d', categoria))
