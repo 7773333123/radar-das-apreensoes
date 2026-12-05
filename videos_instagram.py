@@ -31,6 +31,10 @@ API = 'https://graph.facebook.com/v21.0/'
 HORAS = 72
 # ~4 rodadas/h x 15 = 60 consultas/h (o app tem ~100/h); instagram_agora.yml lê todas de uma vez (IG_LOTE).
 LOTE = int(os.environ.get('IG_LOTE') or 15)
+# Folga do limite gratuito (dono, 05/12/2026: +100 perfis jornalísticos "sem estourar orçamentos"): depois das LOTE
+# contas, segue lendo até LOTE_MAX enquanto a própria Meta disser que o app usou menos de USO_MAX% do limite.
+LOTE_MAX = int(os.environ.get('IG_LOTE_MAX') or 35)
+USO_MAX = 60
 # Filtro largo (dono, 04/12/2026: "sempre se manter atualizado de todas as fontes"; vídeos de celulares, ouro e
 # presos ficavam de fora). Ligar à notícia e virar notícia têm as próprias travas (quantidade, balanço), então aqui
 # só se descarta o que claramente não é ocorrência (campanha, capacitação, trânsito).
@@ -48,7 +52,20 @@ def consultar(usuario, token):
     url = API + NOSSA_CONTA + '?' + urllib.parse.urlencode({'fields': campos})
     req = urllib.request.Request(url, headers={'Authorization': f'Bearer {token}'})
     with urllib.request.urlopen(req, timeout=20) as r:
+        anotar_uso(r.headers)
         return json.loads(r.read()).get('business_discovery', {}).get('media', {}).get('data', [])
+
+
+USO = {'pct': None}  # uso do limite do app na Meta (cabeçalho X-App-Usage, 0-100%); None = desconhecido
+
+
+def anotar_uso(headers):
+    """Guarda o maior percentual do X-App-Usage (call_count, total_time, total_cputime) da última resposta."""
+    try:
+        u = json.loads(headers.get('X-App-Usage') or '{}')
+        USO['pct'] = max(int(u.get(k, 0)) for k in ('call_count', 'total_time', 'total_cputime'))
+    except (ValueError, TypeError):
+        pass
 
 
 def codigo(permalink):
@@ -105,7 +122,7 @@ def main():
         pos = int(json.loads(CURSOR.read_text(encoding='utf-8')).get('pos', 0)) % len(nomes)
     except (OSError, ValueError):
         pos = 0
-    lote = [nomes[(pos + k) % len(nomes)] for k in range(min(LOTE, len(nomes)))]
+    lote = [nomes[(pos + k) % len(nomes)] for k in range(min(max(LOTE, LOTE_MAX), len(nomes)))]
     try:
         antigos = json.loads(SAIDA.read_text(encoding='utf-8')).get('videos', [])
     except (OSError, ValueError):
@@ -113,6 +130,8 @@ def main():
     limite = (datetime.now(timezone.utc) - timedelta(hours=HORAS)).isoformat()[:19]
     novos, falhas, lidas = {}, [], 0
     for usuario in lote:
+        if lidas >= LOTE and (USO['pct'] is None or USO['pct'] >= USO_MAX):
+            break  # folga acabou (ou a Meta não informou o uso): o resto fica para a próxima rodada
         lidas += 1
         try:
             for m in consultar(usuario, token):
@@ -151,7 +170,8 @@ def main():
     SAIDA.write_text(json.dumps({'atualizado_em': datetime.now(timezone.utc).isoformat(timespec='seconds'),
                                  'videos': lista}, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     CURSOR.write_text(json.dumps({'pos': (pos + lidas) % len(nomes)}) + '\n', encoding='utf-8')
-    print(f'Instagram: {lidas} contas lidas, {len(lista)} vídeos de apreensão ({HORAS} h); falhas: {len(falhas)}')
+    print(f'Instagram: {lidas} contas lidas, {len(lista)} vídeos de apreensão ({HORAS} h); falhas: {len(falhas)}; '
+          f'uso do limite da Meta: {USO["pct"]}%')
     for f in falhas[:10]:
         print('  falha:', f)
     for v in lista[:10]:
