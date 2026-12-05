@@ -533,6 +533,10 @@ def main():
         curto = curto or (n.get('trecho') and n.get('tamanho_texto') and int(n.get('trecho_v') or 0) < 4
                           and str(n.get('data_iso') or '')[:10] >= recente_3d
                           and len(str(n['trecho'])) / float(n['tamanho_texto']) < 0.65)
+        # Lida sem trecho nem texto integral nos últimos 3 dias: relê uma vez (dono, 05/12/2026: "complete as
+        # notícias sem trecho"); a leitura nova também conta o texto curto da matéria.
+        curto = curto or (not n.get('trecho') and not n.get('texto_integral') and int(n.get('trecho_v') or 0) < 4
+                          and n.get('materia_lida') and str(n.get('data_iso') or '')[:10] >= recente_3d)
         if int(n.get('materia_lida_v') or 0) >= VERSAO and not oficial_antigo and not curto:
             continue
         if args.periodo and not str(n.get('data_iso') or '').startswith(args.periodo):
