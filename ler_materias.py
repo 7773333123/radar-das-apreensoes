@@ -521,6 +521,7 @@ def main():
     corte_48h = (agora_utc - _td2(hours=48)).strftime('%Y-%m-%dT%H:%M:%S')
     pendentes = []
     recente_3d = (agora_utc - _td2(days=3)).strftime('%Y-%m-%d')
+    recente_30d = (agora_utc - _td2(days=30)).strftime('%Y-%m-%d')  # sem trecho: até 30 dias (Operação Luxuriam, 18/11)
     for n in noticias:
         if not isinstance(n, dict):
             continue
@@ -536,7 +537,7 @@ def main():
         # Lida sem trecho nem texto integral nos últimos 3 dias: relê uma vez (dono, 05/12/2026: "complete as
         # notícias sem trecho"); a leitura nova também conta o texto curto da matéria.
         curto = curto or (not n.get('trecho') and not n.get('texto_integral') and int(n.get('trecho_v') or 0) < 4
-                          and n.get('materia_lida') and str(n.get('data_iso') or '')[:10] >= recente_3d)
+                          and n.get('materia_lida') and str(n.get('data_iso') or '')[:10] >= recente_30d)
         if int(n.get('materia_lida_v') or 0) >= VERSAO and not oficial_antigo and not curto:
             continue
         if args.periodo and not str(n.get('data_iso') or '').startswith(args.periodo):

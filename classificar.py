@@ -69,7 +69,8 @@ MEDIO = re.compile(
     # Itens diferentes (dono, 05/12/2026: canetas emagrecedoras, celulares, cigarros, eletrônicos e afins sempre na coleta).
     r'celulares|smartphones?|iphones?|eletr[ôo]nicos?|notebooks?|tablets?|drones?|vapes?\b|pods?\b|perfumes?|'
     r'pneus|agrot[óo]xicos?|tirzepatida|semaglutida|mounjaro|ozempic|bebidas|whisk(?:y|ies)|brinquedos|'
-    r'roupas|t[êe]nis\b|rel[óo]gios|joias|cosm[ée]ticos', re.I)
+    r'roupas|t[êe]nis\b|rel[óo]gios|joias|cosm[ée]ticos|'
+    r'tigrinho|bets? ilega|apostas? ilega|jogos? (?:de azar|ilega)|ca[çc]a-n[íi]queis|jogo do bicho|cassino clandestino|rifas? ilega', re.I)
 ACAO = re.compile(
     r'combat|\bpren(?:de|dem|deu|deram)\b|\bpres[oa]s?\b|\bpris[ãa]o|\bpris[õo]es|\bdetid|cumpr|deflagr|desarticul|'
     r'flagr|captur|apreend|apreens|\bfecha\b|\bfecham\b|desmont|estour|intercept|localiz|encontr|recuper(?!a[çc][ãa]o d[aoe] (?:Amaz|flores|[áa]rea|mata|bioma|solo|nascente|rio))|'
@@ -230,7 +231,12 @@ def relevante(titulo):
         return False
     if FORTE.search(titulo):
         return True
-    return bool(MEDIO.search(titulo) and ACAO.search(titulo) and not ALHEIO.search(titulo))
+    # "jogo do tigrinho", "jogos de azar": o "jogo" do esporte (ALHEIO) não vale aí (05/12/2026).
+    sem_jogo = _JOGO_ILEGAL.sub(' ', titulo)
+    return bool(MEDIO.search(titulo) and ACAO.search(titulo) and not ALHEIO.search(sem_jogo))
+
+
+_JOGO_ILEGAL = re.compile(r'jogos? (?:do tigrinho|de azar|ilega\w*|do bicho)', re.I)
 
 
 def categorias(titulo, texto=''):
@@ -276,6 +282,7 @@ if __name__ == '__main__':
         ('PRF recupera carga de eletrônicos roubada em Guarulhos', 2),
         ('Polícia flagra mulher com 40 canetas emagrecedoras sem nota em Cascavel', 6),
         ('Mounjaro sem registro: PF prende dois e recolhe 200 doses em Foz do Iguaçu', 6),
+        ('Influenciadora é presa em João Pessoa por divulgar jogo do tigrinho', 8),
         ('Polícia Civil apreende caminhão e prende dois suspeitos por estelionato e receptação em Sarandi', 3),
         ('Operação Gerência cumpre três mandados de prisão preventiva em Charqueadas', 8),
         ('PRF apreende 1,1 tonelada de maconha e 10 pistolas na BR-163', 0),

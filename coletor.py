@@ -194,6 +194,10 @@ ITENS_DIVERSOS = [
     '(pneus OR agrotóxicos OR whisky OR bebidas OR brinquedos OR "mercadorias") (apreende OR apreensão OR contrabando OR descaminho)',
     '(medicamentos OR anabolizantes OR "produtos falsificados" OR pirataria) (apreende OR apreensão OR apreendidos)',
     '(ouro OR joias OR "animais silvestres" OR "madeira ilegal") (apreende OR apreensão OR apreendidos)',
+    # Jogos ilegais e lavagem (dono, 05/12/2026: influenciadora presa pelo DRACO/PB por jogos ilegais "e todas similares").
+    '("jogo do tigrinho" OR "bets ilegais" OR "apostas ilegais" OR "jogos de azar" OR "jogos ilegais") (presa OR preso OR operação OR apreende OR bloqueio)',
+    '(influenciadora OR influenciador OR influencers) (presa OR preso OR operação) ("lavagem de dinheiro" OR apostas OR rifas OR tigrinho)',
+    '("caça-níqueis" OR "jogo do bicho" OR "cassino clandestino") (apreende OR apreensão OR apreendidas OR operação)',
 ]
 
 
