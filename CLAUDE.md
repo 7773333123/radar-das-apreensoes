@@ -28,6 +28,10 @@ Regras definidas pelo dono do site. Valem para a coleta, a geração do site e q
   **Publicada já completa, nunca corrigida depois** (dono, 04/12/2026): notícia nova (desde 04/12) sem trecho/texto integral (dela
   ou de outra fonte) NÃO entra no site: espera a leitura, que traz junto o trecho de ~70% e TODAS as fotos da matéria (galeria)
   (`_so_resumo`). Vídeo: procurado a cada rodada (Instagram das contas oficiais/imprensa, YouTube).
+  **Porcentagem do trecho sobre o texto da reportagem** (05/12/2026): intertítulo, "Leia também" e contato não contam no
+  tamanho (`tamanho_corpo`); abaixo de 65% vale o corte seguinte até 82% se ficar mais perto dos 70%; trechos curtos dos
+  últimos 3 dias são relidos uma vez (`trecho_v` 4). Vídeo do YouTube incorporado no corpo da matéria da imprensa também
+  entra (player do YouTube, crédito do veículo; arquivo de vídeo do jornal não se copia).
 - **PADRÃO da página inicial: só notícias com a data do dia** (horário de Brasília), 21/11/2026: destaques,
   Fronteira, Em alta e editorias (editoria sem notícia hoje não aparece). Exceção (22/11/2026): a Fronteira com
   menos de 3 notícias do dia completa com as dos dias anteriores (as de hoje primeiro), para não ficar vazia. A véspera só entra enquanto o dia

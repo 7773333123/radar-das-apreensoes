@@ -814,6 +814,8 @@ def main():
         # só é o tipo principal quando não há outro tipo.
         if cats and cats[0] == 3 and any(c not in (3, 8) for c in cats):
             cats = [c for c in cats if c != 3] + [3]
+        if titulo[:1].islower():  # título da fonte começando em minúscula ("debotuca: PM prende...")
+            titulo = titulo[0].upper() + titulo[1:]
         item = {'i': i, 't': titulo}
         if fonte:
             item['f'] = fonte
@@ -889,8 +891,8 @@ def main():
             detalhe.update(p=[anonimizar(x, nomes_presos) for x in paragrafos] if nomes_presos else paragrafos, l=str(n['licenca_texto']))
         if len(limpas) > 1:
             detalhe['g'] = limpas
-        # Vídeos da nota oficial (dono do site, 25/11/2026): arquivo do órgão e YouTube do órgão. Só de órgão
-        # público (a leitura só guarda vídeos de portais oficiais); vídeo de jornal privado não entra.
+        # Vídeos da nota oficial (dono do site, 25/11/2026): arquivo do órgão e YouTube do órgão. Da imprensa, só o
+        # YouTube incorporado no corpo da matéria (05/12/2026), pelo player do YouTube; arquivo de jornal não entra.
         yt = [m.group(1) for u in (n.get('videos_youtube') or []) for m in [re.search(r'v=([\w-]{11})', str(u))] if m]
         arq = [u.replace('http://', 'https://', 1) for u in (url_publica(x) for x in (n.get('videos') or [])) if u and u.startswith('http')]
         arq = list({re.sub(r'[?#].*$', '', u): u for u in arq}.values())  # mesmo arquivo com "?_=1" só uma vez
