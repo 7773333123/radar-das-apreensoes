@@ -4,12 +4,24 @@
   "gov": {
    "uf": "",
    "origem": "fontes.json:gov.br",
-   "nome": "gov.br"
+   "nome": "gov.br",
+   "aval": {
+    "nota": 0,
+    "erro": "{\"error\":{\"message\":\"Invalid user id\",\"code\":110,\"type\":\"OAuthException\",\"error_subcode\":2207013,\"is_transient\":false,\"e"
+   }
   },
   "cnnbrasil": {
    "uf": "",
    "origem": "fontes.json:cnnbrasil.com.br",
-   "nome": "cnnbrasil.com.br"
+   "nome": "cnnbrasil.com.br",
+   "aval": {
+    "nome": "CNN Brasil",
+    "seguidores": 6085378,
+    "videos_apreensao": 0,
+    "videos_policiais": 2,
+    "ultimo_post": "2026-12-05",
+    "nota": 0
+   }
   },
   "tnh1": {
    "uf": "AL",
