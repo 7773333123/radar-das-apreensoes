@@ -35,7 +35,7 @@ CAND = RAIZ / 'instagram_candidatos.json'
 CONTAS = RAIZ / 'instagram_contas.json'
 TOTAL = 100
 POR_RODADA = int(os.environ.get('IG_SEL_RODADA') or 40)
-USO_MAX = 45  # deixa a maior parte do limite para a coleta expressa
+USO_MAX = 80  # a coleta para de usar a folga em 50%; a seleção usa a faixa 50-80% e nunca passa de 80%
 MIN_APREENSAO, MIN_SEGUIDORES, DIAS_ATIVA, DIAS_POSTS = 2, 5000, 14, 30
 
 
