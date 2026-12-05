@@ -1,0 +1,43 @@
+name: Instagram - seleção dos 100 perfis jornalísticos
+# Dono, 05/12/2026: escolhe por algoritmo os 100 melhores perfis jornalísticos (alcance x vídeos de apreensão) e
+# os inclui em instagram_contas.json (instagram_selecao.py). Só a API gratuita da Meta, em lotes de hora em hora
+# respeitando o limite do app; depois de aplicada, cada rodada só confere e sai sem consultar nada.
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: instagram-selecao
+  cancel-in-progress: false
+jobs:
+  selecao:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Baixar repositório
+        uses: actions/checkout@v5
+      - name: Já aplicada?
+        id: feito
+        run: grep -q '"aplicado_em"' instagram_candidatos.json && echo sim=1 >> "$GITHUB_OUTPUT" || true
+      - name: Preparar Python
+        if: steps.feito.outputs.sim != '1'
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Conferir candidatos
+        if: steps.feito.outputs.sim != '1'
+        env:
+          RADAR_META: ${{ secrets.RADAR_META }}
+        run: python instagram_selecao.py
+      - name: Guardar
+        if: steps.feito.outputs.sim != '1'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add instagram_candidatos.json instagram_contas.json
+          git diff --cached --quiet && exit 0
+          git commit -q -m 'Instagram: seleção dos perfis jornalísticos'
+          for k in 1 2 3 4 5 6; do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && exit 0; sleep $((k*5)); done
+          exit 1
