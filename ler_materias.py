@@ -48,7 +48,7 @@ RUIDO = re.compile(r'^(?:Leia (?:tamb[ée]m|mais)|Veja (?:tamb[ée]m|mais|o v[í
 # Trecho da reportagem com crédito e link (decisão do responsável pelo site):
 # 70% do texto original, sempre terminando numa frase; o restante fica só no site de origem.
 TRECHO_MIN, TRECHO_MAX, TRECHO_FRACAO = 600, 15000, 0.7
-TRECHO_FRACAO_ALVO, TRECHO_FRACAO_MAX = 0.70, 0.75  # alvo 70% (dono, 01/12/2026); nunca acima de 75% (salvo frase única)
+TRECHO_FRACAO_ALVO, TRECHO_FRACAO_MAX, TRECHO_FRACAO_MIN = 0.70, 0.75, 0.65  # alvo 70% (dono, 01/12/2026); nunca acima de 75% (salvo frase única)
 # Sites de órgãos públicos (polícias, secretarias, gov.br, Justiça, MP): notas
 # oficiais feitas para divulgação, reproduzidas na íntegra com crédito.
 OFICIAL = re.compile(r'\.(?:gov|jus|mp|leg|def)\.br$', re.I)
@@ -154,6 +154,26 @@ def corpo_limpo(paragrafos):
     return saida if sum(map(len, saida)) >= 200 else []
 
 
+def _blocos_do_trecho(paragrafos):
+    """Parágrafos de texto da reportagem (sem intertítulo, "Leia também", contato nem legenda solta)."""
+    limpos = corpo_limpo(paragrafos) or [p.strip() for p in paragrafos]
+    blocos = []
+    for p in limpos[:80]:
+        if len(p) < 15 or RUIDO.match(p) or CONTATO.match(p) or p.count('|') > 1:
+            continue
+        if not re.search(r'[.!?…:;)"”»]$', p) and len(p) < 160:
+            continue  # intertítulo
+        if len(p) < 40 and not re.search(r'[.!?…]["”»]?$', p):
+            continue  # pedaço curto sem ser frase
+        blocos.append(p)
+    return blocos
+
+
+def tamanho_corpo(paragrafos):
+    """Tamanho do texto da reportagem, a mesma base da porcentagem do trecho."""
+    return sum(len(p) for p in _blocos_do_trecho(paragrafos))
+
+
 def trecho_de_abertura(paragrafos):
     """Trecho da reportagem, do início, para exibir com crédito e link.
 
@@ -162,17 +182,11 @@ def trecho_de_abertura(paragrafos):
     no site de origem. (Antes: juntava parágrafos até 70% e, com frase longa no limite, parava em
     50-60% ou passava de 80%; 21% das notícias ficavam fora da faixa, 21/11/2026.)
     """
-    limpos = corpo_limpo(paragrafos) or [p.strip() for p in paragrafos]
-    blocos = []
-    for p in limpos[:80]:
-        if len(p) < 40 or RUIDO.match(p) or CONTATO.match(p) or p.count('|') > 1:
-            continue
-        if not re.search(r'[.!?…:;)"”»]$', p) and len(p) < 160:
-            continue  # intertítulo
-        blocos.append(p)
-    # Mesma base do tamanho_texto gravado (todos os parágrafos do corpo): a porcentagem mostrada
-    # no site ("cerca de X% do texto original") bate com o trecho.
-    corpo = sum(len(p) for p in limpos)
+    blocos = _blocos_do_trecho(paragrafos)
+    # Mesma base do tamanho_texto gravado (tamanho_corpo): só o texto da reportagem, sem intertítulos,
+    # "Leia também" e contatos, para a porcentagem mostrada no site bater com o trecho (05/12/2026: com
+    # esses pedaços na conta, 31 de 351 trechos de um dia ficavam abaixo de 60%).
+    corpo = sum(len(p) for p in blocos)
     if not blocos or not corpo:
         return ''
     alvo = min(TRECHO_FRACAO_ALVO * corpo, TRECHO_MAX)
@@ -191,6 +205,12 @@ def trecho_de_abertura(paragrafos):
     limite = TRECHO_FRACAO_MAX * corpo
     validos = [c for c in cortes if c[0] <= limite] or cortes[:1]
     tam, k, ultimo = min(validos, key=lambda c: abs(c[0] - alvo))
+    if tam < TRECHO_FRACAO_MIN * corpo:
+        # Frase longa no limite: abaixo de 65% o trecho fica curto demais (dono, 04/12/2026: "muito pequeno o
+        # texto"); vale o corte logo depois, até 82%, se ficar mais perto dos 70%.
+        acima = [c for c in cortes if limite < c[0] <= 0.82 * corpo]
+        if acima and abs(acima[0][0] - alvo) < abs(tam - alvo):
+            tam, k, ultimo = acima[0]
     texto = '\n\n'.join(blocos[:k] + [ultimo])
     return texto if len(texto) >= min(200, max(80, int(alvo) // 2)) else ''
 
@@ -454,7 +474,7 @@ def ler(url, timeout):
     trecho = trecho_de_abertura(base_trecho)
     if trecho:
         resultado['trecho'] = trecho
-        resultado['tamanho_texto'] = sum(len(p) for p in corpo_limpo(base_trecho)) or sum(len(p.strip()) for p in base_trecho)
+        resultado['tamanho_texto'] = tamanho_corpo(base_trecho) or sum(len(p.strip()) for p in base_trecho)
     licenca = LICENCA.search(pagina)
     if licenca and not NAO_COMERCIAL.search(pagina[max(0, licenca.start() - 300):licenca.end() + 300]):
         texto = corpo_limpo(corpo_da_materia(pagina))
@@ -473,6 +493,13 @@ def ler(url, timeout):
             resultado['videos'] = arquivos
         if youtube:
             resultado['videos_youtube'] = youtube
+    else:
+        # Imprensa (dono, 05/12/2026: "todos os vídeos possíveis"): só o vídeo do YouTube incorporado no corpo da
+        # matéria, exibido pelo player do YouTube com o crédito do veículo; arquivo de vídeo do jornal não se copia.
+        # Sem achar o corpo da matéria, nada (o YouTube da barra lateral ou da TV ao vivo não é da notícia).
+        _, youtube = videos_da_materia(pagina, base) if regiao_da_materia(pagina) else ([], [])
+        if youtube:
+            resultado['videos_youtube'] = youtube[:2]
     return resultado
 
 
@@ -493,6 +520,7 @@ def main():
     corte_recentes = (agora_utc - _td2(hours=args.recentes or 0)).strftime('%Y-%m-%dT%H:%M:%S')
     corte_48h = (agora_utc - _td2(hours=48)).strftime('%Y-%m-%dT%H:%M:%S')
     pendentes = []
+    recente_3d = (agora_utc - _td2(days=3)).strftime('%Y-%m-%d')
     for n in noticias:
         if not isinstance(n, dict):
             continue
@@ -501,6 +529,10 @@ def main():
         # Trecho abaixo de 50% da reportagem (regra antiga de corte): relê uma vez.
         curto = (n.get('trecho') and n.get('tamanho_texto') and int(n.get('trecho_v') or 0) < 3
                  and not 0.58 <= len(str(n['trecho'])) / float(n['tamanho_texto']) <= 0.75)  # fora da faixa: relê uma vez
+        # Trecho abaixo de 65% nas notícias dos últimos 3 dias: relê uma vez com a conta nova (05/12/2026).
+        curto = curto or (n.get('trecho') and n.get('tamanho_texto') and int(n.get('trecho_v') or 0) < 4
+                          and str(n.get('data_iso') or '')[:10] >= recente_3d
+                          and len(str(n['trecho'])) / float(n['tamanho_texto']) < 0.65)
         if int(n.get('materia_lida_v') or 0) >= VERSAO and not oficial_antigo and not curto:
             continue
         if args.periodo and not str(n.get('data_iso') or '').startswith(args.periodo):
@@ -544,7 +576,7 @@ def main():
                 continue
             n['materia_lida'] = time.strftime('%Y-%m-%d')
             n['materia_lida_v'] = VERSAO
-            n['trecho_v'] = 3
+            n['trecho_v'] = 4
             if r.get('publicada'):
                 # A data da página prevalece sobre a da busca (o Google às vezes
                 # informa a data de atualização ou de indexação).
