@@ -123,8 +123,8 @@ Regras definidas pelo dono do site. Valem para a coleta, a geração do site e q
   mercadorias do Paraguai; `coletor.FRONTEIRA_PRIORIDADE`) e consulta os 20 polos e 20 sites de fronteira (antes 10 e 10).
   Recusa por excesso (429) espera 30 s, sem insistir.
   **Itens diferentes em toda rodada** (dono, 05/12/2026): canetas emagrecedoras (tirzepatida, Mounjaro, Ozempic), celulares,
-  cigarros/vapes, eletrônicos, perfumes, pneus, agrotóxicos, bebidas, medicamentos, ouro e afins têm buscas fixas das últimas
-  24 h (`coletor.ITENS_DIVERSOS`) e entram no filtro (`classificar.MEDIO`, categoria contrabando; casos em `python classificar.py`).
+  cigarros/vapes, eletrônicos, perfumes, pneus, agrotóxicos, bebidas, medicamentos, ouro e afins têm buscas fixas dos últimos
+  3 dias (`coletor.ITENS_DIVERSOS`) e entram no filtro (`classificar.MEDIO`, categoria contrabando; casos em `python classificar.py`).
 - **Faixa AGORA sempre em dia** (22/11/2026): notícia nova não pode ficar retida. Na fila de leitura
   (`ler_materias.py`) as das últimas 48 h passam à frente de tudo; a coleta expressa lê as das últimas 6 h na
   mesma rodada (`--recentes 6`). `verificar_site.yml` mede o atraso (meta: até ~30 min).
