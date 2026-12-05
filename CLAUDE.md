@@ -100,7 +100,7 @@ Regras definidas pelo dono do site. Valem para a coleta, a geração do site e q
   (`instagram_selecao.yml`, de hora em hora até terminar) confere cada candidato de `instagram_candidatos.json` uma vez pela API
   gratuita da Meta; nota = log10(seguidores) × vídeos de apreensão dos últimos 30 dias + 0,5 × outros vídeos policiais (mínimo:
   2 de apreensão, 5 mil seguidores, post nos últimos 14 dias); os 100 maiores entram como "imprensa". Limite da Meta: a seleção
-  para em 45% do `X-App-Usage`; a coleta lê 15 contas por rodada e segue até 35 enquanto o uso estiver abaixo de 60%
+  para em 80% do `X-App-Usage`; a coleta lê 15 contas por rodada e segue até 35 enquanto o uso estiver abaixo de 50%
   (`videos_instagram.LOTE_MAX`, `USO_MAX`).
 - **Nunca "bala(s)"** (dono, 03/12/2026): no texto do Radar, nos Reels e nas legendas, sempre "munição" / "munições".
 - Presos: o texto do Radar usa iniciais e idade; **se a fonte original publicou o nome, ele pode ficar** (dono, 26/11/2026)

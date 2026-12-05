@@ -34,7 +34,7 @@ LOTE = int(os.environ.get('IG_LOTE') or 15)
 # Folga do limite gratuito (dono, 05/12/2026: +100 perfis jornalísticos "sem estourar orçamentos"): depois das LOTE
 # contas, segue lendo até LOTE_MAX enquanto a própria Meta disser que o app usou menos de USO_MAX% do limite.
 LOTE_MAX = int(os.environ.get('IG_LOTE_MAX') or 35)
-USO_MAX = 60
+USO_MAX = 50
 # Filtro largo (dono, 04/12/2026: "sempre se manter atualizado de todas as fontes"; vídeos de celulares, ouro e
 # presos ficavam de fora). Ligar à notícia e virar notícia têm as próprias travas (quantidade, balanço), então aqui
 # só se descarta o que claramente não é ocorrência (campanha, capacitação, trânsito).
