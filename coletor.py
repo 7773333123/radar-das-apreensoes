@@ -185,7 +185,7 @@ FRONTEIRA_PRIORIDADE = [
 ]
 
 # Itens diferentes em toda rodada (dono, 05/12/2026: "canetas emagrecedoras, celulares, cigarros... eletrônicos etc,
-# deixe sempre em sua coleta"): últimas 24 h, antes dos temas gerais.
+# deixe sempre em sua coleta"): últimos 3 dias (dono, 05/12/2026), antes dos temas gerais.
 ITENS_DIVERSOS = [
     '("canetas emagrecedoras" OR tirzepatida OR mounjaro OR ozempic OR semaglutida) (apreende OR apreensão OR apreendidas OR PRF OR Receita)',
     '(celulares OR iPhones OR smartphones) (apreende OR apreensão OR apreendidos OR retidos OR recupera)',
@@ -538,7 +538,7 @@ def executar():
         for termos in FRONTEIRA_PRIORIDADE:
             consultas.append((f'{termos} when:1d', None))
         for termos in ITENS_DIVERSOS:
-            consultas.append((f'{termos} when:1d', None))
+            consultas.append((f'{termos} when:3d', None))
         for categoria, termos in TEMAS.items():
             consultas.append((termos + ' Brasil when:7d', categoria))
         for nome, dominio in FONTES.items():
