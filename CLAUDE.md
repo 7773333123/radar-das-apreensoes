@@ -102,6 +102,7 @@ Regras definidas pelo dono do site. Valem para a coleta, a geração do site e q
   06/12/2026: 1 de apreensão ou 2 policiais, 5 mil seguidores, post nos últimos 14 dias; o job repete rodadas a cada 15 min); os 100 maiores entram como "imprensa". Limite da Meta: a seleção
   para em 80% do `X-App-Usage`; a coleta lê 15 contas por rodada e segue até 35 enquanto o uso estiver abaixo de 50%
   (`videos_instagram.LOTE_MAX`, `USO_MAX`).
+  Legenda com letras trocadas por números ("MAC0NH4", "CR1M3", O cirílico) é lida normal (`videos_instagram.sem_disfarce`, dono 06/12/2026, @tudoemgoianiaa).
 - **Nunca "bala(s)"** (dono, 03/12/2026): no texto do Radar, nos Reels e nas legendas, sempre "munição" / "munições".
 - Presos: o texto do Radar usa iniciais e idade; **se a fonte original publicou o nome, ele pode ficar** (dono, 26/11/2026)
   — o monitoramento não trata isso como erro. **Foto com rosto pode** (24/11/2026): se o veículo
