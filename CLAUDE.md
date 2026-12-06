@@ -98,8 +98,8 @@ Regras definidas pelo dono do site. Valem para a coleta, a geração do site e q
   Conferir uma conta: `instagram_agora.yml` com a entrada `conta` (lista os últimos posts e se passam no filtro).
   **100 perfis jornalísticos escolhidos por algoritmo** (dono, 05/12/2026, "sem estourar orçamentos"): `instagram_selecao.py`
   (`instagram_selecao.yml`, de hora em hora até terminar) confere cada candidato de `instagram_candidatos.json` uma vez pela API
-  gratuita da Meta; nota = log10(seguidores) × vídeos de apreensão dos últimos 30 dias + 0,5 × outros vídeos policiais (mínimo:
-  2 de apreensão, 5 mil seguidores, post nos últimos 14 dias); os 100 maiores entram como "imprensa". Limite da Meta: a seleção
+  gratuita da Meta; nota = log10(seguidores) × (vídeos de apreensão dos últimos 30 dias + 0,5 × outros vídeos policiais) (mínimo,
+  06/12/2026: 1 de apreensão ou 2 policiais, 5 mil seguidores, post nos últimos 14 dias; o job repete rodadas a cada 15 min); os 100 maiores entram como "imprensa". Limite da Meta: a seleção
   para em 80% do `X-App-Usage`; a coleta lê 15 contas por rodada e segue até 35 enquanto o uso estiver abaixo de 50%
   (`videos_instagram.LOTE_MAX`, `USO_MAX`).
 - **Nunca "bala(s)"** (dono, 03/12/2026): no texto do Radar, nos Reels e nas legendas, sempre "munição" / "munições".

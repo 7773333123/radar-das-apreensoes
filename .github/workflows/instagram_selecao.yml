@@ -14,7 +14,7 @@ concurrency:
 jobs:
   selecao:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 300
     steps:
       - name: Baixar repositório
         uses: actions/checkout@v5
@@ -26,18 +26,22 @@ jobs:
         uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - name: Conferir candidatos
+      - name: Conferir e guardar (rodadas a cada 15 min até terminar)
+        # 06/12/2026: o agendamento de hora em hora do GitHub disparou 1 vez em 11 h; o próprio job repete as rodadas.
         if: steps.feito.outputs.sim != '1'
         env:
           RADAR_META: ${{ secrets.RADAR_META }}
-        run: python instagram_selecao.py
-      - name: Guardar
-        if: steps.feito.outputs.sim != '1'
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add instagram_candidatos.json instagram_contas.json
-          git diff --cached --quiet && exit 0
-          git commit -q -m 'Instagram: seleção dos perfis jornalísticos'
-          for k in 1 2 3 4 5 6; do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && exit 0; sleep $((k*5)); done
-          exit 1
+          for r in $(seq 1 18); do
+            python instagram_selecao.py
+            git add instagram_candidatos.json instagram_contas.json
+            if ! git diff --cached --quiet; then
+              git commit -q -m 'Instagram: seleção dos perfis jornalísticos'
+              ok=0; for k in 1 2 3 4 5 6; do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && ok=1 && break; sleep $((k*5)); done
+              [ $ok = 1 ] || exit 1
+            fi
+            grep -q '"aplicado_em"' instagram_candidatos.json && exit 0
+            sleep 900
+          done
