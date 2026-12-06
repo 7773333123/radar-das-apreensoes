@@ -1647,12 +1647,25 @@
   "gmaisnoticias": {
    "uf": "PR",
    "origem": "fontes.json:gmaisnoticias.com",
-   "nome": "gmaisnoticias.com"
+   "nome": "gmaisnoticias.com",
+   "aval": {
+    "nota": 0,
+    "erro": "{\"error\":{\"message\":\"Invalid user id\",\"code\":110,\"type\":\"OAuthException\",\"error_subcode\":2207013,\"is_transient\":false,\"e"
+   }
   },
   "portalcaparao": {
    "uf": "MG",
    "origem": "fontes.json:portalcaparao.com.br",
-   "nome": "portalcaparao.com.br"
+   "nome": "portalcaparao.com.br",
+   "aval": {
+    "nome": "Portal Caparao",
+    "seguidores": 234259,
+    "videos_apreensao": 1,
+    "videos_policiais": 1,
+    "ultimo_post": "2026-12-06",
+    "ativa": true,
+    "nota": 8.05
+   }
   },
   "ochefaodanoticia": {
    "uf": "AM",
