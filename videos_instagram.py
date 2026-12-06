@@ -74,6 +74,24 @@ def codigo(permalink):
     return f"{'reel' if m.group(1) == 'tv' else m.group(1)}/{m.group(2)}" if m else None
 
 
+_LEET = str.maketrans({'0': 'o', '1': 'i', '3': 'e', '4': 'a', '5': 's', '7': 't',
+                       '\u041e': 'O', '\u043e': 'o', '\u0410': 'A', '\u0430': 'a', '\u0415': 'E', '\u0435': 'e'})
+
+
+def sem_disfarce(texto):
+    """Legenda com letras trocadas por números para driblar o filtro do Instagram (dono, 06/12/2026, @tudoemgoianiaa:
+    "MAC0NH4", "CR1M3", "M0RR3", "FACC1ОNAD0" com O cirílico): devolve as palavras normais para o filtro e a ligação à
+    notícia. Só mexe em palavra que mistura letras e números (2+ letras); "BR-153", "5,56" e "R$ 4" ficam como estão."""
+    def troca(m):
+        w = m.group(0)
+        letras = sum(c.isascii() and c.isalpha() for c in w)
+        if letras >= 2 and (any(c.isdigit() for c in w) or any('\u0400' <= c <= '\u04ff' for c in w)):
+            n = w.translate(_LEET)
+            return n.upper() if all(not c.isalpha() or c.isupper() for c in w) else n
+        return w
+    return re.sub(r'[^\W_]+', troca, texto or '')
+
+
 def titulo(legenda):
     linha = next((x.strip() for x in (legenda or '').splitlines() if len(x.strip()) > 15), '')
     return re.sub(r'\s+', ' ', linha)[:200]
@@ -139,6 +157,8 @@ def main():
                 cod = codigo(m.get('permalink'))
                 if m.get('media_type') != 'VIDEO' or not cod or quando < limite:
                     continue
+                if m.get('caption'):
+                    m['caption'] = sem_disfarce(m['caption'])
                 if not APREENSAO.search(m.get('caption') or ''):
                     continue
                 # Perfil de imprensa (dono, 26/11/2026) posta de tudo (clima, futebol, exterior): só entra vídeo que fala
