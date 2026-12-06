@@ -88,7 +88,10 @@ def aplicar(cand, contas_doc):
             a.setdefault('ativa', a.get('ultimo_post', '') >= (datetime.now(timezone.utc) - timedelta(days=DIAS_ATIVA + 2)).date().isoformat())
             a['nota'] = nota(a)
     bons = sorted(((h, c) for h, c in cand.items() if (c.get('aval') or {}).get('nota', 0) > 0 and h not in contas),
-                  key=lambda hc: -hc[1]['aval']['nota'])[:TOTAL]
+                  key=lambda hc: -hc[1]['aval']['nota'])
+    # 2ª leva (06/12/2026): só completa as vagas que faltam para os 100 já escolhidos
+    vagas = TOTAL - sum(1 for v in contas.values() if 'selecao' in v)
+    bons = bons[:max(vagas, 0)]
     for h, c in bons:
         nome = c['aval']['nome'] or c.get('nome') or h
         contas[h] = {'orgao': nome, 'nome': nome, 'uf': c.get('uf', ''), 'tipo': 'imprensa',
