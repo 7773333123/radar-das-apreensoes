@@ -9,7 +9,8 @@ Algoritmo:
      seguidores e os últimos 30 posts.
   3. Nota = log10(seguidores) x vídeos de apreensão (legenda com "apreen", fato no Brasil, últimos 30 dias)
             + 0,5 x outros vídeos policiais (filtro largo do site).
-     Mínimo para entrar: 2 vídeos de apreensão, último post há até 14 dias e 5 mil seguidores.
+     Mínimo para entrar (06/12/2026, o de 2 vídeos de apreensão aprovava só 1 em 10): 1 vídeo de apreensão ou 2 vídeos
+     policiais, último post há até 14 dias e 5 mil seguidores. A nota é recalculada das contagens guardadas ao aplicar.
   4. Conferidos todos, os 100 de maior nota entram em instagram_contas.json como "imprensa" (crédito ao veículo).
 
 Orçamento: só a API gratuita da Meta. Cada rodada para quando o próprio cabeçalho X-App-Usage passa de USO_MAX%
@@ -36,7 +37,7 @@ CONTAS = RAIZ / 'instagram_contas.json'
 TOTAL = 100
 POR_RODADA = int(os.environ.get('IG_SEL_RODADA') or 40)
 USO_MAX = 80  # a coleta para de usar a folga em 50%; a seleção usa a faixa 50-80% e nunca passa de 80%
-MIN_APREENSAO, MIN_SEGUIDORES, DIAS_ATIVA, DIAS_POSTS = 2, 5000, 14, 30
+MIN_APREENSAO, MIN_POLICIAIS, MIN_SEGUIDORES, DIAS_ATIVA, DIAS_POSTS = 1, 2, 5000, 14, 30
 
 
 def consultar(usuario, token):
@@ -64,14 +65,28 @@ def avaliar(bd, agora):
     seg = int(bd.get('followers_count') or 0)
     ultimo = max((m.get('timestamp') or '')[:19] for m in posts) if posts else ''
     ativa = ultimo >= (agora - timedelta(days=DIAS_ATIVA)).isoformat()[:19]
-    ok = ativa and apre >= MIN_APREENSAO and seg >= MIN_SEGUIDORES
-    nota = round(math.log10(seg + 10) * apre + 0.5 * pol, 2) if ok else 0
-    return {'nome': (bd.get('name') or '')[:80], 'seguidores': seg, 'videos_apreensao': apre, 'videos_policiais': pol,
-            'ultimo_post': ultimo[:10], 'nota': nota}
+    aval = {'nome': (bd.get('name') or '')[:80], 'seguidores': seg, 'videos_apreensao': apre, 'videos_policiais': pol,
+            'ultimo_post': ultimo[:10], 'ativa': ativa}
+    aval['nota'] = nota(aval)
+    return aval
+
+
+def nota(a):
+    if 'erro' in a or 'seguidores' not in a:
+        return 0
+    ativa = a.get('ativa', a.get('nota', 0) > 0)
+    seg, apre, pol = a['seguidores'], a['videos_apreensao'], a['videos_policiais']
+    ok = ativa and seg >= MIN_SEGUIDORES and (apre >= MIN_APREENSAO or pol >= MIN_POLICIAIS)
+    return round(math.log10(seg + 10) * (apre + 0.5 * pol), 2) if ok else 0
 
 
 def aplicar(cand, contas_doc):
     contas = contas_doc['contas']
+    for c in cand.values():
+        if c.get('aval') and 'erro' not in c['aval']:
+            a = c['aval']
+            a.setdefault('ativa', a.get('ultimo_post', '') >= (datetime.now(timezone.utc) - timedelta(days=DIAS_ATIVA + 2)).date().isoformat())
+            a['nota'] = nota(a)
     bons = sorted(((h, c) for h, c in cand.items() if (c.get('aval') or {}).get('nota', 0) > 0 and h not in contas),
                   key=lambda hc: -hc[1]['aval']['nota'])[:TOTAL]
     for h, c in bons:
