@@ -73,6 +73,8 @@ Regras definidas pelo dono do site. Valem para a coleta, a geração do site e q
   R$ 2 mil/kg, fuzil R$ 60 mil, arma R$ 6 mil, munição R$ 15 e o VALOR do material apreendido (mercadorias, celulares,
   cigarros, dinheiro; "N celulares" = R$ 2 mil cada). Valor de fraude, lavagem, bloqueio de bens ou evento não conta.
   Relevante para o topo = peso de R$ 100 mil+ (ou as regras mínimas acima).
+  Valor em R$ escrito no TÍTULO manda: o valor tirado do texto nunca passa dele (07/12/2026: "barcos de R$ 4,5 milhões" contava
+  R$ 1,3 bilhão movimentado pelo grupo; `estatisticas.valor_do_titulo`).
   **Vídeo primeiro** (01/12/2026): entre as relevantes, notícia com vídeo vem antes no topo e nas listas (`comVideoRelev`).
   **Cocaína sempre entre as principais** (24/11/2026): vale muito mais por quilo; se nem a 1ª nem a 2ª é de
   cocaína/pasta base/crack, a 2ª vira a maior de cocaína do dia com foto (`kgCoca`).
