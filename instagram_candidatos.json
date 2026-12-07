@@ -6066,12 +6066,25 @@
   "portalnoar": {
    "uf": "RN",
    "origem": "lote2 (TVs, portais e perfis policiais por estado, 06/12/2026)",
-   "nome": "portalnoar"
+   "nome": "portalnoar",
+   "aval": {
+    "nota": 0,
+    "erro": "{\"error\":{\"message\":\"Invalid user id\",\"code\":110,\"type\":\"OAuthException\",\"error_subcode\":2207013,\"is_transient\":false,\"e"
+   }
   },
   "blogdobg": {
    "uf": "RN",
    "origem": "lote2 (TVs, portais e perfis policiais por estado, 06/12/2026)",
-   "nome": "blogdobg"
+   "nome": "blogdobg",
+   "aval": {
+    "nome": "BlogdoBG",
+    "seguidores": 370231,
+    "videos_apreensao": 0,
+    "videos_policiais": 0,
+    "ultimo_post": "2026-12-06",
+    "ativa": true,
+    "nota": 0
+   }
   },
   "tvtropical": {
    "uf": "RN",
