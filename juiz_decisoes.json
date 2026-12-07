@@ -1,5 +1,5 @@
 {
-"atualizado_em": "2026-12-07T12:15:42+00:00",
+"atualizado_em": "2026-12-07T12:34:47+00:00",
 "decisoes": {
 "100007964641379-189074623901344": {
 "c": 97,
@@ -14172,7 +14172,7 @@
 },
 "116546223182578-727368233846721": {
 "c": -1,
-"em": "2026-12-07T12:15:39+00:00",
+"em": "2026-12-07T12:34:41+00:00",
 "m": "já unidos por outras decisões do juiz",
 "t": [
 "PRF apreende 1,2 tonelada de maconha escondida em carga de arroz na BR-153",
@@ -17075,7 +17075,7 @@
 },
 "121522862167684-912186944241962": {
 "c": -1,
-"em": "2026-12-07T12:15:39+00:00",
+"em": "2026-12-07T12:34:41+00:00",
 "m": "já unidos por outras decisões do juiz",
 "t": [
 "Operação contra tráfico de animais apreende 501 animais silvestres no RS",
@@ -206335,6 +206335,21 @@
 "v": "incerto",
 "ver": "e718010a4f"
 },
+"378851081555188-941294060494037": {
+"c": 72,
+"c2": 35,
+"em": "2026-12-07T12:34:47+00:00",
+"esc": "claude-sonnet-5-5",
+"jz": "claude",
+"m": "Ambas são em Teresina com duas pessoas presas, mas A descreve uma prisão em flagrante no bairro Matadouro com arma raspada, cocaína e dinheiro, enquanto B trata de uma operação planejada com sete mand",
+"m2": "Ambas são de Teresina e envolvem prisão com arma de fogo e tráfico, mas A é uma prisão em flagrante de dupla no bairro Matadouro com arma de numeração raspada, cocaína e dinheiro, enquanto B é uma ope",
+"t": [
+"Dupla é presa com arma de numeração raspada, cocaína e dinheiro na zona Norte de Teresina",
+"Operação contra o crime organizado prende dois suspeitos e apreende três armas em Teresina"
+],
+"v": "incerto",
+"ver": "e718010a4f"
+},
 "378866277992762-611440914632138": {
 "c": 95,
 "c2": -1,
@@ -232403,6 +232418,20 @@
 "t": [
 "CPE Catalão divulga balanço de 30 dias com mais de 200 kg de drogas apreendidas e 12 foragidos recapturados",
 "Catalão: suspeito de tráfico é preso pela CPE com dois quilos de droga"
+],
+"v": "diferente",
+"ver": "e718010a4f"
+},
+"425813304327839-591667397901771": {
+"c": 97,
+"c2": -1,
+"em": "2026-12-07T12:34:47+00:00",
+"jz": "claude",
+"m": "Ambas são em Catalão (GO) e de dias próximos, mas a Matéria A trata de um suspeito de tráfico preso pela CPE na Rua Ademar Ferrugem com dois quilos de droga em caixa de sapatos, enquanto a Matéria B t",
+"m2": "",
+"t": [
+"Catalão: suspeito de tráfico é preso pela CPE com dois quilos de droga",
+"PRF apreende 5 kg de cocaína em travesseiro e prende suspeito de homicídio na BR-050, em Catalão"
 ],
 "v": "diferente",
 "ver": "e718010a4f"
@@ -341841,7 +341870,7 @@
 },
 "711709391920393-984793921609041": {
 "c": -1,
-"em": "2026-12-07T12:15:39+00:00",
+"em": "2026-12-07T12:34:41+00:00",
 "m": "já unidos por outras decisões do juiz",
 "t": [
 "PF apreende arsenal com metralhadora .50 e bazuca em residência na fronteira de MS",
@@ -345395,6 +345424,62 @@
 "t": [
 "Homem é preso com carga de medicamentos avaliada em R$ 500 mil",
 "Adolescente é apreendido por tráfico de drogas em Ibirarema"
+],
+"v": "diferente",
+"ver": "e718010a4f"
+},
+"72657572317418-275571805980907": {
+"c": 85,
+"c2": -1,
+"em": "2026-12-07T12:34:47+00:00",
+"jz": "claude",
+"m": "Coincidem: mesma data (2026-12-07), mesma cidade (Teresina), operação contra crime organizado/tráfico com dois presos e apreensão de armas; não há contradição explícita de números, datas ou crimes.",
+"m2": "",
+"t": [
+"Operação contra organização criminosa prende dois suspeitos e apreende armas em Teresina",
+"Operação contra o crime organizado prende duas pessoas e apreende armas em Teresina"
+],
+"v": "mesmo",
+"ver": "e718010a4f"
+},
+"72657572317418-378851081555188": {
+"c": 80,
+"c2": -1,
+"em": "2026-12-07T12:34:47+00:00",
+"jz": "claude",
+"m": "Ambas são em Teresina e envolvem prisão de suspeitos com armas, mas A é uma dupla presa no bairro Matadouro com arma de numeração raspada, cocaína e dinheiro, enquanto B é uma operação das Polícias Ci",
+"m2": "",
+"t": [
+"Dupla é presa com arma de numeração raspada, cocaína e dinheiro na zona Norte de Teresina",
+"Operação contra o crime organizado prende duas pessoas e apreende armas em Teresina"
+],
+"v": "diferente",
+"ver": "e718010a4f"
+},
+"72657572317418-831611938773588": {
+"c": 92,
+"c2": -1,
+"em": "2026-12-07T12:34:47+00:00",
+"jz": "claude",
+"m": "Ambas são de Teresina, mas A trata de uma ação da PM no bairro Buenos Aires (Operação Hexágono, domingo 6, oito conduzidos, uma pistola) e B de uma operação conjunta Polícia Civil/PM contra crime orga",
+"m2": "",
+"t": [
+"PM apreende arma e conduz oito pessoas à Central de Flagrantes em Teresina",
+"Operação contra o crime organizado prende duas pessoas e apreende armas em Teresina"
+],
+"v": "diferente",
+"ver": "e718010a4f"
+},
+"72657572317418-889180160153802": {
+"c": 88,
+"c2": -1,
+"em": "2026-12-07T12:34:47+00:00",
+"jz": "claude",
+"m": "Ambas são em Teresina e envolvem duas prisões com arma de fogo, mas A é uma abordagem de patrulha madrugada de sábado (5/12) no Matadouro com revólver, munições e cocaína, enquanto B é uma operação co",
+"m2": "",
+"t": [
+"PM prende dupla e apreende revólver, munições e cocaína no bairro Matadouro, em Teresina",
+"Operação contra o crime organizado prende duas pessoas e apreende armas em Teresina"
 ],
 "v": "diferente",
 "ver": "e718010a4f"
@@ -368636,6 +368721,20 @@
 "v": "diferente",
 "ver": "e718010a4f"
 },
+"831611938773588-941294060494037": {
+"c": 92,
+"c2": -1,
+"em": "2026-12-07T12:34:47+00:00",
+"jz": "claude",
+"m": "Ambas são de Teresina e do mesmo veículo, mas a Matéria A é uma abordagem da PM no bairro Buenos Aires em 6/12 com oito pessoas conduzidas e uma pistola, enquanto a Matéria B é uma operação conjunta C",
+"m2": "",
+"t": [
+"PM apreende arma e conduz oito pessoas à Central de Flagrantes em Teresina",
+"Operação contra o crime organizado prende dois suspeitos e apreende três armas em Teresina"
+],
+"v": "diferente",
+"ver": "e718010a4f"
+},
 "83213297428845-622659346083962": {
 "c": 97,
 "c2": -1,
@@ -377205,6 +377304,20 @@
 "t": [
 "PM prende dupla e apreende revólver, munições e cocaína no bairro Matadouro, em Teresina",
 "Suposto disciplina do PCC é preso com armas em Teresina"
+],
+"v": "diferente",
+"ver": "e718010a4f"
+},
+"889180160153802-941294060494037": {
+"c": 92,
+"c2": -1,
+"em": "2026-12-07T12:34:47+00:00",
+"jz": "claude",
+"m": "Ambas são em Teresina e envolvem prisões e apreensão de armas, mas A é uma prisão em flagrante de dupla na madrugada de sábado (5/12) no Matadouro, com revólver, munições e cocaína, enquanto B é uma o",
+"m2": "",
+"t": [
+"PM prende dupla e apreende revólver, munições e cocaína no bairro Matadouro, em Teresina",
+"Operação contra o crime organizado prende dois suspeitos e apreende três armas em Teresina"
 ],
 "v": "diferente",
 "ver": "e718010a4f"
