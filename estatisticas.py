@@ -15,7 +15,7 @@ import re
 from datetime import datetime, timezone
 from pathlib import Path
 
-from resumo_fatos import ORGAOS
+from resumo_fatos import ORGAOS, VALOR as _VALOR_RS
 
 ORGAOS_NOMES = [nome for nome, _ in ORGAOS]
 MATERIAIS = {  # código -> (rótulo, unidade)
@@ -114,6 +114,13 @@ def quantidades(fatos):
     return q
 
 
+def valor_do_titulo(titulo):
+    """Maior valor em R$ escrito no título (0 se não houver)."""
+    mult = {'mil': 1e3, 'milhão': 1e6, 'milhões': 1e6, 'mi': 1e6, 'bilhão': 1e9, 'bilhões': 1e9, 'bi': 1e9}
+    vs = [_numero(m.group('v')) * mult.get((m.group('m') or '').lower(), 1) for m in _VALOR_RS.finditer(titulo or '')]
+    return max(vs) if vs else 0
+
+
 def enriquecer(item, fatos):
     """Acrescenta ao item do feed: q (quantidades), ag (órgãos), rd (rodovia).
 
@@ -125,6 +132,11 @@ def enriquecer(item, fatos):
     q = quantidades(fatos) if somavel(item.get('t')) else {}
     if 'val' in q:
         item['vq'] = q.pop('val')
+    # Valor em R$ no TÍTULO manda (07/12/2026: "Operação em SC apreende pilhas de dinheiro e barcos de R$ 4,5 milhões"
+    # contava R$ 1,3 bilhão, valor movimentado pelo grupo citado no texto, e passava à frente das apreensões reais).
+    tv = valor_do_titulo(item.get('t'))
+    if tv and item.get('vq') and item['vq'] > tv:
+        item['vq'] = tv
     if q:
         item['q'] = q
     ag = [ORGAOS_NOMES.index(o) for o in fatos.get('orgaos', []) if o in ORGAOS_NOMES]
