@@ -45,6 +45,9 @@ Regras definidas pelo dono do site. Valem para a coleta, a geração do site e q
   de…", "anteriormente", "em março", "semana passada") não contam (`resumo_fatos.sem_outros_fatos`).
   Origem da investigação também não (26/11/2026: "teve início após uma prisão no ano de 2023, que resultou na apreensão
   de 579 kg" ia para o topo da capa como apreensão do dia); teste em `testes/test_outro_fato.py`.
+  **Leitura das quantidades** (dono, 07/12/2026: "passando muitos erros"): "retém" é apreensão, "fim de semana" não é balanço,
+  folhas de coca são droga (`dro`), o mesmo item no singular e no plural conta uma vez (`estatisticas.quantidades`); casos
+  em `testes/test_leitura.py` (todo erro de leitura achado vira caso ali).
 - **Três principais no topo** (24/11/2026, substitui a manchete única): 1ª e 2ª = maiores apreensões do dia
   COM FOTO, pelo volume de droga (kg); empate pelos critérios antigos (fonte oficial +3, instituição no título +1,
   tamanho e repercussão; desdobramentos fora). 3ª = Fronteira: PRF em Foz do Iguaçu/Santa Terezinha de Itaipu;
