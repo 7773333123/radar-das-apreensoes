@@ -203,7 +203,10 @@ _BALANCO = re.compile(
     r'|neste ano|este ano|no ano de|no primeiro semestre|no segundo semestre|(?:em|no) 20\d\d\b'
     # 01/12/2026: "1,1 tonelada em dez meses de 2026" subia ao topo.
     r'|em (?:\d+|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove|dez|onze|doze) (?:semanas|meses|anos)\b'
-    r'|(?:meses|semestre|trimestre) de 20\d\d)', re.I)
+    r'|(?:meses|semestre|trimestre) de 20\d\d'
+    # 07/12/2026: "PRF apreende 430 toneladas de drogas e detém 14,4 mil pessoas em operações em rodovias federais" e
+    # "Presídios têm 1.551 celulares bloqueados em uma semana" iam ao topo como apreensão do dia.
+    r'|(?:em|durante|n?a) (?:uma|1|[úu]ltima) semana\b|\b\d[\d.,]* mil (?:pessoas|pres[oa]s|detid[oa]s|pris[õo]es)\b)', re.I)
 
 
 def balanco(titulo):
