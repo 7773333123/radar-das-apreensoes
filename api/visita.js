@@ -118,6 +118,10 @@ module.exports = async (req, res) => {
     visita.navegador = navegador(ua);
     // Código anônimo do navegador, nº da visita no dia, dias diferentes em que já veio e dias desde a vez anterior.
     if (idAnon) Object.assign(visita, { id: idAnon, v: num('v', 99), dias: num('dias', 999), desde: num('desde', 999) });
+    // De onde veio e onde entrou (assets/visita.js, 07/12/2026): só o tipo de origem e de página, nunca o endereço.
+    const rot = (k, max) => { const v = String(url.searchParams.get(k) || '').toLowerCase(); return /^[a-z0-9_.-]{1,60}$/.test(v) ? v.slice(0, max) : ''; };
+    if (rot('de', 60)) visita.de = rot('de', 60);
+    if (rot('ent', 30)) visita.ent = rot('ent', 30);
     if (CENTRO_DE_DADOS.has(`${visita.cidade}/${visita.estado}`) && visita.codigo_pais === 'US') {
       visita.tipo = 'provavel_robo';  // navegador comum, mas saindo de centro de dados
     }
