@@ -1,5 +1,5 @@
 {
- "sobre": "Ajustes à mão pedidos pelo dono do site (gerar_feed_site.AJUSTES). Chave = id da notícia (feed \"i\"). Campos: t (título), img (capa), fc (crédito da foto), ig (reel/CÓDIGO do Instagram), vf (crédito do vídeo), q (quantidades no lugar das lidas do texto), vq (valor do material em R$), ap (lista \"apreendido\" da ficha e do resumo). \"novas\": matérias feitas à mão a partir do vídeo oficial do órgão no Instagram (campos do feed + tr, fc, ig, vf).",
+ "sobre": "Ajustes à mão pedidos pelo dono do site (gerar_feed_site.AJUSTES). Chave = id da notícia (feed \"i\"). Campos: t (título), img (capa), fc (crédito da foto), ig (reel/CÓDIGO do Instagram), vf (crédito do vídeo), q (quantidades no lugar das lidas do texto), vq (valor do material em R$), fora (true: notícia tirada do site), ap (lista \"apreendido\" da ficha e do resumo). \"novas\": matérias feitas à mão a partir do vídeo oficial do órgão no Instagram (campos do feed + tr, fc, ig, vf).",
  "noticias": {
   "752187651151967": {
    "ig": "reel/DgDjU30mWNl",
@@ -160,6 +160,10 @@
    },
    "obs": "Ourinhos (SP), 3/12/2026: pesagem oficial da PM Rodoviária = 2.281 kg de maconha (uma das versões dizia 1,2 t); pedido do dono em 06/12/2026.",
    "t": "Dupla é presa com mais de 2 toneladas de maconha escondidas em carga de móveis em Ourinhos (SP)"
+  },
+  "486458659923294": {
+   "fora": true,
+   "obs": "Robô apreendido na Alemanha (07/12/2026): exterior sem pista no título"
   }
  },
  "novas": [
