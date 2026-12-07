@@ -111,6 +111,8 @@ Regras definidas pelo dono do site. Valem para a coleta, a geração do site e q
   padrões viram regra + teste em `testes/test_duplicatas.py`.
 - Notícias de Portugal/exterior, páginas que não são notícia e logotipo no lugar de foto ficam fora do site.
   Fato no exterior (México, EUA, Europa...) sem polícia/lugar do Brasil no título: `classificar.exterior` (22/11/2026).
+  Veículo estrangeiro em português (Vietnam.vn) ou domínio de país estrangeiro fica fora (`SITES_EXTERIOR`, `_TLD_EXTERIOR`,
+  07/12/2026); fato no exterior sem pista no título sai à mão com `"fora": true` em `ajustes_manuais.json`.
   **O que não tem relação com o Brasil não entra no site** (25/11/2026): autoridade estrangeira pela nacionalidade
   ("Marinha francesa", "polícia espanhola", "Guarda Costeira americana") e oceano/mar estrangeiro ("no Pacífico",
   "no Mediterrâneo", "no Caribe") também são exterior; casos de teste em `python classificar.py`.

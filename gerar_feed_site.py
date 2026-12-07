@@ -92,11 +92,19 @@ _MARCA_PORTUGAL = re.compile(r'\b(PJ|Pol[ií]cia Judici[aá]ria|GNR|Guarda Nacio
                              r'|Algarve|Amadora|Sintra|Loures|Odivelas|Vila Nova de Gaia|Matosinhos|Guimar[aã]es)\b')
 
 
+# Veículos estrangeiros que publicam em português (07/12/2026: Vietnam.vn, portal do governo do Vietnã traduzido,
+# punha "banco tomou 18 bilhões de VND... apreensão de 4 terrenos" no site). Domínio de país estrangeiro também.
+SITES_EXTERIOR = ('vietnam.vn',)
+_TLD_EXTERIOR = re.compile(r'\.(?:vn|id|cn|ru|jp|kr|th|ph|in|my|sg|tw|hk)(?:/|$)')
+
+
 def de_portugal(n):
-    """Notícia de Portugal (o Google Notícias em português mistura os dois países): domínio .pt,
-    veículo português conhecido, ou título com polícia/cidade portuguesa e sem estado do Brasil."""
+    """Notícia de Portugal ou de outro país (o Google Notícias em português mistura os países): domínio .pt ou
+    estrangeiro, veículo português/estrangeiro conhecido, ou título com polícia/cidade portuguesa e sem estado do Brasil."""
     dominio = str(n.get('dominio_fonte') or n.get('url_original') or '').lower()
-    if dominio.endswith('.pt') or '.pt/' in dominio or any(x in dominio for x in SITES_PORTUGAL):
+    if dominio.endswith('.pt') or '.pt/' in dominio or any(x in dominio for x in SITES_PORTUGAL + SITES_EXTERIOR):
+        return True
+    if _TLD_EXTERIOR.search(dominio) or 'vietnam.vn' in str(n.get('fonte') or '').lower():
         return True
     return not n.get('uf') and bool(_MARCA_PORTUGAL.search(str(n.get('titulo') or '')))
 
@@ -779,6 +787,10 @@ def main():
         if i in usados:  # mesmo link registrado duas vezes no acervo
             continue
         usados.add(i)
+        # Tirada à mão pelo dono (ajustes_manuais.json, campo "fora": fato no exterior sem pista no título).
+        if AJUSTES.get(str(i), {}).get('fora'):
+            ocultas += 1
+            continue
         fonte = str(n.get('fonte') or '').strip()
         if fonte == 'Instagram':
             fonte, n = ajustar_instagram(n)
