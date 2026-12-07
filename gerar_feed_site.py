@@ -87,7 +87,10 @@ def foto_de_arquivo(foto, data_iso):
 
 # Veículos portugueses com domínio .com e marcas do noticiário de Portugal (polícias e cidades).
 SITES_PORTUGAL = ('noticiasaominuto.com', 'cmjornal', 'observador.pt', 'sapo.', 'rtp.', 'sicnoticias', 'tvi24',
-                  'jn.pt', 'dn.pt', 'expresso.pt', 'publico.pt', 'iol.pt', 'record.pt', 'nit.pt')
+                  'jn.pt', 'dn.pt', 'expresso.pt', 'publico.pt', 'iol.pt', 'record.pt', 'nit.pt',
+                  # 07/12/2026: Record TV Europa (Portugal, domínio .com) pôs "Alcobaça: ... três toneladas de cocaína"
+                  # (Alcobaça de Portugal, PJ) como Alcobaça (BA) no topo do site.
+                  'recordeuropa.com')
 _MARCA_PORTUGAL = re.compile(r'\b(PJ|Pol[ií]cia Judici[aá]ria|GNR|Guarda Nacional Republicana|PSP|Lisboa|Set[uú]bal|Coimbra'
                              r'|Algarve|Amadora|Sintra|Loures|Odivelas|Vila Nova de Gaia|Matosinhos|Guimar[aã]es)\b')
 
@@ -105,6 +108,9 @@ def de_portugal(n):
     if dominio.endswith('.pt') or '.pt/' in dominio or any(x in dominio for x in SITES_PORTUGAL + SITES_EXTERIOR):
         return True
     if _TLD_EXTERIOR.search(dominio) or 'vietnam.vn' in str(n.get('fonte') or '').lower():
+        return True
+    # Seção "Portugal" do endereço da matéria (".../noticias/portugal/...") em veículo de qualquer domínio.
+    if re.search(r'/portugal/', str(n.get('url_original') or n.get('url') or '').lower()):
         return True
     return not n.get('uf') and bool(_MARCA_PORTUGAL.search(str(n.get('titulo') or '')))
 
