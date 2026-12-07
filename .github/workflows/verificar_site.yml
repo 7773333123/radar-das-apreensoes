@@ -9,6 +9,11 @@ on:
         required: false
         default: ''
         type: string
+      urls:
+        description: 'Endereços completos a testar como o Googlebot, com e sem cache (ex.: os do Search Console)'
+        required: false
+        default: ''
+        type: string
       cpu_minutos:
         description: 'Minutos ouvindo os registros da Cloudflare (estouro do limite de CPU); 0 = não ouvir'
         required: false
@@ -34,6 +39,16 @@ jobs:
               curl -sS -o /tmp/corpo -D - -A 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)' "https://$host$caminho" | grep -iE '^(HTTP|location|content-type|x-vercel-cache)' || true
               head -c 160 /tmp/corpo | tr '\n' ' '; echo
             done
+          done
+      - name: Endereços pedidos (Search Console)
+        if: ${{ inputs.urls != '' }}
+        env:
+          URLS: ${{ inputs.urls }}
+        run: |
+          UA='Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)'
+          for u in $URLS; do
+            case "$u" in https://www.radardasapreensoes.com.br/*|https://radardasapreensoes.com.br/*) ;; *) echo "ignorado: $u"; continue;; esac
+            for v in "$u" "$u?nc=$RANDOM"; do curl -sS -o /tmp/c -A "$UA" -w '%{http_code} %{time_total}s ' --max-time 30 "$v"; echo "$v | $(grep -o '<title>[^<]*' /tmp/c | head -1 | cut -c8-90)"; done
           done
       - name: Erros 5xx nas páginas do sitemap (como o Googlebot)
         run: |
