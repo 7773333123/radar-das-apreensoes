@@ -38,8 +38,34 @@
     sessao = { v: nDia, ini: agora, pags: 0, nots: 0, ms: 0, env: '' };
     ls.setItem('radar_visita_dia', hoje);
     var desde = anterior ? Math.round((Date.parse(hoje) - Date.parse(anterior)) / 864e5) : -1;
-    var q = '?id=' + id + '&v=' + nDia + '&dias=' + dias.length + '&desde=' + desde + (novoDia ? '' : '&retorno=1');
+    var q = '?id=' + id + '&v=' + nDia + '&dias=' + dias.length + '&desde=' + desde + (novoDia ? '' : '&retorno=1') +
+      '&de=' + origem() + '&ent=' + entrada();
     try { fetch('/api/visita' + q, { method: 'POST', keepalive: true }).catch(function () {}); } catch (e) { /* sem registro */ }
+  }
+  // De onde veio a visita (dono, 07/12/2026: estudo dos 500 acessos/dia). Só o TIPO de origem (google, instagram,
+  // whatsapp, direto...) e o tipo de página de entrada (inicio, noticia, estado...): nunca o endereço completo.
+  function origem() {
+    var u = navigator.userAgent || '', utm = '';
+    try { utm = (new URLSearchParams(location.search).get('utm_source') || '').toLowerCase().replace(/[^a-z0-9_.-]/g, '').slice(0, 30); } catch (e) { /* sem utm */ }
+    if (utm) return 'utm-' + utm;
+    if (/Instagram/.test(u)) return 'instagram';
+    if (/FBAN|FBAV|FB_IAB/.test(u)) return 'facebook';
+    var r = '';
+    try { r = new URL(document.referrer).hostname.toLowerCase(); } catch (e) { r = ''; }
+    if (!r) return 'direto';
+    if (/(^|\.)radardasapreensoes\.com\.br$/.test(r)) return 'interno';
+    var mapa = [[/news\.google/, 'google-noticias'], [/discover\.google/, 'google-discover'], [/google\./, 'google'], [/bing\.com$/, 'bing'], [/(^|\.)(instagram\.com|l\.instagram\.com)$/, 'instagram'],
+      [/(facebook\.com|fb\.com|fb\.me)$/, 'facebook'], [/whatsapp|wa\.me$/, 'whatsapp'], [/(t\.co|twitter\.com|x\.com)$/, 'x'],
+      [/threads\.net$/, 'threads'], [/(youtube\.com|youtu\.be)$/, 'youtube'], [/(t\.me|telegram)/, 'telegram'],
+      [/duckduckgo/, 'duckduckgo'], [/yahoo/, 'yahoo'], [/(chatgpt\.com|openai\.com)$/, 'chatgpt'], [/perplexity/, 'perplexity'],
+      [/msn\.com/, 'msn']];
+    for (var k = 0; k < mapa.length; k++) if (mapa[k][0].test(r)) return mapa[k][1];
+    return 'site-' + r.replace(/^www\./, '').replace(/[^a-z0-9.-]/g, '').slice(0, 40);
+  }
+  function entrada() {
+    var c = location.pathname.split('/')[1] || '';
+    if (!c || c === 'index.html') return /^#noticia-/.test(location.hash) ? 'noticia' : 'inicio';
+    return c.replace(/\.html$/, '').replace(/[^a-z0-9-]/g, '').slice(0, 30) || 'outra';
   }
   var salvar = function () { gravar('radar_sessao', sessao); };
   sessao.pags += 1;
