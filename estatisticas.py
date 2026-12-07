@@ -31,13 +31,13 @@ MATERIAIS = {  # código -> (rótulo, unidade)
 }
 _DROGA = [('coc', r'coca[ií]na|pasta[ -]base|cloridrato'), ('cra', r'\bcrack\b'),
           ('skh', r'sk[ua]nk|haxixe|supermaconha'), ('mac', r'maconha|cannabis|\berva\b'),
-          ('dro', r'drogas?|entorpecentes?|subst[âa]ncias?|ecstasy|lsd|metanfetamina|k9')]
+          ('dro', r'drogas?|entorpecentes?|subst[âa]ncias?|ecstasy|lsd|metanfetamina|k9|folhas? de coca')]
 _ARMA = r'^(?:armas?(?: de fogo)?|pistolas?|rev[óo]lver(?:es)?|espingardas?|carabinas?|metralhadoras?|fuzis|fuzil|submetralhadoras?)$'
 # Teto por notícia: acima disso é balanço, estimativa ou erro de leitura, não uma apreensão.
 LIMITES = {'kg': 8_000, 'un': 20_000, 'R$': 5e10}
 TETO = {'arm': 300, 'fuz': 100, 'mun': 20_000}
 # Só entram nas somas notícias de uma apreensão concreta...
-APREENSAO = re.compile(r'apreend|apreens|flagra|intercept|encontr|localiz|descobr|retid|confisc|'
+APREENSAO = re.compile(r'apreend|apreens|flagra|intercept|encontr|localiz|descobr|retid|\bret[ée]m\b|retiveram|retirad[oa]s? de circula|confisc|'
                        r'pres[oa]s? com|carregad[oa] com|escondid|recolh|incinera|'
                        # "PMPR e PF prendem motorista com 253 kg de maconha" (24/11/2026): quantidade com peso no título
                        r'\bcom (?:mais de |cerca de |quase |aproximadamente )?\d[\d.,]* ?(?:kg|quilos?|toneladas?|t)\b', re.I)
@@ -45,7 +45,7 @@ APREENSAO = re.compile(r'apreend|apreens|flagra|intercept|encontr|localiz|descob
 NAO_SOMAR = re.compile(r'\bbalan[çc]o\b|\btotal\b|\b(?:n?este|no último) ano\b|acumulad|\bem (?:19|20)\d\d\b|\bno ano\b|\bdesde\b|'
                        r'\bpoderia\b|refinaria|seria(?:m)? capaz|\bcapaz de\b|estimad|acusad|suspeit[oa] de traficar|'
                        r'procurad|\bBol[ií]via\b|\bParaguai\b|\bCol[ôo]mbia\b|\bPeru\b|\bEUA\b|\bEuropa\b|'
-                       r'\bmundo\b|\bONU\b|\bInterpol\b|\bem \d+ (?:anos|meses)\b|\bsemestre\b|\bmês\b|\bsemana\b|'
+                       r'\bmundo\b|\bONU\b|\bInterpol\b|\bem \d+ (?:anos|meses)\b|\bsemestre\b|\bmês\b|(?<!fim de )\bsemana\b|'
                        r'^em (?:janeiro|fevereiro|março|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)\b|'
                        r'homenagead|incinera|incinerad|incinera[çc][ãa]o|destrui[çc][ãa]o de drogas|destr[óo]i\b|queima de drogas|'
                        # Condenação/julgamento de caso antigo e fatos no exterior não são apreensão nova no Brasil.
@@ -77,10 +77,17 @@ def quantidades(fatos):
         if 0 < valor <= min(LIMITES[unidade], TETO.get(codigo, LIMITES[unidade])):
             q[codigo] = round(q.get(codigo, 0) + valor, 3)
 
+    vistos = set()
     for item in (fatos or {}).get('apreendido', []):
         m = re.match(r'^([\d.,]+)\s+(.+)$', item)
         if not m:
             continue
+        # O mesmo item no singular e no plural ("167 kg de folha de coca" e "167 kg de folhas de coca", 07/12/2026)
+        # era somado duas vezes.
+        chave = (m.group(1), re.sub(r'(?<=\w)s\b', '', m.group(2).lower()))
+        if chave in vistos:
+            continue
+        vistos.add(chave)
         valor, resto = _numero(m.group(1)), m.group(2).lower()
         partes = resto.split(' de ', 1)
         unidade, material = (partes[0], partes[1]) if len(partes) == 2 else ('', resto)
