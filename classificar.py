@@ -197,7 +197,7 @@ _APREENDE = re.compile(r'apreend|apreens|confisc|\bpren(?:de|dem|deu)\b|\bpres[o
 # Balanço de período (dono, 01/12/2026: "Acre apreende 1,1 tonelada... entre janeiro e novembro" e "BPA atinge 300 armas"
 # subiam ao topo como apreensão do dia): a notícia continua no site, mas sem quantidade do dia e fora dos destaques.
 _BALANCO = re.compile(
-    r'\b(?:entre (?:janeiro|fevereiro|mar[çc]o|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)\b'
+    r'\b(?:entre \d{1,2}º? e \d{1,2} de (?:janeiro|fevereiro|mar[çc]o|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)\b|entre (?:janeiro|fevereiro|mar[çc]o|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)\b'
     r'|desde (?:o in[íi]cio d[oe]|janeiro)|ao longo d[oe] (?:ano|m[êe]s|semestre)|no acumulado|acumulad[oa]s? (?:em|no|do|de)'
     r'|balan[çc]o|atinge (?:a marca de )?\d|registra \d[\d.]* ocorr|em \d+ (?:dias|meses) de opera|resultados? d[ao] opera[çc][ãa]o'
     r'|neste ano|este ano|no ano de|no primeiro semestre|no segundo semestre|(?:em|no) 20\d\d\b'
