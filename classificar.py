@@ -261,7 +261,7 @@ _APREENSAO_DE_FATO = re.compile(r'\bapreend(?:e|em|eu|eram)\b|\bencontr(?:a|am|o
 # "Juiz de Fora" (cidade) e operação contra plano de atacar juiz continuam: só juiz QUE DECIDE sai.
 # Prisão em flagrante noticiada junto ("Homem em prisão domiciliar é preso por tráfico") continua fato policial.
 _DECISAO_JUDICIAL = re.compile(
-    r'\b(?:(?:ju[ií]za?|desembargador[a]?|magistrad[oa]|ministr[oa]) (?:solta|mant[ée]m|nega|concede|manda|barra|determina|decreta|revoga|autoriza|libera|destaca)\b|solt[oa] por decis[ãa]o|pris[ãa]o domiciliar|mant[ée]m (?:a )?pris[ãa]o'
+    r'\b(?:(?:ju[ií]za?|desembargador[a]?|magistrad[oa]|ministr[oa]) (?:solta|mant[ée]m|nega|concede|manda|barra|determina|decreta|revoga|autoriza|libera|destaca)\b|solt[oa] por decis[ãa]o|pris[ãa]o domiciliar|mant[ée]m (?:a )?pris[ãa]o|mant[ée]m (?:[\w-]+ ){0,4}pres[oa]s?\b'
     r'|pris[ãa]o (?:preventiva|tempor[áa]ria) (?:decretada|mantida|convertida|revogada|prorrogada)'
     r'|tem pris[ãa]o (?:preventiva|tempor[áa]ria|mantida|decretada|revogada)|decis[ãa]o (?:da Justi[çc]a|judicial)'
     r'|manifesta[çc][ãa]o do (?:MP|Minist[ée]rio P[úu]blico)|Justi[çc]a (?:mant[ée]m|manda|nega|concede|solta|decreta|determina|libera|converte)'
@@ -328,6 +328,7 @@ if __name__ == '__main__':
         ('Desembargador barra saídas diárias de advogada investigada por lavagem de dinheiro', None),
         ('Homem em prisão domiciliar é preso por tráfico de drogas após PM apreender maconha e crack', 0),
         ('FICCO/MG combate o tráfico de drogas na região de Juiz de Fora', 0),
+        ('Mendonça mantém Deolane Bezerra presa em caso de lavagem de dinheiro ligado ao PCC', None),
         ('Uma tonelada de substâncias proibidas escondidas em laranjas é apreendida em Londres', None),
         ('ESTOURO! Catarina Miranda ‘rasga’ produção do «BB All Stars» em pleno direto no ‘Especial’', None),
         ('PF apreende ouro de garimpo ilegal no Amapá', 4),
