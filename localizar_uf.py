@@ -245,7 +245,8 @@ _CIDADE_ESTADO = re.compile(r',\s+(?:no|na|em)\s+(' + '|'.join(sorted({re.escape
 
 
 _ROTA = re.compile(r'\b(?:para|at[ée]|ao|destino|levad[oa]s?|levaria|levar|seguiria|seguia|sa[íi]u|sa[íi]da|vind[oa]s?|vinha|'
-                   r'entre|divisa|origem|rumo|carregad[oa]s?|recebid[oa]s?)\b', re.I)
+                   r'entre|divisa|origem|rumo|carregad[oa]s?|recebid[oa]s?|sa[íi]d[oa]s?|partid[oa]s?|natural|nascid[oa]|naturalidade|'
+                   r'placas?|emplacad[oa]|vara|comarca|sede|mora|morava|reside|residente)\b', re.I)
 
 
 def _cidade_com_estado(texto):
@@ -278,6 +279,8 @@ def inferir_uf(noticia, fontes_cadastradas=None):
     # "..., em Foz do Iguaçu, no Paraná" no resumo/abertura: cidade e estado escritos juntos são o local do fato e
     # vencem o estado do veículo (08/12/2026: o Perrengue Mato Grosso noticiou 506 kg em Foz e a notícia ficou MT).
     if not estados and not cidades:
+        # Só o resumo: no lide da matéria a 1ª "cidade, estado" costuma ser cidade natal, vara da Justiça ou placa do
+        # carro (08/12/2026: testado em 86 mil notícias, 173 mudanças, a maioria errada).
         uf = _cidade_com_estado(str(noticia.get('descricao') or noticia.get('resumo') or '')[:600])
         if uf:
             return uf

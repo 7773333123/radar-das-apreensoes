@@ -57,6 +57,7 @@ def identificador(n):
 from mesclar_acervo import chave as chave_acervo
 from ler_materias import foto_alheia
 from coletar_feeds_estaduais import agregador
+from conferencia import somas_ja_no_site  # noqa: E402
 from classificar import CATEGORIAS, REGRAS, relevante, balanco, fato_antigo, exterior as _exterior, categorias as classificar_categorias
 from marcas_dagua import carregar_mascaras, foto_com_marca
 MASCARAS_MARCA = carregar_mascaras()  # marca d'água por veículo (marcas_dagua.json)
@@ -972,7 +973,8 @@ def main():
         elif (ORB_ATIVO and foto_util(n.get('imagem_url')) and n.get('uf') and not n.get('img_orb2')
               and int(n.get('img_orb_falhas') or 0) < 2 and str(data or '')[:19] >= PENDENTE_DESDE):
             item['_pend'] = 1  # foto ainda não comparada por recorte/zoom (fotos_orb.py)
-        if balanco(titulo) or fato_antigo(resumo, data):
+        # Data do fato lida também no lide da matéria (08/12/2026): "no dia 30 de outubro" no 1º parágrafo = fato velho.
+        if balanco(titulo) or fato_antigo(resumo, data) or fato_antigo(str(n.get('trecho') or '')[:300], data):
             item['bl'] = 1  # balanço de período: sem quantidade do dia, fora dos destaques (classificar.balanco)
         elif do_titulo:
             q = {k: v for k, v in quantidades(do_titulo).items() if k != 'val'}
@@ -1318,6 +1320,9 @@ def main():
             del detalhes[lote][chave]
         if not detalhes[lote]:
             del detalhes[lote]
+    # Conferência antes do topo (08/12/2026): soma de apreensões já publicadas uma a uma vira balanço (conferencia.py).
+    for it in somas_ja_no_site(saida):
+        print(f"Soma de notícias já no site (fora do topo): {str(it.get('t'))[:90]}")
     saida.sort(key=lambda x: x.get('d', ''), reverse=True)
     feed = {
         'atualizado_em': dados.get('atualizado_em') if isinstance(dados, dict) else None,  # última notícia nova coletada
