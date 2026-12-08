@@ -545,6 +545,14 @@ def main():
         if args.recentes and str(n.get('data_iso') or '')[:19] < corte_recentes:
             continue
         url = n.get('url_original') if valida(n.get('url_original')) else (n.get('url') if valida(n.get('url')) else '')
+        # gov.br (Plone) põe "/RSS" no fim do link do feed: a página da nota é sem ele (08/12/2026, Receita em Viracopos
+        # ficou fora do site com erro_nao_html). Corrige o link e dá nova chance de leitura.
+        if url and url.endswith('/RSS'):
+            url = url[:-4]
+            if str(n.get('url_original') or '').endswith('/RSS'):  # 'url' fica: é a chave do acervo
+                n['url_original'] = n['url_original'][:-4]
+            if n.get('leitura_fonte_status') == 'erro_nao_html':
+                n['tentativas_leitura'] = 0
         if url and int(n.get('tentativas_leitura') or 0) < args.max_tentativas:
             pendentes.append((n, url))
     # Mais recentes primeiro.
