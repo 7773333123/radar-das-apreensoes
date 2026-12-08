@@ -241,6 +241,29 @@ def uf_da_fonte(noticia, fontes_cadastradas=None):
     return ''
 
 
+_CIDADE_ESTADO = re.compile(r',\s+(?:no|na|em)\s+(' + '|'.join(sorted({re.escape(v) for v in NOMES_ESTADOS.values()}, key=len, reverse=True)) + r')\b')
+
+
+_ROTA = re.compile(r'\b(?:para|at[ée]|ao|destino|levad[oa]s?|levaria|levar|seguiria|seguia|sa[íi]u|sa[íi]da|vind[oa]s?|vinha|'
+                   r'entre|divisa|origem|rumo|carregad[oa]s?|recebid[oa]s?)\b', re.I)
+
+
+def _cidade_com_estado(texto):
+    """Estado de "<município>, no <Estado>" quando o município é desse estado; senão ''."""
+    for m in _CIDADE_ESTADO.finditer(texto or ''):
+        estados = _ufs_no_texto(m.group(0))[0]
+        if len(estados) != 1:
+            continue
+        uf = next(iter(estados))
+        antes = texto[max(0, m.start() - 45):m.start()]
+        # Destino, origem e divisa não são o local ("seria levada para Camboriú, em Santa Catarina").
+        if _ROTA.search(antes):
+            continue
+        if uf in _ufs_no_texto(antes, detalhado=True)[1]:
+            return uf
+    return ''
+
+
 def inferir_uf(noticia, fontes_cadastradas=None):
     """Devolve a sigla da UF ou '' quando não há evidência inequívoca."""
     titulo = str(noticia.get('titulo') or '')
@@ -252,6 +275,12 @@ def inferir_uf(noticia, fontes_cadastradas=None):
     # um jornal gaúcho que noticia apreensão em SC não faz dela uma notícia do RS.
     if len(estados) == 1:
         return next(iter(estados))
+    # "..., em Foz do Iguaçu, no Paraná" no resumo/abertura: cidade e estado escritos juntos são o local do fato e
+    # vencem o estado do veículo (08/12/2026: o Perrengue Mato Grosso noticiou 506 kg em Foz e a notícia ficou MT).
+    if not estados and not cidades:
+        uf = _cidade_com_estado(str(noticia.get('descricao') or noticia.get('resumo') or '')[:600])
+        if uf:
+            return uf
     # Cadastro do veículo (fontes.json, conferido à mão) vence o estado gravado na coleta: notícias
     # coletadas antes de uma correção do cadastro guardam o estado antigo (O Hoje = GO, não DF;
     # Paranaíba Mais = MG, não MS; RO Acontece = SE, não RO).

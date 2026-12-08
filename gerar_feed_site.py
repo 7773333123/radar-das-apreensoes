@@ -57,7 +57,7 @@ def identificador(n):
 from mesclar_acervo import chave as chave_acervo
 from ler_materias import foto_alheia
 from coletar_feeds_estaduais import agregador
-from classificar import CATEGORIAS, REGRAS, relevante, balanco, exterior as _exterior, categorias as classificar_categorias
+from classificar import CATEGORIAS, REGRAS, relevante, balanco, fato_antigo, exterior as _exterior, categorias as classificar_categorias
 from marcas_dagua import carregar_mascaras, foto_com_marca
 MASCARAS_MARCA = carregar_mascaras()  # marca d'água por veículo (marcas_dagua.json)
 # Capa = foto do material apreendido (regra do dono, 24/11/2026): capas_ia.py marca quais fotos mostram o
@@ -972,7 +972,7 @@ def main():
         elif (ORB_ATIVO and foto_util(n.get('imagem_url')) and n.get('uf') and not n.get('img_orb2')
               and int(n.get('img_orb_falhas') or 0) < 2 and str(data or '')[:19] >= PENDENTE_DESDE):
             item['_pend'] = 1  # foto ainda não comparada por recorte/zoom (fotos_orb.py)
-        if balanco(titulo):
+        if balanco(titulo) or fato_antigo(resumo, data):
             item['bl'] = 1  # balanço de período: sem quantidade do dia, fora dos destaques (classificar.balanco)
         elif do_titulo:
             q = {k: v for k, v in quantidades(do_titulo).items() if k != 'val'}
