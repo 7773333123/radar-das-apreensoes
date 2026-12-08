@@ -112,6 +112,7 @@ Regras definidas pelo dono do site. Valem para a coleta, a geração do site e q
   é clara! Ler com cuidado, monitorar com cuidado, não passar despercebido"): `node scripts/melhores.js <feed.json> <desde>`
   (peso, celulares, valor do material e relevância lidos do próprio `assets/central.js`; une a mesma notícia de fontes diferentes)
   e conferir CADA alerta (fonte estrangeira, cita exterior, sem estado, balanço, morte) abrindo a notícia antes de indicar.
+  Paraguai/Bolívia citados com aduana ou órgão brasileiro (Receita na Ponte da Amizade, Guaíra) é Brasil, sem alerta (dono, 08/12/2026).
   Nunca montar a lista "de cabeça". Erro achado na pesquisa = corrigir a regra do site na hora (+ caso de teste).
   Resumo da semana ("em uma semana", "durante uma semana") e milhares de presos ("14,4 mil pessoas") são balanço
   (`classificar._BALANCO`); "18,7 mil celulares" vale 18,7 mil (`valorMaterial`).

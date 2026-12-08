@@ -38,11 +38,13 @@ const itens = feed.filter((r) => String(r.d || '') >= desde).map((r) => ({
 }));
 const BR = /\.br$|\.br\//;
 const EXTERIOR = /Portugal|portugu[eê]s|espanhol|PJ\b|Pol[ií]cia Judici[aá]ria|GNR|PSP|Espanha|Guarda Civil|Pol[ií]cia Nacional|Europa|EUA|Estados Unidos|M[ée]xico|Col[ôo]mbia|Equador|Bol[ií]via|Paraguai|Argentina|Venezuela|Peru\b|Chile|FBI|DEA|Interpol/i;
+const BRASIL = /Receita Federal|\bPRF\b|\bPF\b|Pol[ií]cia (?:Federal|Rodovi[áa]ria|Civil|Militar)|\bPM\b|\bDOF\b|BPFron|Gefron|Ponte da Amizade|Ponte Internacional|Foz do Igua[çc]u|Gua[íi]ra|Ponta Por[ãa]|Corumb[áa]|Santa Terezinha de Itaipu|Mundo Novo|Pacaraima|Brasil[ée]ia|Tabatinga|Uruguaiana|\bBR-\d+/;
 const alertas = (n) => {
   const r = n.raw, a = [];
   const dom = String(r.u || '').replace(/^https?:\/\//, '').split('/')[0];
   if (/recordeuropa|\.pt$|\.es$/.test(dom) || /\/portugal\//.test(String(r.u || ''))) a.push(`FONTE ${dom}: estrangeira`);
-  if (EXTERIOR.test(`${r.t} ${r.r || ''} ${r.f}`)) a.push('cita exterior: conferir onde foi');
+  // Fronteira com aduana/órgão brasileiro (Receita na Ponte da Amizade, Guaíra...) é Brasil (dono, 08/12/2026).
+  if (EXTERIOR.test(`${r.t} ${r.r || ''} ${r.f}`) && !BRASIL.test(`${r.t} ${r.r || ''}`)) a.push('cita exterior: conferir onde foi');
   if (!r.uf) a.push('sem estado');
   if (n.balanco) a.push('balanço');
   if (!n.img) a.push('sem foto');
