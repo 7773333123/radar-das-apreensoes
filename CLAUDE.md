@@ -123,6 +123,12 @@ Regras definidas pelo dono do site. Valem para a coleta, a geração do site e q
   são balanço; resumo que data a apreensão 10+ dias antes ("no dia 30 de outubro") é fato velho, fora do topo
   (`classificar.fato_antigo`); "em Foz do Iguaçu, no Paraná" no resumo vence o estado do veículo, exceto destino/origem
   (`localizar_uf._cidade_com_estado`). Casos em `testes/test_balanco.py`.
+  **Conferência automática antes do topo** (dono, 08/12/2026: "como você vai ... não ter mais erros assim"): a data do fato
+  também é lida no lide da matéria (`fato_antigo` no trecho); notícia que SOMA apreensões já publicadas uma a uma no mesmo
+  estado em 3 dias (título com ações/operações/apreensões/fim de semana) vira balanço (`conferencia.somas_ja_no_site`).
+  Cidade+estado só do resumo (no lide a 1ª "cidade, estado" é cidade natal, vara ou placa). **Auditoria diária** gratuita
+  (`auditoria.yml`, 07:17): as 10 maiores do dia anterior + sorteadas (30) passam pelas regras (`conferencia.py`); alerta
+  achado = regra + caso em `testes/test_conferencia.py`.
 - **Nunca "bala(s)"** (dono, 03/12/2026): no texto do Radar, nos Reels e nas legendas, sempre "munição" / "munições".
 - Presos: o texto do Radar usa iniciais e idade; **se a fonte original publicou o nome, ele pode ficar** (dono, 26/11/2026)
   — o monitoramento não trata isso como erro. **Foto com rosto pode** (24/11/2026): se o veículo

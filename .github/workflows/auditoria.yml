@@ -1,0 +1,31 @@
+name: Auditoria diária das notícias
+# Dono, 08/12/2026: conferir todo dia uma amostra (as 10 maiores + sorteadas, 30 no total) com as regras do site:
+# Justiça, exterior, balanço/fato velho, estado do jornal x lugar escrito na matéria, sem estado.
+# Resultado no resumo da execução (Actions); erro achado vira regra + caso em testes/test_conferencia.py. Gratuito.
+on:
+  schedule:
+    - cron: '17 10 * * *'   # 07:17 em Brasília: confere o dia anterior inteiro
+  workflow_dispatch:
+    inputs:
+      dia:
+        description: 'Dia a conferir (AAAA-MM-DD); vazio = ontem'
+        required: false
+        default: ''
+        type: string
+permissions:
+  contents: read
+jobs:
+  auditar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Conferir a amostra
+        env:
+          DIA: ${{ inputs.dia }}
+        run: |
+          curl -sS --max-time 120 -o /tmp/feed.json https://7773333123.github.io/radar-das-apreensoes/feed.json
+          python conferencia.py /tmp/feed.json "$DIA" 30 | tee -a "$GITHUB_STEP_SUMMARY"
