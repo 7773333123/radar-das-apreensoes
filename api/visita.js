@@ -134,6 +134,13 @@ module.exports = async (req, res) => {
     if (CENTRO_DE_DADOS.has(`${visita.cidade}/${visita.estado}`) && visita.codigo_pais === 'US') {
       visita.tipo = 'provavel_robo';  // navegador comum, mas saindo de centro de dados
     }
+    // Chrome/Edge abaixo da versão 110 (2022): ninguém navega com ele hoje; é programa copiando o site (dono,
+    // 08/12/2026: Zhengzhou, 494 acessos/dia com o Chrome 99). Vai para robos/ e não ocupa o registro de pessoas.
+    const versao = (ua.match(/(?:Chrome|CriOS|Edg)\/(\d+)/) || [])[1];
+    if (versao && Number(versao) < 110) {
+      visita.tipo = 'provavel_robo';
+      visita.motivo = 'navegador antigo';
+    }
   }
   const dia = new Date(agora.getTime() - 3 * 3600e3).toISOString().slice(0, 10);  // dia em Brasília
   let status = 0;
