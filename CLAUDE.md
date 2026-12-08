@@ -10,6 +10,9 @@ Regras definidas pelo dono do site. Valem para a coleta, a geração do site e q
   (avisos de falecimento e comunicados entravam como armas, 21/11/2026).
 - **Justiça não entra** (01/12/2026): STF, STJ, TRF, TJ, julgamento, condenação, recurso, habeas corpus, denúncia, júri
   só entram com o verbo da apreensão no título (`classificar.judicial`; casos em `python classificar.py`).
+  **Decisão de juiz sobre preso também não** (dono, 08/12/2026: "não erre mais isso com os juízes"): "mantém prisão",
+  "prisão domiciliar", "Justiça mantém/manda/nega/decreta", "Desembargador barra", "decisão da Justiça", "manifestação do MP"
+  (`classificar._DECISAO_JUDICIAL`); prisão em flagrante no título ("é preso") continua; "Juiz de Fora" é cidade.
 - **Busca sem apreensão não entra** ("nenhum entorpecente foi localizado", "nada foi encontrado"), 21/11/2026:
   `classificar.sem_apreensao`.
 - **Avisos fúnebres nunca entram** (funerária comunica falecimento, nota de pesar, velório, missa de
