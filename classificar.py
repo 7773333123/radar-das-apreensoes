@@ -206,11 +206,44 @@ _BALANCO = re.compile(
     r'|(?:meses|semestre|trimestre) de 20\d\d'
     # 07/12/2026: "PRF apreende 430 toneladas de drogas e detém 14,4 mil pessoas em operações em rodovias federais" e
     # "Presídios têm 1.551 celulares bloqueados em uma semana" iam ao topo como apreensão do dia.
-    r'|(?:em|durante|n?a) (?:uma|1|[úu]ltima) semana\b|\b\d[\d.,]* mil (?:pessoas|pres[oa]s|detid[oa]s|pris[õo]es)\b)', re.I)
+    r'|(?:em|durante|n?a) (?:uma|1|[úu]ltima) semana\b|\b\d[\d.,]* mil (?:pessoas|pres[oa]s|detid[oa]s|pris[õo]es)\b'
+    # 08/12/2026 (pesquisa das melhores): "750 kg em três ações durante o fim de semana" somava três apreensões já no
+    # site e ia ao topo (duas ações na mesma noite seguem fato do dia); "recorde histórico de apreensões" e "marco histórico" são o balanço do ano.
+    r'|em (?:tr[êe]s|quatro|cinco|seis|sete|oito|nove|dez|[3-9]|\d\d+) (?:a[çc][õo]es|opera[çc][õo]es|abordagens|ocorr[êe]ncias)\b'
+    r'|recorde (?:hist[óo]rico )?de apreens|marco hist[óo]rico)', re.I)
 
 
 def balanco(titulo):
     return bool(_BALANCO.search(titulo or ''))
+
+
+_MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro',
+          'novembro', 'dezembro']
+_DIA_MES = re.compile(r'\b(?:no|n[oa] dia|em|desde)\s+(?:o dia\s+)?(\d{1,2})(?:º)?\s+de\s+(' + '|'.join(_MESES).replace('ç', '[çc]')
+                      + r')\b', re.I)
+
+
+def fato_antigo(resumo, data, dias=10):
+    """Resumo que data a apreensão 10+ dias antes da publicação ("no dia 30 de outubro") fala de um fato velho
+    (08/12/2026: "4,4 toneladas de cocaína em operação histórica em SC", publicado em 08/12 sobre a apreensão de
+    30/10, foi ao 1º lugar do topo). A notícia fica no site, fora dos destaques e sem quantidade do dia."""
+    import datetime as dt
+    try:
+        pub = dt.date.fromisoformat(str(data or '')[:10])
+    except ValueError:
+        return False
+    for m in _DIA_MES.finditer(str(resumo or '')[:400]):
+        mes = _MESES.index(m.group(2).lower().replace('c', 'ç') if m.group(2).lower() == 'marco' else m.group(2).lower()) + 1
+        for ano in (pub.year, pub.year - 1):
+            try:
+                quando = dt.date(ano, mes, int(m.group(1)))
+            except ValueError:
+                break
+            if quando <= pub:
+                if (pub - quando).days >= dias:
+                    return True
+                break
+    return False
 
 
 # Justiça (dono, 01/12/2026: "notícias de STF e STJ e órgãos judiciais que falam de julgamentos não interessam"): tribunal,
