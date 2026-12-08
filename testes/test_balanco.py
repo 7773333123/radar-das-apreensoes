@@ -16,6 +16,7 @@ SIM = ['Acre apreende mais de 1,1 tonelada de drogas e registra 692 ocorrências
        'PM apreende mais de 110 kg de drogas e 33 armas em Alagoas durante uma semana',
        # 08/12/2026: soma de ações já noticiadas uma a uma e balanço do ano.
        'PF e PM apreendem mais de 750 kg de maconha em três ações durante o fim de semana',
+       'FICCOs registram 188 prisões e mais de 750 kg de drogas apreendidas entre 16 e 22 de março',
        'Com trabalho integrado, Estado destaca desarticulação do narcotráfico após recorde histórico de apreensões pelas forças de segurança em SC']
 NAO = ['PRF apreende 798 kg de drogas em Anastácio (MS)',
        'Bolivianas são presas com quase 160 kg de drogas em ônibus na Anhanguera',
