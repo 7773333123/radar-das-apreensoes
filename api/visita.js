@@ -70,6 +70,9 @@ async function acrescentar(token, caminho, linha, mensagem, { substituir = false
   return status;
 }
 
+// Endereço de página do próprio site: "/noticia/123-titulo", "/#noticia-123", "#uf=PR", "/maiores-apreensoes/2026".
+const PAGINA_OK = /^[A-Za-z0-9\/_.#=%-]{1,140}$/;
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const token = process.env.GH_VISITA_TOKEN;
@@ -94,7 +97,10 @@ module.exports = async (req, res) => {
       return res.end();
     }
     const agoraU = new Date();
-    const uso = { id: corpo.id, v: n(corpo.v, 99), pags: n(corpo.pags, 999), nots: n(corpo.nots, 999), seg: n(corpo.seg, 86400),
+    // Quais páginas/notícias e filtros (dono, 08/12/2026: "rastrear os conteúdos de maior acesso"): só o endereço da
+    // página do site, até 20 por visita; nada da pessoa.
+    const lis = Array.isArray(corpo.lis) ? corpo.lis.map(String).filter((x) => PAGINA_OK.test(x)).slice(0, 20) : [];
+    const uso = { id: corpo.id, v: n(corpo.v, 99), pags: n(corpo.pags, 999), nots: n(corpo.nots, 999), seg: n(corpo.seg, 86400), ...(lis.length ? { lis } : {}),
       ini: /^\d{4}-\d\d-\d\dT\d\d:\d\dZ$/.test(String(corpo.ini || '')) ? corpo.ini : '', quando: agoraU.toISOString().slice(0, 16) + 'Z' };
     const diaU = new Date(agoraU.getTime() - 3 * 3600e3).toISOString().slice(0, 10);
     try { await acrescentar(token, `uso/${diaU}.jsonl`, JSON.stringify(uso) + '\n', `Uso ${uso.quando}`); } catch { /* sem registro */ }
@@ -111,6 +117,9 @@ module.exports = async (req, res) => {
   // Robô ou pessoa (24/11/2026): robôs também ficam registrados, com o nome, para o dono saber quem lê o site.
   // Mesma pessoa voltando ao site depois de 10 min ou mais (assets/visita.js): conta como nova visita.
   if (/[?&]retorno=1\b/.test(req.url || '')) visita.retorno = 1;
+  // Página exata da entrada, de pessoas, robôs e prováveis robôs (dono, 08/12/2026: "rastreie todos e possíveis").
+  const pg = String(url.searchParams.get('pg') || '');
+  if (PAGINA_OK.test(pg)) visita.pg = pg;
   const ua = String(req.headers['user-agent'] || '').slice(0, 400);
   const robo = nomeRobo(ua);
   if (robo) { visita.tipo = 'robo'; visita.robo = robo; } else {
