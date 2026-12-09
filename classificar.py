@@ -77,7 +77,9 @@ ACAO = re.compile(
     r'combat|\bpren(?:de|dem|deu|deram)\b|\bpres[oa]s?\b|\bpris[ãa]o|\bpris[õo]es|\bdetid|cumpr|deflagr|desarticul|'
     r'flagr|captur|apreend|apreens|\bfecha\b|\bfecham\b|desmont|estour|intercept|localiz|encontr|recuper(?!a[çc][ãa]o d[aoe] (?:Amaz|flores|[áa]rea|mata|bioma|solo|nascente|rio))|'
     r'\bpega\b|\bpegam\b|\bflagra\b|\bbloque|\bretira de circula|\bincinera|\bdestr[oó]i|erradic|'
-    r'opera[çc][ãa]o|abordag|eram fabricad|fabricad[oa]s em meio|\bPRF\b|\bPF\b|\bPM\b|\bPC\b|Pol[ií]cia|Receita Federal|Ibama|Gaeco|FICCO|BOPE|Rotam|Denarc', re.I)
+    r'opera[çc][ãa]o|abordag|eram fabricad|fabricad[oa]s em meio|'
+    # Dono, 09/12/2026 ("amplie a regra"): investigação, laboratório clandestino e grupo de roubo também são caso de polícia.
+    r'investigad[oa]s? por|laborat[óo]rio clandestino|f[áa]brica clandestina|como agia|\broub(?:ava|avam|aram|ou)\b|\bPRF\b|\bPF\b|\bPM\b|\bPC\b|Pol[ií]cia|Receita Federal|Ibama|Gaeco|FICCO|BOPE|Rotam|Denarc', re.I)
 # Assuntos que não são apreensão (quando não há termo FORTE no título).
 ALHEIO = re.compile(
     r'\bmorr(?:e|em|eu|eram)\b|\bmort[oa]s?\b|assassinad|assassinato|homic[ií]dio|feminic[ií]dio|esfaquead|facadas|'
@@ -372,6 +374,10 @@ if __name__ == '__main__':
         ('Por que manter a retenção da receita das canetas emagrecedoras?', None),
         ('Receita apreende 548,7 mil canetas emagrecedoras em 2026; alta é de 1.541%', 6),
         ('PRF apreende quase 400 ampolas de emagrecedores e eletrônicos na BR-470', 6),
+        ('Brasileiro é investigado por falsificar canetas emagrecedoras em laboratório clandestino no Paraguai', 6),
+        ('Canetas emagrecedoras e dinheiro de cofres: como agia grupo que roubava farmácias no PR', 6),
+        ('Comissão de Saúde debate roubos e furtos de canetas emagrecedoras', None),
+        ('Canetas emagrecedoras clandestinas preocupam autoridades e acendem alerta em Alagoas', None),
         ('"A casa era imunda": Canetas emagrecedoras falsas eram fabricadas em meio a seringas e animais em Sapucaia do Sul', 6),
         ('Mounjaro sem registro: PF prende dois e recolhe 200 doses em Foz do Iguaçu', 6),
         ('Influenciadora é presa em João Pessoa por divulgar jogo do tigrinho', 8),
