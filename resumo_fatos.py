@@ -675,3 +675,12 @@ if __name__ == '__main__':
         print(f)
         print(' ->', redigir(f, 'G1', '2026-11-14T10:00:00', 'PR'))
         print()
+
+
+def preferir_exato(titulo, da_pagina, do_titulo):
+    """Ficha da página com "1 tonelada" (título "quase uma tonelada") e título+resumo com o número exato (919 kg):
+    vale o exato (09/12/2026, Itaipulândia ficou com 1.000 kg porque a ficha da leitura da página mandava)."""
+    if not (da_pagina and do_titulo and _VAGO.search(titulo or '')):
+        return da_pagina
+    exatos = {_tipo(str(a)): a for a in do_titulo if not re.match(r'(?:1|0,5) toneladas? ', str(a))}
+    return [exatos.get(_tipo(str(a)), a) if re.match(r'(?:1|0,5) toneladas? ', str(a)) else a for a in da_pagina]

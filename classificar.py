@@ -187,7 +187,19 @@ _BRASIL = re.compile(
     r"|BH|Belo Horizonte|CV|PCC|Comando Vermelho|Amaz[ôo]nia)\b", re.I)
 
 
+# Presídio/cadeia do outro lado da fronteira (09/12/2026, pesquisa de Foz: "Revista em presídio de Ciudad del Este apreende
+# objetos proibidos em setores ligados ao PCC" entrou por citar o PCC): ação paraguaia/boliviana sem órgão brasileiro é exterior.
+_CIDADE_VIZINHA = (r"(?:Ciudad del Este|Pedro Juan Caballero|Salto del Guair[áa]|Capit[áa]n Bado|Hernandarias|Presidente Franco"
+                   r"|Puerto Quijarro|Puerto Su[áa]rez|Cobija|Tacumbú|Assun[çc][ãa]o)")
+_PRESIDIO_FORA = re.compile(r"\b(?:pres[íi]dio|penitenci[áa]ria|c[áa]rcel|cadeia|pris[ãa]o)\s+(?:regional\s+|nacional\s+)?(?:de|em|da)\s+"
+                            + _CIDADE_VIZINHA + r"\b", re.I)
+_ORGAO_BR = re.compile(r"\b(?:PF|PRF|Pol[ií]cia (?:Federal|Rodovi[áa]ria Federal|Civil|Militar)|Receita Federal|BPFron|DOF|FICCO|Gaeco"
+                       r"|brasileir\w*)\b", re.I)
+
+
 def exterior(titulo):
+    if _PRESIDIO_FORA.search(titulo) and not _ORGAO_BR.search(titulo):
+        return True
     return bool(_EXTERIOR.search(titulo)) and not _BRASIL.search(titulo)
 
 
@@ -431,6 +443,8 @@ if __name__ == '__main__':
         ('Empresário ligado a envio de cocaína a Europa é preso em Balneário Camboriú', 0),
         # Autoridade estrangeira e oceano/mar estrangeiro sem relação com o Brasil ficam fora (25/11/2026).
         ('Marinha francesa apreende 3,3 toneladas de metanfetamina num petroleiro no Pacífico', None),
+        ('Revista em presídio de Ciudad del Este apreende objetos proibidos em setores ligados ao PCC e ao Clã Rotela', None),
+        ('Brasileiro é preso em Pedro Juan Caballero com 200 kg de maconha', 0),
         ('Guarda Costeira americana apreende cocaína em lancha', None),
         ('Polícia espanhola apreende 2 toneladas de haxixe em operação', None),
         ('Navio com 5 toneladas de cocaína é apreendido no Mediterrâneo', None),

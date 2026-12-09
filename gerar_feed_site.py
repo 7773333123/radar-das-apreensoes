@@ -35,7 +35,7 @@ from pagos import pago
 from fronteira import polo_do_item, prioridade_regional
 from localizar_uf import _ufs_no_texto, cidade_do_fato, inferir_uf, ufs_aprendidas
 from resumo_fatos import LUGAR, droga_pelo_nome
-from resumo_fatos import anonimizar, extrair, nomes_dos_presos
+from resumo_fatos import anonimizar, extrair, nomes_dos_presos, preferir_exato
 from contexto import resumo_secoes
 from estatisticas import MATERIAIS, ORGAOS_NOMES, enriquecer, exportar, quantidades
 
@@ -959,6 +959,8 @@ def main():
         if do_titulo:
             fatos_titulo[i] = do_titulo
         fatos = dict(n.get('fatos') or do_titulo or {})
+        if fatos.get('apreendido') and do_titulo and fatos is not do_titulo:
+            fatos['apreendido'] = preferir_exato(titulo, fatos['apreendido'], do_titulo.get('apreendido'))
         if fatos.get('apreendido'):  # "substância análoga à maconha" -> "maconha" (fichas antigas também)
             fatos['apreendido'] = [droga_pelo_nome(str(a)) for a in fatos['apreendido']]
         if fatos.get('apreendido'):  # "90 pedras de médias de crack, 280 pedras de pequenas da mesma substância"

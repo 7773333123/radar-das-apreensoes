@@ -33,5 +33,13 @@ for titulo, esperado, vmax in CASOS:
     if not ok:
         erros += 1
         print('FALHOU:', titulo, '->', q, item.get('vq'))
+# Ficha da página "1 tonelada" x resumo "919 quilos" (09/12/2026, Itaipulândia): vale o número exato.
+from resumo_fatos import preferir_exato
+_t = 'Polícia apreende quase uma tonelada de maconha durante operação em Itaipulândia'
+if preferir_exato(_t, ['1 tonelada de maconha'], ['919 kg de maconha']) != ['919 kg de maconha'] or \
+        preferir_exato('PF apreende 1 tonelada de maconha', ['1 tonelada de maconha'], ['919 kg de maconha']) != ['1 tonelada de maconha']:
+    erros += 1
+    print('FALHOU: preferir_exato (919 kg)')
 print(f'{len(CASOS) - erros}/{len(CASOS)} casos corretos')
 sys.exit(1 if erros else 0)
+
