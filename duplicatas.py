@@ -1043,7 +1043,7 @@ def _mesmas_quantidades(qa, qb):
 # Grandes apreensões: muitos veículos noticiam, cada um arredonda ("4 toneladas",
 # "4,4 t", "mais de 100 armas" para 118). Mesmo material, valores a até 20% e
 # grande o bastante para ser raro no mesmo estado na mesma semana.
-GRANDE = {'coc': 300, 'mac': 300, 'skh': 300, 'cra': 100, 'dro': 300, 'arm': 20, 'fuz': 5, 'mun': 1000}
+GRANDE = {'coc': 300, 'mac': 300, 'skh': 300, 'cra': 100, 'sin': 100, 'dro': 300, 'arm': 20, 'fuz': 5, 'mun': 1000}
 
 
 def cidades_conversam(a, b):

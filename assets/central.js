@@ -156,7 +156,7 @@ function renderInicio() {
   const log = (v) => Math.log10(1 + (v || 0));
   const importancia = (n) => {
     const q = n.q || {};
-    const drogas = (q.coc || 0) + (q.mac || 0) + (q.skh || 0) + (q.cra || 0) + (q.dro || 0);
+    const drogas = (q.coc || 0) + (q.mac || 0) + (q.skh || 0) + (q.cra || 0) + (q.sin || 0) + (q.dro || 0);
     let p = 1;
     p += log(drogas) * 1.6;                       // 100 kg ≈ 3,2; 1 t ≈ 4,8
     p += log(q.arm) * 2 + log(q.fuz) * 2.5;       // armas e, sobretudo, fuzis
@@ -177,7 +177,7 @@ function renderInicio() {
   const tamanho = (n) => {
     const q = n.q || {};
     switch (tipo(n)) {
-      case 0: return (q.coc || 0) + (q.mac || 0) + (q.skh || 0) + (q.cra || 0) + (q.dro || 0);   // kg de droga
+      case 0: return (q.coc || 0) + (q.mac || 0) + (q.skh || 0) + (q.cra || 0) + (q.sin || 0) + (q.dro || 0);   // kg de droga
       case 1: return (q.fuz || 0) * 10 + (q.arm || 0) + (q.mun || 0) / 100;                       // fuzis pesam mais
       default: return n.vq || 0;                                                                   // valor em R$
     }
@@ -210,7 +210,7 @@ function renderInicio() {
   // RELEVÂNCIA MÍNIMA para o topo (dono, 27/11/2026: medicamentos na PRC-280 e tráfico pequeno em Cascavel "têm pouca
   // relevância para estar no principal"): 10 kg+ de droga (cocaína/crack: 2 kg+), fuzil, 3+ armas, 100+ munições ou R$ 100 mil+. Enquanto o dia
   // não tiver 2 assim, os destaques continuam com as maiores de ontem.
-  const kgD = (n) => ['coc', 'mac', 'skh', 'cra', 'dro'].reduce((t, k) => t + (n.q?.[k] || 0), 0);
+  const kgD = (n) => ['coc', 'mac', 'skh', 'cra', 'sin', 'dro'].reduce((t, k) => t + (n.q?.[k] || 0), 0);
   // PESO DA APREENSÃO em R$ aproximados (dono, 01/12/2026: "maiores apreensões, cocaína em grande escala, depois outras
   // drogas; valem também apreensões milionárias: celulares, cigarros e mercadorias que movimentam muito dinheiro").
   // Cocaína/crack ~R$ 50 mil/kg, outras drogas ~R$ 2 mil/kg, fuzil R$ 60 mil, arma R$ 6 mil, munição R$ 15.
@@ -228,10 +228,11 @@ function renderInicio() {
   };
   const pesoApreensao = (n) => {
     const q = n.q || {};
-    return ((q.coc || 0) + (q.cra || 0)) * 50000 + ((q.mac || 0) + (q.skh || 0) + (q.dro || 0)) * 2000 +
+    // Dry e ice (sintéticas) quase pelo preço da cocaína (dono, 09/12/2026): R$ 40 mil/kg, entre as prioridades.
+    return ((q.coc || 0) + (q.cra || 0)) * 50000 + (q.sin || 0) * 40000 + ((q.mac || 0) + (q.skh || 0) + (q.dro || 0)) * 2000 +
       (q.fuz || 0) * 60000 + (q.arm || 0) * 6000 + (q.mun || 0) * 15 + valorMaterial(n);
   };
-  const relevante = (n) => pesoApreensao(n) >= 100000 || kgD(n) >= 10 || (n.q?.coc || 0) + (n.q?.cra || 0) >= 2 || (n.q?.fuz || 0) >= 1 || (n.q?.arm || 0) >= 3 || (n.q?.mun || 0) >= 100;
+  const relevante = (n) => pesoApreensao(n) >= 100000 || kgD(n) >= 10 || (n.q?.coc || 0) + (n.q?.cra || 0) + (n.q?.sin || 0) >= 2 || (n.q?.fuz || 0) >= 1 || (n.q?.arm || 0) >= 3 || (n.q?.mun || 0) >= 100;
   const elegivelHoje = doDia.filter((n) => elegivel(n) && n.fotoMaterial && relevante(n));
   const pool = elegivelHoje.length >= 2 ? doDia : [...doDia, ...comFoto.filter((n) => diaBR(n.data) === ontem)];
   // Ordem dos destaques: por TIPO (drogas, armas, contrabando, veículos,
@@ -247,7 +248,7 @@ function renderInicio() {
     - (desdobramento(n) || soPessoa(n) ? 5 : 0);
   // TRÊS PRINCIPAIS (dono do site, 24/11/2026): 1ª e 2ª = maiores apreensões do dia COM FOTO, pelo volume
   // de droga; depois os critérios já estabelecidos (pontosManchete). 3ª = Fronteira (abaixo).
-  const kgDroga = (n) => ['coc', 'mac', 'skh', 'cra', 'dro'].reduce((t, k) => t + (n.q?.[k] || 0), 0);
+  const kgDroga = (n) => ['coc', 'mac', 'skh', 'cra', 'sin', 'dro'].reduce((t, k) => t + (n.q?.[k] || 0), 0);
   const fora = (n) => desdobramento(n) || soPessoa(n);
   // Vídeo de apreensão grande dá mais engajamento (dono, 01/12/2026): entre as relevantes, com vídeo vem antes.
   const comVideoRelev = (n) => Boolean(n.video) && relevante(n);
@@ -289,7 +290,8 @@ function renderInicio() {
   const segunda0 = top6[parRod + 1] || top6.find((n) => n !== manchete) || ordPrinc.find((n) => !mesmoFato(n, manchete));
   // Cocaína sempre entre as principais (dono do site, 24/11/2026): vale muito mais por quilo que a
   // maconha. Se nenhuma das duas é de cocaína/pasta base/crack, a 2ª vira a maior de cocaína do dia (com foto).
-  const kgCoca = (n) => (n.q?.coc || 0) + (n.q?.cra || 0);
+  // Dry e ice também (dono, 09/12/2026: preço quase igual ao da cocaína).
+  const kgCoca = (n) => (n.q?.coc || 0) + (n.q?.cra || 0) + (n.q?.sin || 0);
   const coca = [...basePrinc].filter((n) => n.img && !fora(n) && kgCoca(n) > 0)
     .sort((a, b) => kgCoca(b) - kgCoca(a) || pontosManchete(b) - pontosManchete(a) || b.data - a.data)[0];
   // Só cocaína em GRANDE escala (5 kg+, dono 01/12/2026): "pacotes de cocaína" de 1 kg tirava da 2ª uma apreensão maior.
@@ -409,7 +411,7 @@ function renderInicio() {
   // chega horas depois), e "▼ 67%" às 8h enganaria o leitor.
   const deHoje = ns.filter((n) => ehHoje(n) && n.data.getTime() <= agora);
   const deOntem = ns.filter((n) => n.data && diaBR(n.data) === ontem);
-  const drogasDe = (l) => l.reduce((s, n) => s + ['coc', 'mac', 'skh', 'cra', 'dro'].reduce((t, k) => t + (n.q?.[k] || 0), 0), 0);
+  const drogasDe = (l) => l.reduce((s, n) => s + ['coc', 'mac', 'skh', 'cra', 'sin', 'dro'].reduce((t, k) => t + (n.q?.[k] || 0), 0), 0);
   const armasDe = (l) => l.reduce((s, n) => s + (n.q?.arm || 0) + (n.q?.fuz || 0), 0);
   const municoesDe = (l) => l.reduce((s, n) => s + (n.q?.mun || 0), 0);
   const ref = (txt) => `<span class="var">ontem: ${txt}</span>`;

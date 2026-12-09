@@ -17,7 +17,7 @@ const PREP = { AC: 'no', AL: 'em', AP: 'no', AM: 'no', BA: 'na', CE: 'no', DF: '
   SC: 'em', SP: 'em', SE: 'em', TO: 'no' };
 const SLUG_CAT = ['drogas', 'armas', 'contrabando', 'veiculos', 'dinheiro', 'ambientais', 'medicamentos', 'patrimoniais', 'outras'];
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
-const MATERIAIS = [['coc', 'Cocaína', 'kg'], ['mac', 'Maconha', 'kg'], ['skh', 'Skunk e haxixe', 'kg'], ['cra', 'Crack', 'kg'],
+const MATERIAIS = [['coc', 'Cocaína', 'kg'], ['mac', 'Maconha', 'kg'], ['skh', 'Skunk e haxixe', 'kg'], ['cra', 'Crack', 'kg'], ['sin', 'Dry e ice', 'kg'],
   ['arm', 'Armas de fogo', 'un'], ['mun', 'Munições', 'un']];
 
 // ---------- dados (em memória enquanto a função estiver aquecida) ----------
@@ -469,7 +469,7 @@ function relacionadasDe(noticias, n) {
 function painelLocal(itens, agora, posicao = '') {
   const r30 = itens.filter((n) => data(n) && agora - data(n) <= 30 * 864e5);
   const s30 = somar(r30);
-  const drogas = (s) => ['coc', 'mac', 'skh', 'cra', 'dro'].reduce((t, k) => t + (s[k] || 0), 0);
+  const drogas = (s) => ['coc', 'mac', 'skh', 'cra', 'sin', 'dro'].reduce((t, k) => t + (s[k] || 0), 0);
   const meses = [];
   const d0 = new Date(agora);
   for (let k = 11; k >= 0; k--) {

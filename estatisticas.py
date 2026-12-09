@@ -23,15 +23,17 @@ MATERIAIS = {  # código -> (rótulo, unidade)
     'mac': ('Maconha', 'kg'),
     'skh': ('Skunk e haxixe', 'kg'),
     'cra': ('Crack', 'kg'),
+    'sin': ('Dry e ice (sintéticas)', 'kg'),
     'dro': ('Outras drogas', 'kg'),
     'arm': ('Armas de fogo', 'un'),
     'fuz': ('Fuzis', 'un'),
     'mun': ('Munições', 'un'),
     'val': ('Valores citados', 'R$'),
 }
-_DROGA = [('coc', r'coca[ií]na|pasta[ -]base|cloridrato'), ('cra', r'\bcrack\b'),
+# Dry e ice antes da maconha ("maconha dry" é o dry), dono 09/12/2026: preço quase igual ao da cocaína.
+_DROGA = [('coc', r'coca[ií]na|pasta[ -]base|cloridrato'), ('cra', r'\bcrack\b'), ('sin', r'\bdry\b|\bice\b|metanfetamina'),
           ('skh', r'sk[ua]nk|haxixe|supermaconha'), ('mac', r'maconha|cannabis|\berva\b'),
-          ('dro', r'drogas?|entorpecentes?|subst[âa]ncias?|ecstasy|lsd|metanfetamina|k9|folhas? de coca')]
+          ('dro', r'drogas?|entorpecentes?|subst[âa]ncias?|ecstasy|lsd|k9|folhas? de coca')]
 _ARMA = r'^(?:armas?(?: de fogo)?|pistolas?|rev[óo]lver(?:es)?|espingardas?|carabinas?|metralhadoras?|fuzis|fuzil|submetralhadoras?)$'
 # Teto por notícia: acima disso é balanço, estimativa ou erro de leitura, não uma apreensão.
 LIMITES = {'kg': 8_000, 'un': 20_000, 'R$': 5e10}
@@ -101,6 +103,10 @@ def quantidades(fatos):
         if unidade in ('kg', 'quilo', 'quilos', 'toneladas', 'tonelada', 'gramas', 'grama', 'g'):
             kg = valor * (1000 if unidade.startswith('tonelada') else 0.001 if unidade.startswith('g') else 1)
             tipos = [c for c, padrao in _DROGA if c != 'dro' and re.search(padrao, material)]
+            if 'sin' in tipos and set(tipos) <= {'sin', 'mac', 'skh'}:
+                tipos = ['sin']  # "maconha dry", "skunk ice": é o dry/ice (09/12/2026)
+                somar('sin', kg)
+                continue
             if len(tipos) > 1:
                 somar('dro', kg)  # "8 t de cocaína, haxixe e maconha": total misto, não é tudo cocaína
                 continue
@@ -115,7 +121,7 @@ def quantidades(fatos):
         elif re.match(r'^muni[çc][õo]es|^cartuchos', resto):
             somar('mun', valor)
     # "8 t de drogas, sendo 7,6 t de maconha": o total genérico repete as específicas.
-    especificas = sum(q.get(c, 0) for c in ('coc', 'mac', 'skh', 'cra'))
+    especificas = sum(q.get(c, 0) for c in ('coc', 'mac', 'skh', 'cra', 'sin'))
     if q.get('dro') and especificas:
         resto = q['dro'] - especificas
         if resto <= 0.5 * q['dro']:
@@ -161,7 +167,7 @@ def enriquecer(item, fatos):
 
 
 CAMPOS_CSV = ['id', 'data', 'titulo', 'fonte', 'uf', 'cidade', 'categorias', 'orgaos', 'rodovia',
-              'cocaina_kg', 'maconha_kg', 'skunk_haxixe_kg', 'crack_kg', 'outras_drogas_kg',
+              'cocaina_kg', 'maconha_kg', 'skunk_haxixe_kg', 'dry_ice_kg', 'crack_kg', 'outras_drogas_kg',
               'armas', 'fuzis', 'municoes', 'valor_rs', 'outras_fontes', 'link']
 DICIONARIO = {
     'id': 'Identificador estável da notícia no acervo do Radar',
@@ -176,6 +182,7 @@ DICIONARIO = {
     'cocaina_kg': 'Cocaína e pasta base apreendidas, em kg, quando a notícia informa',
     'maconha_kg': 'Maconha apreendida, em kg',
     'skunk_haxixe_kg': 'Skunk e haxixe, em kg',
+    'dry_ice_kg': 'Dry e ice (drogas sintéticas, metanfetamina), em kg',
     'crack_kg': 'Crack, em kg',
     'outras_drogas_kg': 'Drogas não especificadas ou outras, em kg',
     'armas': 'Armas de fogo (inclui fuzis), em unidades',
@@ -198,7 +205,7 @@ def exportar(itens, categorias, links, pasta):
             'id': x['i'], 'data': x.get('d', ''), 'titulo': x['t'], 'fonte': x.get('f', ''), 'uf': x.get('uf', ''), 'cidade': x.get('cid', ''),
             'categorias': '|'.join(categorias[c] for c in x.get('c', [])),
             'orgaos': '|'.join(ORGAOS_NOMES[a] for a in x.get('ag', [])), 'rodovia': x.get('rd', ''),
-            'cocaina_kg': q.get('coc', ''), 'maconha_kg': q.get('mac', ''), 'skunk_haxixe_kg': q.get('skh', ''),
+            'cocaina_kg': q.get('coc', ''), 'maconha_kg': q.get('mac', ''), 'skunk_haxixe_kg': q.get('skh', ''), 'dry_ice_kg': q.get('sin', ''),
             'crack_kg': q.get('cra', ''), 'outras_drogas_kg': q.get('dro', ''), 'armas': q.get('arm', ''),
             'fuzis': q.get('fuz', ''), 'municoes': q.get('mun', ''), 'valor_rs': x.get('vq', ''),
             'outras_fontes': '|'.join(o[0] for o in x.get('o', [])),

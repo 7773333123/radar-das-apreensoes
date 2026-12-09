@@ -20,7 +20,7 @@ from classificar import balanco, exterior, fato_antigo, judicial
 # Título que anuncia soma de várias ações/apreensões.
 _VARIAS = re.compile(r'\b(?:a[çc][õo]es|opera[çc][õo]es|apreens[õo]es|abordagens|ocorr[êe]ncias|fim de semana|'
                      r'durante a semana|nos [úu]ltimos dias)\b', re.I)
-DROGAS = ('coc', 'mac', 'skh', 'cra', 'dro', 'has')
+DROGAS = ('coc', 'mac', 'skh', 'cra', 'sin', 'dro', 'has')
 
 
 def _quando(d):
