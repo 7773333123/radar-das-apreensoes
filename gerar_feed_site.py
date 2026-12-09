@@ -91,11 +91,14 @@ _MESES_URL = {m: k + 1 for k, m in enumerate(['janeiro', 'fevereiro', 'marco', '
 
 
 def materia_antiga(url, data_iso):
-    """Matéria velha com data nova (dono, 09/12/2026, "corrija a regra para sempre"): a PRF de setembro de 2020
-    ("/2020/noticias-setembro/") entrou em 08/12/2026 como fonte oficial dos 1,5 t de Patos de Minas. O endereço traz o
-    ano (e às vezes o mês) da publicação; mais de 2 meses antes da data da notícia = matéria antiga, fica fora do site."""
+    """Matéria velha com data nova (dono, 09/12/2026, "corrija a regra para sempre"): o endereço de site de notícias
+    (WordPress etc.) traz o ano/mês da publicação; mais de 2 meses antes da data da notícia = matéria antiga, fica fora."""
     caminho = str(url or '').split('?')[0].split('#')[0]
-    if 'web.archive.org' in caminho or len(data_iso or '') < 7 or not str(data_iso)[:4].isdigit():
+    # gov.br NÃO: a PRF publica notícia nova em pasta antiga ("/2020/noticias-setembro/" com "Publicado em 08/12/2026",
+    # conferido 09/12/2026); a pasta do portal do governo não é a data da matéria.
+    if re.match(r'https?://(?:www\.)?gov\.br/', caminho) or 'web.archive.org' in caminho:
+        return False
+    if len(data_iso or '') < 7 or not str(data_iso)[:4].isdigit():
         return False
     m = re.search(r'/(20\d\d)/(?:(0?[1-9]|1[0-2])/|[\w-]*?(' + '|'.join(_MESES_URL) + r')\b)?', caminho.lower()
                   .replace('ç', 'c'))
