@@ -67,12 +67,12 @@ def test_cidade_com_estado_no_resumo():
 
 
 def test_materia_antiga():
-    # 09/12/2026 (dono: "corrija a regra para sempre"): o gov.br republicou notas da PRF de 2020 e elas entraram com data
-    # de 08/12/2026 (1,5 t em Patos de Minas, 492 kg na BR-163, 649,8 kg em Jardim).
+    # 09/12/2026 (dono: "corrija a regra para sempre"): endereço com ano/mês 2+ meses antes = matéria antiga.
     from gerar_feed_site import materia_antiga
-    assert materia_antiga('https://www.gov.br/prf/pt-br/noticias/nacionais/2020/noticias-setembro/prf-apreende-mais-1-5', '2026-12-08')
-    assert materia_antiga('https://www.gov.br/prf/pt-br/noticias/nacionais/2020/dezembro/prf-apreende-492-kg', '2026-12-08')
-    assert materia_antiga('https://www.gov.br/pf/pt-br/assuntos/noticias/2026/03/pf-e-pm-pr-apreendem', '2026-10-26')
+    # gov.br não: a PRF publica notícia nova em pasta "/2020/" ("Publicado em 08/12/2026 11:22", 1.540 kg em Patos de Minas).
+    assert not materia_antiga('https://www.gov.br/prf/pt-br/noticias/nacionais/2020/noticias-setembro/prf-apreende-mais-1-5', '2026-12-08')
+    assert materia_antiga('https://site.com.br/2020/09/prf-apreende', '2026-12-08')
+    assert materia_antiga('https://www.pm.ssp.ma.gov.br/2025/06/x', '2026-11-28')
     assert not materia_antiga('https://www.gov.br/prf/pt-br/noticias/estaduais/minas-gerais/2026/dezembro/prf-apreende', '2026-12-08')
     assert not materia_antiga('https://site.com.br/2026/10/x', '2026-12-08')
     assert not materia_antiga('https://agenciagov.ebc.com.br/noticias/202612/operacao', '2026-12-07')
