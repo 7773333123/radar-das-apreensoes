@@ -273,6 +273,15 @@ def agrupa_itens(a, b):
     return len(saida) == 1
 
 
+def total_de_drogas_ok():
+    """"380 kg de drogas" no título é o total, não 380 kg de maconha (CN7 x Imirante, Santa Inês/MA, 09/12/2026)."""
+    from gerar_feed_site import total_de_drogas
+    from duplicatas import quantidades_em_conflito
+    q = total_de_drogas('PCCE e PCMA apreendem mais de 380 kg de drogas, armas e munições em residência no Maranhão',
+                        {'mac': 380.0})
+    return q == {'dro': 380.0} and not quantidades_em_conflito(q, {'mac': 300.0})
+
+
 def main():
     erros = [f'deveria agrupar: {a!r} / {b!r}' for a, b, ua, ub in MESMA if not agrupa(a, b, ua, ub)]
     for a, b, esperado in AVANCADOS:
@@ -537,9 +546,11 @@ def main():
         erros.append('"1 2 tonelada" deveria ser 1,2 t')
     if '1200' not in quantidades_titulo('PF apreende 1 200 kg de cocaína'):
         erros.append('"1 200 kg" deveria ser 1.200 kg')
+    if not total_de_drogas_ok():
+        erros.append('"380 kg de drogas" no título deveria ser o total (dro), sem conflito com 300 kg de maconha')
     for e in erros:
         print('FALHOU:', e)
-    total = len(MESMA) + len(DIFERENTES) + len(AVANCADOS) + 33
+    total = len(MESMA) + len(DIFERENTES) + len(AVANCADOS) + 34
     print(f'{total - len(erros)}/{total} casos corretos')
     sys.exit(1 if erros else 0)
 
