@@ -7,6 +7,8 @@ from resumo_fatos import extrair
 from estatisticas import enriquecer
 
 CASOS = [  # título, quantidades esperadas (None = não soma), valor máximo esperado
+    # 09/12/2026: o fuzil citado sem número não contava.
+    ('Fuzil e 230 munições são apreendidos em casa no Jardim Esperança', {'mun': 230.0, 'arm': 1, 'fuz': 1}, None),
     ('Receita Federal retém 262,7 kg de maconha na Ponte da Amizade', {'mac': 262.7}, None),
     ('PF e PM apreendem mais de 750 kg de maconha em três ações durante o fim de semana', {'mac': 750.0}, None),
     ('Polícia Civil apreende 140 quilos de folhas de coca e prende mulher em Plácido de Castro', {'dro': 140.0}, None),

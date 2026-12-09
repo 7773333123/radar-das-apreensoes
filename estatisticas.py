@@ -81,6 +81,13 @@ def quantidades(fatos):
     for item in (fatos or {}).get('apreendido', []):
         m = re.match(r'^([\d.,]+)\s+(.+)$', item)
         if not m:
+            # Arma citada sem número ("Fuzil e 230 munições são apreendidos" vira "um fuzil"), 09/12/2026: o fuzil não contava.
+            u = re.match(r'^(?:um|uma)\s+(.+)$', item, re.I)
+            if u and re.match(_ARMA, u.group(1).lower()) and ('1', u.group(1).lower()) not in vistos:
+                vistos.add(('1', u.group(1).lower()))
+                somar('arm', 1)
+                if u.group(1).lower().startswith('fuzi'):
+                    somar('fuz', 1)
             continue
         # O mesmo item no singular e no plural ("167 kg de folha de coca" e "167 kg de folhas de coca", 07/12/2026)
         # era somado duas vezes.
