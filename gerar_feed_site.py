@@ -90,6 +90,12 @@ _MESES_URL = {m: k + 1 for k, m in enumerate(['janeiro', 'fevereiro', 'marco', '
                                                  'setembro', 'outubro', 'novembro', 'dezembro'])}
 
 
+from conferir_leitura import conferir as conferir_leitura  # noqa: E402
+
+CIDADE_CONFERIDA = {}  # id -> município escrito no título (conferir_leitura)
+CIDADE_ABERTURA = {}  # id -> município da abertura do texto ("SANTA INÊS - ..."), só na falta de outro
+
+
 def materia_antiga(url, data_iso):
     """Matéria velha com data nova (dono, 09/12/2026, "corrija a regra para sempre"): o endereço de site de notícias
     (WordPress etc.) traz o ano/mês da publicação; mais de 2 meses antes da data da notícia = matéria antiga, fica fora."""
@@ -991,6 +997,14 @@ def main():
             for k, v in extrair(titulo, resumo, trecho_salvo).items():
                 if k != 'apreendido' and v and not fatos.get(k):
                     fatos[k] = v
+        # Conferência final da leitura (dono, 09/12/2026: Santa Inês saía como São Luís, "houve prisão" com "Ninguém foi
+        # preso" no texto): o título e o lide mandam na cidade, nos presos e no esconderijo (conferir_leitura.py).
+        if fatos or titulo:
+            fatos, cid_conf, cid_abre = conferir_leitura(titulo, resumo, trecho_salvo, fatos, item.get('uf', ''))
+            if cid_conf:
+                CIDADE_CONFERIDA[i] = cid_conf
+            elif cid_abre:
+                CIDADE_ABERTURA[i] = cid_abre
         # Evidências para o agrupamento de duplicatas (removidas antes de gravar).
         if n.get('img_dhash') and n.get('img_dhash_url') == n.get('imagem_url'):
             item['_h'] = int(n['img_dhash'], 16)
@@ -1255,6 +1269,9 @@ def main():
             enriquecer(item, base)
     # Resumo do Radar em parágrafos: fatos, por que importa, quem atuou, entenda e outros veículos.
     for item in saida:  # cidade antes do contexto (o contexto conta notícias por cidade)
+        conf = CIDADE_CONFERIDA.get(item['i'])
+        if conf and (not item.get('cid') or item['cid'] not in item.get('t', '')):
+            item['cid'] = conf
         if not item.get('cid'):
             f0 = juntar_fatos([fatos_por_i.get(item['i'])] + [fatos_por_i.get(o[2]) for o in item.get('o', [])]) or {}
             rota0 = cidades_de_trajeto(item.get('t', ''), item.get('r', '')) + [x for x in (f0.get('origem'), f0.get('destino')) if x]
@@ -1272,6 +1289,11 @@ def main():
         trajeto = cidades_de_trajeto(item.get('t', ''), item.get('r', ''))
         rota = trajeto + [x for x in ((fatos or {}).get('origem'), (fatos or {}).get('destino')) if x]
         cid = cidade_do_fato(item.get('uf', ''), item.get('t', ''), item.get('r', ''), (fatos or {}).get('cidades', ()), rota)
+        # Município escrito no título (conferir_leitura) vence a leitura da matéria, salvo se a cidade lida também
+        # está no título (dono, 09/12/2026: Santa Inês/MA saía como São Luís, a seção do site do jornal).
+        conf = CIDADE_CONFERIDA.get(item['i'])
+        if conf and (not cid or cid not in item.get('t', '')):
+            cid = conf
         if not cid and item.get('o'):
             # A versão exibida (ex.: nota oficial "no Paraná") não cita a cidade: vale a cidade
             # que a maioria das outras versões da mesma notícia cita.
@@ -1285,6 +1307,8 @@ def main():
                         votos[c_o] += 1
             if votos:
                 cid = votos.most_common(1)[0][0]
+        if not cid:
+            cid = CIDADE_ABERTURA.get(item['i'], '')
         trajeto = [x for x in trajeto if x != cid]
         if trajeto:
             item['rt'] = trajeto[:4]  # a busca do site ignora essas cidades

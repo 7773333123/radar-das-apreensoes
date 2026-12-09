@@ -50,6 +50,12 @@ Regras definidas pelo dono do site. Valem para a coleta, a geração do site e q
   de…", "anteriormente", "em março", "semana passada") não contam (`resumo_fatos.sem_outros_fatos`).
   Origem da investigação também não (26/11/2026: "teve início após uma prisão no ano de 2023, que resultou na apreensão
   de 579 kg" ia para o topo da capa como apreensão do dia); teste em `testes/test_outro_fato.py`.
+  **Conferência final da leitura** (dono, 09/12/2026: "Santa Inês e não São Luís ... crie um comando de leitura e citação
+  corretos", sem custo): toda notícia passa por `conferir_leitura.py` (regras, sem IA) depois da leitura da matéria: o município
+  escrito no título vence a cidade lida (seção do site do jornal, "/sao-luis/"), salvo se a lida também está no título; lugar
+  do crime/delegacia/furto ("tráfico em Vitória é preso em Vila Velha") e nome de estado não contam; sem cidade no título,
+  vale a abertura do texto ("SANTA INÊS - ..."); "Ninguém foi preso"/"o suspeito fugiu" no lide desfaz "houve prisão"; fundo
+  falso numa casa não vira "do veículo". Casos em `python conferir_leitura.py` (todo erro de leitura achado vira caso ali).
   **Leitura das quantidades** (dono, 07/12/2026: "passando muitos erros"): "retém" é apreensão, "fim de semana" não é balanço,
   folhas de coca são droga (`dro`), o mesmo item no singular e no plural conta uma vez (`estatisticas.quantidades`); casos
   em `testes/test_leitura.py` (todo erro de leitura achado vira caso ali).
