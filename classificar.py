@@ -79,6 +79,8 @@ ACAO = re.compile(
     r'\bpega\b|\bpegam\b|\bflagra\b|\bbloque|\bretira de circula|\bincinera|\bdestr[oó]i|erradic|'
     r'opera[çc][ãa]o|abordag|eram fabricad|fabricad[oa]s em meio|'
     # Dono, 09/12/2026 ("amplie a regra"): investigação, laboratório clandestino e grupo de roubo também são caso de polícia.
+    # Dono, 09/12/2026: "Fundos falsos em carros paraguaios escondiam 260 celulares na Ponte da Amizade" ficava fora.
+    r'escondi(?:a|am|d[oa]s?)\b|fundos? falsos?|Ponte da Amizade|aduana|fiscaliza[çc]|'
     r'investigad[oa]s? por|laborat[óo]rio clandestino|f[áa]brica clandestina|como agia|\broub(?:ava|avam|aram|ou)\b|\bPRF\b|\bPF\b|\bPM\b|\bPC\b|Pol[ií]cia|Receita Federal|Ibama|Gaeco|FICCO|BOPE|Rotam|Denarc', re.I)
 # Assuntos que não são apreensão (quando não há termo FORTE no título).
 ALHEIO = re.compile(
@@ -388,6 +390,7 @@ if __name__ == '__main__':
         ('PRF apreende quase 400 ampolas de emagrecedores e eletrônicos na BR-470', 6),
         ('Brasileiro é investigado por falsificar canetas emagrecedoras em laboratório clandestino no Paraguai', 6),
         ('Canetas emagrecedoras e dinheiro de cofres: como agia grupo que roubava farmácias no PR', 6),
+        ('Fundos falsos em carros paraguaios escondiam 260 celulares na Ponte da Amizade', 3),  # [3, 2]: o gerador põe veículo por último
         ('Comissão de Saúde debate roubos e furtos de canetas emagrecedoras', None),
         ('Canetas emagrecedoras clandestinas preocupam autoridades e acendem alerta em Alagoas', None),
         ('"A casa era imunda": Canetas emagrecedoras falsas eram fabricadas em meio a seringas e animais em Sapucaia do Sul', 6),
