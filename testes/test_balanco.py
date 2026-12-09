@@ -89,3 +89,12 @@ if __name__ == '__main__':
     test_fato_antigo()
     test_cidade_com_estado_no_resumo()
     print('ok')
+
+
+def test_video_generico():
+    from gerar_feed_site import videos_genericos
+    itens = [{'i': 1}, {'i': 2}, {'i': 3}, {'i': 4, 'o': [['x', 'y', 5]]}]
+    v = {1: {'yt': ['AAAAAAAAAAA']}, 2: {'yt': ['AAAAAAAAAAA']}, 3: {'yt': ['AAAAAAAAAAA']},
+         4: {'yt': ['BBBBBBBBBBB']}, 5: {'yt': ['BBBBBBBBBBB']}}
+    assert sorted(videos_genericos(itens, v)) == [1, 2, 3]  # mesmo vídeo em 3 notícias = genérico
+    # o mesmo vídeo em duas fontes da MESMA notícia continua

@@ -35,6 +35,8 @@ Regras definidas pelo dono do site. Valem para a coleta, a geração do site e q
   tamanho (`tamanho_corpo`); abaixo de 65% vale o corte seguinte até 82% se ficar mais perto dos 70%; trechos curtos dos
   últimos 3 dias são relidos uma vez (`trecho_v` 4). Vídeo do YouTube incorporado no corpo da matéria da imprensa também
   entra (player do YouTube, crédito do veículo; arquivo de vídeo do jornal não se copia).
+  **Vídeo genérico não é vídeo da notícia** (dono, 09/12/2026): o mesmo vídeo (YouTube ou arquivo) em 3+ notícias diferentes
+  é o vídeo do canal do veículo (Portal 24 Horas/Preto no Branco em 21 matérias) e sai de todas (`gerar_feed_site.videos_genericos`).
 - **PADRÃO da página inicial: só notícias com a data do dia** (horário de Brasília), 21/11/2026: destaques,
   Fronteira, Em alta e editorias (editoria sem notícia hoje não aparece). Exceção (22/11/2026): a Fronteira com
   menos de 3 notícias do dia completa com as dos dias anteriores (as de hoje primeiro), para não ficar vazia. A véspera só entra enquanto o dia

@@ -502,6 +502,20 @@ except (OSError, ValueError):
     AJUSTES, NOVAS = {}, []
 
 
+def videos_genericos(itens, videos):
+    """Ids cujo vídeo (YouTube ou arquivo) aparece em 3 ou mais notícias diferentes depois da junção das fontes."""
+    dono = {}
+    for it in itens:
+        for x in [it['i']] + [o[2] for o in it.get('o', [])]:
+            dono[x] = it['i']
+    usos = {}
+    for i, v in videos.items():
+        for chave in list(v.get('yt') or []) + list(v.get('v') or []):
+            usos.setdefault(chave, set()).add(dono.get(i, i))
+    ruins = {k for k, s in usos.items() if len(s) >= 3}
+    return [i for i, v in videos.items() if ruins & set(list(v.get('yt') or []) + list(v.get('v') or []))]
+
+
 def _videos_oficiais_youtube():
     """Vídeos de apreensão dos canais oficiais no YouTube (videos_oficiais.json, 25/11/2026)."""
     try:
@@ -1248,6 +1262,10 @@ def main():
             if c0:
                 item['cid'] = c0
     contexto = contexto_das_noticias(saida)
+    # Vídeo genérico do veículo (dono, 09/12/2026): o mesmo vídeo em 3+ notícias diferentes (Portal 24 Horas e Preto no
+    # Branco punham o vídeo do canal em toda matéria: 29 kg em Cascavel, 24 kg em Guaíra, 571 kg em Foz...) não é da notícia.
+    for i in videos_genericos(saida, videos_por_id):
+        videos_por_id.pop(i, None)
     for item in saida:
         fatos = juntar_fatos([fatos_por_i.get(item['i'])] + [fatos_por_i.get(o[2]) for o in item.get('o', [])])
         # Município do fato (filtro e páginas por cidade).
