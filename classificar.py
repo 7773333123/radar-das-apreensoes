@@ -58,7 +58,6 @@ FORTE = re.compile(
     r'tr[aá]fico de drogas|lavagem de dinheiro|bloqueio de bens|sequestro de bens|garimpo ilegal|'
     r'desmanche|ponto de (?:venda de drogas|tr[aá]fico)|boca de fumo|estufa de maconha|p[ée]s de maconha|'
     r'tabletes|papelotes|pinos de|(?:encontr|localiz|achad|flagr)\w* (?:\w+ )?(?:armas?|drogas?|fuzil|fuzis|muni[çc](?:[ãa]o|[õo]es))|'
-    r'canetas? emagrecedoras?|'
     # 01/12/2026: "caminhão com 65 mil maços de cigarros", "160 kg de folhas de coca", "porte ilegal de arma" ficavam fora.
     r'ma[çc]os de cigarros?|caixas de cigarros?|pacotes de cigarros?|folhas? de coca|porte ilegal de armas?', re.I)
 MEDIO = re.compile(
@@ -68,6 +67,9 @@ MEDIO = re.compile(
     r'mercadorias?|\bouro\b|dinheiro|'
     # Itens diferentes (dono, 05/12/2026: canetas emagrecedoras, celulares, cigarros, eletrônicos e afins sempre na coleta).
     r'celulares|smartphones?|iphones?|eletr[ôo]nicos?|notebooks?|tablets?|drones?|vapes?\b|pods?\b|perfumes?|'
+    # Caneta emagrecedora só com ação policial/fiscal (09/12/2026: "Anvisa aprova duas novas canetas", "Lilly revisa
+    # projeções", "Mercado de canetas entra em nova fase" e festival de cinema entravam pela palavra sozinha).
+    r'canetas? emagrecedoras?|retatrutida|'
     r'pneus|agrot[óo]xicos?|tirzepatida|semaglutida|mounjaro|ozempic|bebidas|whisk(?:y|ies)|brinquedos|'
     r'roupas|t[êe]nis\b|rel[óo]gios|joias|cosm[ée]ticos|'
     r'tigrinho|bets? ilega|apostas? ilega|jogos? (?:de azar|ilega)|ca[çc]a-n[íi]queis|jogo do bicho|cassino clandestino|rifas? ilega', re.I)
@@ -75,7 +77,7 @@ ACAO = re.compile(
     r'combat|\bpren(?:de|dem|deu|deram)\b|\bpres[oa]s?\b|\bpris[ãa]o|\bpris[õo]es|\bdetid|cumpr|deflagr|desarticul|'
     r'flagr|captur|apreend|apreens|\bfecha\b|\bfecham\b|desmont|estour|intercept|localiz|encontr|recuper(?!a[çc][ãa]o d[aoe] (?:Amaz|flores|[áa]rea|mata|bioma|solo|nascente|rio))|'
     r'\bpega\b|\bpegam\b|\bflagra\b|\bbloque|\bretira de circula|\bincinera|\bdestr[oó]i|erradic|'
-    r'opera[çc][ãa]o|abordag|\bPRF\b|\bPF\b|\bPM\b|\bPC\b|Pol[ií]cia|Receita Federal|Ibama|Gaeco|FICCO|BOPE|Rotam|Denarc', re.I)
+    r'opera[çc][ãa]o|abordag|eram fabricad|fabricad[oa]s em meio|\bPRF\b|\bPF\b|\bPM\b|\bPC\b|Pol[ií]cia|Receita Federal|Ibama|Gaeco|FICCO|BOPE|Rotam|Denarc', re.I)
 # Assuntos que não são apreensão (quando não há termo FORTE no título).
 ALHEIO = re.compile(
     r'\bmorr(?:e|em|eu|eram)\b|\bmort[oa]s?\b|assassinad|assassinato|homic[ií]dio|feminic[ií]dio|esfaquead|facadas|'
@@ -362,6 +364,15 @@ if __name__ == '__main__':
         ('Receita Federal retém 300 celulares e 50 notebooks em ônibus na BR-277', 2),
         ('PRF recupera carga de eletrônicos roubada em Guarulhos', 2),
         ('Polícia flagra mulher com 40 canetas emagrecedoras sem nota em Cascavel', 6),
+        ('Anvisa aprova duas novas canetas emagrecedoras', None),
+        ('Lilly revisa projeções para o Brasil no mercado de canetas emagrecedoras', None),
+        ('Mercado de canetas emagrecedoras entra em nova fase no Brasil', None),
+        ('Nova caneta emagrecedora supera tirzepatida em estudo e pode movimentar US$ 15 bilhões por ano', None),
+        ('Escola de Bonito vence Festival de Cinema da rede estadual com filme sobre tráfico de canetas emagrecedoras', None),
+        ('Por que manter a retenção da receita das canetas emagrecedoras?', None),
+        ('Receita apreende 548,7 mil canetas emagrecedoras em 2026; alta é de 1.541%', 6),
+        ('PRF apreende quase 400 ampolas de emagrecedores e eletrônicos na BR-470', 6),
+        ('"A casa era imunda": Canetas emagrecedoras falsas eram fabricadas em meio a seringas e animais em Sapucaia do Sul', 6),
         ('Mounjaro sem registro: PF prende dois e recolhe 200 doses em Foz do Iguaçu', 6),
         ('Influenciadora é presa em João Pessoa por divulgar jogo do tigrinho', 8),
         ('Polícia Civil apreende caminhão e prende dois suspeitos por estelionato e receptação em Sarandi', 3),

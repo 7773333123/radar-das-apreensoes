@@ -175,6 +175,9 @@ Regras definidas pelo dono do site. Valem para a coleta, a geração do site e q
   **Itens diferentes em toda rodada** (dono, 05/12/2026): canetas emagrecedoras (tirzepatida, Mounjaro, Ozempic), celulares,
   cigarros/vapes, eletrônicos, perfumes, pneus, agrotóxicos, bebidas, medicamentos, ouro e afins têm buscas fixas dos últimos
   3 dias (`coletor.ITENS_DIVERSOS`) e entram no filtro (`classificar.MEDIO`, categoria contrabando; casos em `python classificar.py`).
+  **Caneta emagrecedora só com ação policial/fiscal** (dono, 09/12/2026, "corrija o filtro das canetas"): a palavra sozinha não basta
+  (Anvisa aprova, mercado, Lilly, estudo, opinião, festival de cinema entravam); precisa de apreensão, prisão, operação, PRF/PF/Receita...
+  (`MEDIO` + `ACAO`, nunca `FORTE`).
   Jogos ilegais (jogo do tigrinho, bets/apostas ilegais, caça-níqueis, jogo do bicho, influenciador preso por lavagem) também
   (dono, 05/12/2026, Operação Luxuriam do DRACO/PB); "jogo" deles não é o do esporte (`classificar._JOGO_ILEGAL`). Notícia lida
   sem trecho nos últimos 30 dias é relida uma vez.
