@@ -14,6 +14,10 @@ on:
         description: 'Vídeos oficiais do Instagram (conta:codigo, separados por espaço), baixados pela API da Meta'
         required: false
         default: ''
+      youtube:
+        description: 'Vídeos do YouTube do fato (códigos de 11 letras, separados por espaço); o crédito do canal vai no Reels'
+        required: false
+        default: ''
 permissions:
   contents: write
 jobs:
@@ -26,6 +30,7 @@ jobs:
           URLS: ${{ inputs.urls }}
           NOME: ${{ inputs.nome }}
           VIDEOS: ${{ inputs.videos }}
+          YOUTUBE: ${{ inputs.youtube }}
           RADAR_META: ${{ secrets.RADAR_META }}
         run: |
           case "$NOME" in *[!A-Za-z0-9._-]*|'') echo "nome inválido"; exit 1;; esac
@@ -50,6 +55,15 @@ jobs:
           print((m or {}).get('media_url',''))")
             [ -n "$u" ] && curl -sSL --max-time 90 --max-filesize 60000000 -o "fotos/$cod.mp4" "$u" || echo "vídeo não achado: $par"
           done
+          # YouTube (dono, 09/12/2026): pode, se o fato é real e com o crédito do canal (nome do canal fica no .txt).
+          if [ -n "$YOUTUBE" ]; then
+            pip install -q yt-dlp
+            for v in $YOUTUBE; do
+              case "$v" in *[!A-Za-z0-9_-]*|'') echo "ignorado: $v"; continue;; esac
+              yt-dlp -q --no-playlist -f "bv*[height<=1080][ext=mp4]+ba[ext=m4a]/b[ext=mp4]/b" --merge-output-format mp4 \
+                --print-to-file "%(channel)s | %(title)s | %(upload_date)s" "fotos/yt-$v.txt" -o "fotos/yt-$v.%(ext)s" "https://www.youtube.com/watch?v=$v" || echo "falhou: $v"
+            done
+          fi
           ls -la fotos
           tar czf "$NOME.tar.gz" -C fotos .
       - name: Guardar no release "reels"

@@ -150,6 +150,8 @@ Regras definidas pelo dono do site. Valem para a coleta, a geração do site e q
   **Matéria velha com data nova fica fora, para sempre** (dono, 09/12/2026): endereço de site de notícias com ano/mês
   ("/2025/06/") mais de 2 meses antes da data da notícia = matéria antiga (`gerar_feed_site.materia_antiga`). gov.br NÃO entra:
   a PRF publica notícia nova em pasta "/2020/" (conferido: "Publicado em 08/12/2026", 1.540 kg em Patos de Minas).
+- **Vídeo do YouTube nos Reels pode** (dono, 09/12/2026): baixar o vídeo do YouTube é permitido quando o fato é real e é o
+  da notícia, sempre com o crédito do canal na tela e na legenda (`reels_fotos.yml`, entrada `youtube`). Vídeo genérico do canal não.
 - **Nunca "bala(s)"** (dono, 03/12/2026): no texto do Radar, nos Reels e nas legendas, sempre "munição" / "munições".
 - Presos: o texto do Radar usa iniciais e idade; **se a fonte original publicou o nome, ele pode ficar** (dono, 26/11/2026)
   — o monitoramento não trata isso como erro. **Foto com rosto pode** (24/11/2026): se o veículo
