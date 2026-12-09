@@ -136,6 +136,7 @@ Regras definidas pelo dono do site. Valem para a coleta, a geração do site e q
   no resumo é fato velho (`classificar._APREENDIDO_EM`); "provenientes do Amazonas" é origem e ESTADO de destino ("viria para o RS")
   não é o local (`localizar_uf.DESTINO`); região pelo gentílico ("oeste catarinense", "interior paulista") dá o estado;
   arma citada sem número ("Fuzil e 230 munições") conta 1 (`estatisticas.quantidades`).
+  "Castelo Branco" não é Castelo/ES; cidade no nome do veículo ("Portal da Cidade - Paranavaí") dá o estado (`uf_da_fonte`).
 - **Nunca "bala(s)"** (dono, 03/12/2026): no texto do Radar, nos Reels e nas legendas, sempre "munição" / "munições".
 - Presos: o texto do Radar usa iniciais e idade; **se a fonte original publicou o nome, ele pode ficar** (dono, 26/11/2026)
   — o monitoramento não trata isso como erro. **Foto com rosto pode** (24/11/2026): se o veículo

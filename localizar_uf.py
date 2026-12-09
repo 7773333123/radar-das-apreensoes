@@ -145,6 +145,9 @@ def _indice():
             else:
                 ufs = set()  # homônimo: só conta se o estado também aparecer
         entradas[nome] = ('municipio', ufs)
+    # "Castelo Branco" não é Castelo/ES (09/12/2026: 360 kg em Presidente Castelo Branco/PR saíram como ES): é a
+    # cidade do PR ou bairro; sem estado, vale o do veículo.
+    entradas['Castelo Branco'] = ('municipio', set())
     for nome, uf in APELIDOS.items():
         entradas[nome] = ('estado', {uf})
     for uf, nome in NOMES_ESTADOS.items():
@@ -246,9 +249,12 @@ def uf_da_fonte(noticia, fontes_cadastradas=None):
     if fonte in VEICULOS:
         return VEICULOS[fonte]
     if fonte and fonte != 'G1':
-        estados, _ = _ufs_no_texto(fonte)
+        estados, cidades_f = _ufs_no_texto(fonte)
         siglas = {s for s in SIGLA_EM_NOME.findall(fonte) if s in ESTADOS}
         candidatos = estados | siglas
+        # Cidade no nome do veículo ("Portal da Cidade - Paranavaí"), 09/12/2026.
+        if not candidatos and len(cidades_f) == 1 and re.search(r'\s[-–|]\s', fonte):
+            candidatos = cidades_f
         if len(candidatos) == 1:
             return next(iter(candidatos))
     url = str(noticia.get('url_original') or '')
