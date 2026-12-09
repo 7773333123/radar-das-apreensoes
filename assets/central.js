@@ -217,7 +217,8 @@ function renderInicio() {
   // Valor em R$ (vq) só conta quando é do MATERIAL apreendido (contrabando, mercadorias, dinheiro, veículos),
   // nunca fraude, lavagem, bloqueio de bens ou prejuízo; "N celulares" sem valor = R$ 2 mil cada.
   const VALOR_NAO_MATERIAL = /confer[êe]ncia|semin[áa]rio|palestra|curso|evento|balan[çc]o|fraude|lavagem|bloquei|sequestr|desvi|golpe|preju[íi]zo|movimenta|cripto|sonega|INSS|esquema|faturamento|lucro|rombo/i;
-  const MATERIAL_VALOR = /\b(?:apreend\w*|encontr\w*|flagr\w*|intercept\w*|retid\w*)\b[^.]*\b(?:R\$|celulares|smartphones|cigarros?|mercadorias?|eletr[ôo]nicos|carga|dinheiro|esp[ée]cie|joias|ouro|pneus|bebidas|perfumes|produtos)|\b(?:R\$|celulares|cigarros?|mercadorias?|carga|dinheiro)\b[^.]*\b(?:apreendid\w*|encontrad\w*|retid\w*)/i;
+  // "Nova aduana ... tem primeira apreensão" (dono, 09/12/2026): contrabando de R$ 1 milhão ficava fora das relevantes.
+  const MATERIAL_VALOR = /\b(?:apreend\w*|encontr\w*|flagr\w*|intercept\w*|retid\w*)\b[^.]*\b(?:R\$|celulares|smartphones|cigarros?|mercadorias?|eletr[ôo]nicos|carga|dinheiro|esp[ée]cie|joias|ouro|pneus|bebidas|perfumes|produtos)|\b(?:R\$|celulares|cigarros?|mercadorias?|carga|dinheiro)\b[^.]*\b(?:apreendid\w*|encontrad\w*|retid\w*)|\b(?:primeira|grande|maior)\s+apreens[ãa]o\b/i;
   const valorMaterial = (n) => {
     const t = n.titulo || '';
     let v = (n.vq && n.vq < 2e9 && MATERIAL_VALOR.test(t) && !VALOR_NAO_MATERIAL.test(t) && [2, 3, 4, 6, 8].includes(n.cats[0] ?? 8)) ? n.vq : 0;

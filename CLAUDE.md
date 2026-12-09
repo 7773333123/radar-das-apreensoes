@@ -147,6 +147,8 @@ Regras definidas pelo dono do site. Valem para a coleta, a geração do site e q
   Pedido "notícias de Foz" = só o município de Foz do Iguaçu (Ponte da Amizade, Ponte Tancredo Neves, Três Fronteiras, rio Paraná
   em Foz); região/Oeste só se o dono pedir. "Retêm" (plural) é apreensão; "com R$ 850 mil em dinheiro" no título conta o valor;
   "7 pistolas" + "sete armas" = 7 (`estatisticas.quantidades`).
+  "Nova aduana ... tem primeira apreensão" (R$ 1 milhão em contrabando): "primeira/grande/maior apreensão" no título conta o valor
+  do material (`MATERIAL_VALOR` em `assets/central.js`, só nas categorias de contrabando/mercadorias).
   **Matéria velha com data nova fica fora, para sempre** (dono, 09/12/2026): endereço de site de notícias com ano/mês
   ("/2025/06/") mais de 2 meses antes da data da notícia = matéria antiga (`gerar_feed_site.materia_antiga`). gov.br NÃO entra:
   a PRF publica notícia nova em pasta "/2020/" (conferido: "Publicado em 08/12/2026", 1.540 kg em Patos de Minas).
