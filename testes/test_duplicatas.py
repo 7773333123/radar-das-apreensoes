@@ -41,6 +41,16 @@ LEAD = ('A Polícia Rodoviária Federal apreendeu na tarde desta quinta-feira ma
         'escondidos no porta-malas de um carro de passeio durante fiscalização no km 10 da BR-364, em Vilhena. '
         'O motorista, de 34 anos, foi preso em flagrante e encaminhado à Polícia Civil.')
 AVANCADOS = [
+    # Mesma foto de divulgação da Receita em releases diferentes (dono, 09/12/2026: 86 notícias de Foz viraram uma).
+    ({'t': 'Receita Federal e Polícia Federal apreendem meia tonelada de carne in natura em Foz', 'd': '2026-11-24', 'uf': 'PR', '_h': H},
+     {'t': 'Receita Federal encontra 7 pistolas de 9 mm em caixas de sabão em pó', 'd': '2026-11-25', 'uf': 'PR', '_h': H}, False),
+    ({'t': 'Receita Federal retém 262,7 kg de maconha na Ponte da Amizade', 'd': '2026-12-07', 'uf': 'PR', '_h': H},
+     {'t': 'Receita Federal apreende 260 celulares escondidos em veículos na Ponte da Amizade', 'd': '2026-12-08', 'uf': 'PR', '_h': H}, False),
+    # Só "R$ 1 milhão" em comum, uma semana depois, em lugares diferentes: outro fato.
+    ({'t': 'Receita Federal apreende mais de R$ 1 milhão em mercadorias na BR-277', 'd': '2026-11-30', 'uf': 'PR'},
+     {'t': 'Receita apreende R$ 1 milhão em mercadorias escondidas em hotel na Vila Portes', 'd': '2026-12-07', 'uf': 'PR'}, False),
+    ({'t': 'Receita Federal apreende mais de R$ 1 milhão em mercadorias na BR-277', 'd': '2026-11-30', 'uf': 'PR'},
+     {'t': 'Receita intercepta carga de R$ 1 milhão em contrabando na fronteira com o Paraguai', 'd': '2026-12-07', 'uf': 'PR'}, False),
     # Mesma foto (recomprimida: 3 bits de diferença), 4 dias depois, mesmo lugar.
     ({'t': 'PM apreende 4,5 toneladas de maconha e fuzil em Ourinhos', 'd': '2026-11-09', 'uf': 'SP', '_h': H},
      {'t': 'Carga com maconha e fuzil é apreendida em Ourinhos', 'd': '2026-11-13', 'uf': 'SP', '_h': H ^ 0b10101}, True),

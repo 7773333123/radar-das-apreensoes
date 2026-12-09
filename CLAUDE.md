@@ -162,6 +162,13 @@ Regras definidas pelo dono do site. Valem para a coleta, a geração do site e q
   original publicou a foto, ela entra como veio (no site e nos Reels); não se esconde nem desfoca rosto.
 - Duplicatas: não tolerar. Correções à mão vão em `juiz_decisoes_revisao.json` (valem como veto do grupo);
   padrões viram regra + teste em `testes/test_duplicatas.py`.
+  **Junção errada esconde notícias** (dono, 09/12/2026: hotel com R$ 1 milhão e 260 celulares em Foz sumiram do site): a mesma
+  foto de divulgação da Receita juntou 86 notícias diferentes (carne, pistolas, cabelo, R$ 1 e 5 milhões) e o auditor juntou
+  262 kg de maconha com 260 celulares. Foto parecida/idêntica e auditor não unem títulos de materiais sem nada em comum
+  (`materiais_fato`: "drogas" combina com qualquer droga; dinheiro e veículo não contam), nem valores em R$ diferentes, nem
+  grupos cujo material/valor da maioria é outro (`titulos_em_conflito`, `grupos_em_conflito`); título com o mesmo valor em
+  lugares diferentes (BR-277 x hotel x aduana) não une (`locais_em_conflito`); valor redondo sozinho ("R$ 1 milhão") só une
+  até 2 dias, salvo nome próprio em comum (`_so_redondos`).
 - Notícias de Portugal/exterior, páginas que não são notícia e logotipo no lugar de foto ficam fora do site.
   Fato no exterior (México, EUA, Europa...) sem polícia/lugar do Brasil no título: `classificar.exterior` (22/11/2026).
   Veículo estrangeiro em português (Vietnam.vn) ou domínio de país estrangeiro fica fora (`SITES_EXTERIOR`, `_TLD_EXTERIOR`,
