@@ -274,7 +274,7 @@ def _tamanho(item):
     q = item.get('q') or {}
     tipo = (item.get('c') or [8])[0]
     if tipo == 0:
-        return sum(q.get(k, 0) for k in ('coc', 'mac', 'skh', 'cra', 'dro'))
+        return sum(q.get(k, 0) for k in ('coc', 'mac', 'skh', 'cra', 'sin', 'dro'))
     if tipo == 1:
         return q.get('arm', 0) or q.get('mun', 0) / 1000
     return item.get('vq', 0) or 0
