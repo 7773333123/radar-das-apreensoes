@@ -66,7 +66,7 @@ jobs:
             echo "$BUSCA_YT" | tr ';' '\n' | while read -r q; do
               [ -z "$q" ] && continue
               echo "== BUSCA: $q"
-              yt-dlp -q --flat-playlist --print "RES %(id)s | %(channel)s | %(upload_date)s | %(duration)s s | %(title)s" "ytsearchdate10:$q" || echo "busca falhou: $q"
+              yt-dlp -q --flat-playlist --print "RES %(id)s | %(channel)s | %(upload_date)s | %(duration)s s | %(title)s" "ytsearch15:$q" || echo "busca falhou: $q"
             done
           fi
           if [ -n "$YOUTUBE" ]; then
