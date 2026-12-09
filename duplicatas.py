@@ -101,6 +101,109 @@ MATERIAL_TITULO = [('maconha', r'maconha|skunk|supermaconha|haxixe|cannabis'), (
                    ('veiculos', r've[íi]culos?|carros?|caminh[ãa]o|carreta|caminhonete|motos?|motocicleta')]
 
 
+# Uniões fracas (foto parecida, auditor, número raro...) entre grupos com materiais ou valores em R$ diferentes no
+# título são fatos diferentes (dono, 09/12/2026: a mesma foto de divulgação da Receita em Foz juntou 86 notícias,
+# carne x pistolas x R$ 1 milhão x R$ 5 milhões; o auditor juntou 262 kg de maconha com 260 celulares).
+UNIOES_FRACAS = {'foto', 'auditor'}  # foto só parecida (não idêntica nem recortada) e nota do auditor
+_MAT_FATO = [('carne', r'carnes?|bovina|frango|su[íi]na'), ('cabelo', r'cabelos?'),
+             ('celulares', r'celulares?|iphones?|smartphones?|aparelhos telef[ôo]nicos')]
+
+
+def materiais_fato(t):
+    """Materiais do título para separar fatos (sem veículo, que costuma ser só o transporte)."""
+    m = materiais_titulo(t) - {'veiculos', 'dinheiro'}  # dinheiro e veículo costumam ser só o acessório do fato
+    if re.search(r'\b(?:drogas?|entorpecentes?|subst[âa]ncias?)\b', t or '', re.I):
+        m |= {'maconha', 'cocaina'}  # "drogas" não diz qual: combina com qualquer droga
+    return m | {nome for nome, padrao in _MAT_FATO if re.search(r'\b(?:' + padrao + r')\b', t or '', re.I)}
+
+
+_RS = re.compile(r'(?i)r\$\s*([\d.,]+)\s*(milh[õoãa]o|milh[õo]es|bilh[õo]es|bilh[ãa]o|mil)?')
+
+
+def valores_reais(t):
+    out = set()
+    for m in _RS.finditer(t or ''):
+        try:
+            v = float(m.group(1).replace('.', '').replace(',', '.'))
+        except ValueError:
+            continue
+        mult = (m.group(2) or '').lower()
+        v *= 1e9 if mult.startswith('bilh') else 1e6 if mult.startswith('milh') else 1e3 if mult == 'mil' else 1
+        out.add(v)
+    return out
+
+
+RECUSADAS = []  # diagnóstico: uniões fracas recusadas (regra, a, b, motivo)
+
+
+def materiais_do_grupo(titulos):
+    """Materiais citados em pelo menos metade dos títulos do grupo que citam algum material."""
+    conj = [m for m in (materiais_fato(t) for t in titulos) if m]
+    if not conj:
+        return set()
+    cont = {}
+    for m in conj:
+        for x in m:
+            cont[x] = cont.get(x, 0) + 1
+    return {x for x, c in cont.items() if c * 2 >= len(conj)}
+
+
+def _maioria(conjuntos):
+    conj = [c for c in conjuntos if c]
+    cont = {}
+    for c in conj:
+        for x in c:
+            cont[x] = cont.get(x, 0) + 1
+    return {x for x, n in cont.items() if n * 2 >= len(conj)}
+
+
+def grupos_em_conflito(ta, tb):
+    """Foto parecida não junta grupos cujo material ou valor em R$ (o da maioria dos títulos) é outro."""
+    ma, mb = materiais_do_grupo(ta), materiais_do_grupo(tb)
+    if ma and mb and not (ma & mb):
+        return True
+    va, vb = _maioria(valores_reais(t) for t in ta), _maioria(valores_reais(t) for t in tb)
+    return bool(va and vb and not any(abs(x - y) <= 0.25 * max(x, y) for x in va for y in vb))
+
+
+_LOCAL = re.compile(r'(?i)\b(hot[ée]is|hotel|aduana|aeroporto|porto|correios|dep[óo]sito|resid[êe]ncia|loja|'
+                    r'(?:BR|PR|SP|MS|MG|SC|RS|GO|MT)-\d{3})\b')
+
+
+_SO_ORGAO = {'receita', 'federal', 'policia', 'militar', 'civil', 'rodoviaria', 'guarda', 'municipal', 'brigada'}
+
+
+def _so_redondos(nums):
+    """Todos os números com um só algarismo significativo (1 milhão, 100, 20 mil): repetem-se em fatos diferentes."""
+    def redondo(n):
+        try:
+            v = float(n)
+        except ValueError:
+            return False
+        txt = ('%g' % v).split('e')[0].replace('.', '').strip('0')
+        return len(txt) <= 1
+    return bool(nums) and all(redondo(n) for n in nums)
+
+
+def locais_em_conflito(ta, tb):
+    """O mesmo valor em lugares diferentes do título ("R$ 1 milhão ... na BR-277" x "... em hotel"; dono, 09/12/2026:
+    a Receita em Foz apreendeu R$ 1 milhão três vezes em uma semana, na BR-277, na nova aduana e num hotel)."""
+    la = {m.group(1).lower().replace('hotéis', 'hotel').replace('hoteis', 'hotel') for m in _LOCAL.finditer(ta or '')}
+    lb = {m.group(1).lower().replace('hotéis', 'hotel').replace('hoteis', 'hotel') for m in _LOCAL.finditer(tb or '')}
+    return bool(la and lb and not (la & lb))
+
+
+def titulos_em_conflito(ta, tb):
+    """Dois títulos que não podem ser o mesmo fato: materiais sem nada em comum ou valores em R$ diferentes."""
+    ma, mb = materiais_fato(ta), materiais_fato(tb)
+    if ma and mb and not (ma & mb):
+        return True
+    va, vb = valores_reais(ta), valores_reais(tb)
+    if va and vb and not any(abs(x - y) <= 0.25 * max(x, y) for x in va for y in vb):
+        return True
+    return quantidades_em_conflito(q_titulo(ta), q_titulo(tb))
+
+
 def materiais_titulo(t):
     return set(_materiais_titulo(t or ''))
 
@@ -1211,17 +1314,34 @@ def agrupar(itens, motivos=None):
             diferentes.setdefault(x, set()).add(y)
             diferentes.setdefault(y, set()).add(x)
     vetados = [{str(it.get('i'))} if str(it.get('i')) in diferentes else set() for it in itens]
+    membros = {}
 
     def unir(a, b, regra, forcar=False):
         ra, rb = raiz(a), raiz(b)
         if ra == rb:
             return
+        if (regra.startswith('foto') or regra == 'mesma-foto') and regra not in UNIOES_FRACAS and not forcar:
+            # Foto idêntica/recortada com materiais sem nada em comum (carne x pistolas x cabelo): é a imagem de
+            # divulgação do órgão repetida em releases diferentes, não o mesmo fato.
+            ma, mb = materiais_fato(tt[a]), materiais_fato(tt[b])
+            if ma and mb and not (ma & mb):
+                RECUSADAS.append((regra, a, b, 'material'))
+                return
+        if regra in UNIOES_FRACAS and not forcar:
+            if titulos_em_conflito(tt[a], tt[b]):
+                RECUSADAS.append((regra, a, b, 'par'))
+                return
+            if regra == 'foto' and grupos_em_conflito([tt[x] for x in membros.get(ra, [ra])],
+                                                               [tt[x] for x in membros.get(rb, [rb])]):
+                RECUSADAS.append((regra, a, b, 'grupo'))
+                return
         if len(ufs[ra] | ufs[rb]) > 1 and not forcar:  # veto: o grupo juntaria estados diferentes
             return
         if vetados[ra] and vetados[rb] and any(diferentes[x] & vetados[rb] for x in vetados[ra]):
             return  # veto do juiz
         pai[rb] = ra
         ufs[ra] |= ufs[rb]
+        membros.setdefault(ra, [ra]).extend(membros.pop(rb, [rb]))
         vetados[ra] |= vetados[rb]
         if motivos is not None:
             motivos.append((regra, a, b))
@@ -1438,9 +1558,12 @@ def agrupar(itens, motivos=None):
         if titulo and delta <= 3 and mesma_cid(a, b) and _jac_titulo(a, b) >= 0.8 and (delta <= 1 or marca_comum(a, b)):
             # Título quase idêntico, mesma cidade do fato, até 3 dias (republicação tardia).
             unir(a, b, 'titulo-cidade')
-        elif titulo and delta <= 1:
+        elif titulo and delta <= 1 and not locais_em_conflito(tt[a], tt[b]):
             unir(a, b, 'titulo')
-        elif titulo and ((numero_forte and proprias) or foto or lead >= 0.3):
+        elif (titulo and (((numero_forte and proprias) and (delta <= 2 or not _so_redondos(nf[a] & nf[b]) or proprias - _SO_ORGAO))
+                          or foto or lead >= 0.3)
+              and not locais_em_conflito(tt[a], tt[b])):
+            # Só um valor redondo em comum, dias depois, não basta (R$ 1 milhão na BR-277 em 30/11 x no hotel em 07/12):
             unir(a, b, 'titulo+evidencia')
         elif lead >= 0.45:
             unir(a, b, 'abertura')
