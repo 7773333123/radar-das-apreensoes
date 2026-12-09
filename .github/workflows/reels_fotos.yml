@@ -14,6 +14,10 @@ on:
         description: 'Vídeos oficiais do Instagram (conta:codigo, separados por espaço), baixados pela API da Meta'
         required: false
         default: ''
+      busca_youtube:
+        description: 'Buscas no YouTube separadas por ";" (só lista título, canal, data e código; não baixa)'
+        required: false
+        default: ''
       youtube:
         description: 'Vídeos do YouTube do fato (códigos de 11 letras, separados por espaço); o crédito do canal vai no Reels'
         required: false
@@ -31,6 +35,7 @@ jobs:
           NOME: ${{ inputs.nome }}
           VIDEOS: ${{ inputs.videos }}
           YOUTUBE: ${{ inputs.youtube }}
+          BUSCA_YT: ${{ inputs.busca_youtube }}
           RADAR_META: ${{ secrets.RADAR_META }}
         run: |
           case "$NOME" in *[!A-Za-z0-9._-]*|'') echo "nome inválido"; exit 1;; esac
@@ -56,6 +61,14 @@ jobs:
             [ -n "$u" ] && curl -sSL --max-time 90 --max-filesize 60000000 -o "fotos/$cod.mp4" "$u" || echo "vídeo não achado: $par"
           done
           # YouTube (dono, 09/12/2026): pode, se o fato é real e com o crédito do canal (nome do canal fica no .txt).
+          if [ -n "$BUSCA_YT" ]; then
+            pip install -q yt-dlp
+            echo "$BUSCA_YT" | tr ';' '\n' | while read -r q; do
+              [ -z "$q" ] && continue
+              echo "== BUSCA: $q"
+              yt-dlp -q --flat-playlist --print "RES %(id)s | %(channel)s | %(upload_date)s | %(duration)s s | %(title)s" "ytsearchdate10:$q" || echo "busca falhou: $q"
+            done
+          fi
           if [ -n "$YOUTUBE" ]; then
             pip install -q yt-dlp
             for v in $YOUTUBE; do
