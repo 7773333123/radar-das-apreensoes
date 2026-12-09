@@ -40,6 +40,12 @@ def test_fato_antigo():
     assert fato_antigo(r, '2026-12-08T14:07')
     assert not fato_antigo('Policiais apreenderam na noite desta segunda-feira (7) 652 kg', '2026-12-08')
     assert not fato_antigo('Três presos no dia 6 de dezembro em Foz', '2026-12-08')
+    # 09/12/2026: o avião de 2025 que virou aeronave da PMSC e a operação sobre a carga de novembro iam ao topo.
+    assert fato_antigo('Conforme a Receita Federal, o monomotor flagrado em 2025 com R$ 3 milhões em celulares', '2026-12-08')
+    assert fato_antigo('fornecimento de uma carga de 158,3 quilos de drogas apreendida em novembro, na região', '2026-12-07')
+    assert not fato_antigo('Droga apreendida em dezembro na BR-277', '2026-12-08')
+    assert not fato_antigo('Carga apreendida em novembro', '2026-12-02')
+    assert balanco('Operações da PRF apreendem 430 toneladas de drogas nas rodovias federais, no período de sete meses')
 
 
 def test_cidade_com_estado_no_resumo():
@@ -52,6 +58,10 @@ def test_cidade_com_estado_no_resumo():
     # Destino não é o local do fato (Midiamax, MS).
     assert not _cidade_com_estado('Droga foi carregada em Paranhos e seria levada para Camboriú, em Santa Catarina')
     assert _cidade_com_estado('presos em Ubiratã, no Paraná, após perseguição') == 'PR'
+    # 09/12/2026: origem e destino não são o local; região pelo gentílico.
+    assert inferir_uf({'titulo': 'FICCO/RR apreende 10 kg de drogas provenientes do Amazonas'}) == 'RR'
+    assert inferir_uf({'titulo': 'Polícia apreende 99,1 kg de maconha que viria para o RS em veículo no oeste catarinense'}) == 'SC'
+    assert inferir_uf({'titulo': 'PRF apreende cocaína no interior paulista'}) == 'SP'
 
 
 if __name__ == '__main__':

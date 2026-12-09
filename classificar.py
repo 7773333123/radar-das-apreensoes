@@ -210,7 +210,9 @@ _BALANCO = re.compile(
     # 08/12/2026 (pesquisa das melhores): "750 kg em três ações durante o fim de semana" somava três apreensões já no
     # site e ia ao topo (duas ações na mesma noite seguem fato do dia); "recorde histórico de apreensões" e "marco histórico" são o balanço do ano.
     r'|em (?:tr[êe]s|quatro|cinco|seis|sete|oito|nove|dez|[3-9]|\d\d+) (?:a[çc][õo]es|opera[çc][õo]es|abordagens|ocorr[êe]ncias)\b'
-    r'|recorde (?:hist[óo]rico )?de apreens|marco hist[óo]rico)', re.I)
+    r'|recorde (?:hist[óo]rico )?de apreens|marco hist[óo]rico'
+    # 09/12/2026: "Operações da PRF apreendem 430 toneladas de drogas nas rodovias federais, no período de sete meses".
+    r'|(?:no|num|em um|durante o|ao longo do) per[íi]odo de (?:\d+|um|uma|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove|dez|onze|doze) (?:dias|semanas|meses|anos)\b)', re.I)
 
 
 def balanco(titulo):
@@ -223,6 +225,10 @@ _DIA_MES = re.compile(r'\b(?:no|n[oa] dia|em|desde)\s+(?:o dia\s+)?(\d{1,2})(?:�
                       + r')\b', re.I)
 
 
+_APREENDIDO_EM = re.compile(r'\b(?:apreendid|flagrad|encontrad|interceptad|localizad|recolhid)[oa]s?\s+(?:em|no m[êe]s de)\s+'
+                           r'(20\d\d|' + '|'.join(_MESES).replace('ç', '[çc]') + r')\b', re.I)
+
+
 def fato_antigo(resumo, data, dias=10):
     """Resumo que data a apreensão 10+ dias antes da publicação ("no dia 30 de outubro") fala de um fato velho
     (08/12/2026: "4,4 toneladas de cocaína em operação histórica em SC", publicado em 08/12 sobre a apreensão de
@@ -232,7 +238,20 @@ def fato_antigo(resumo, data, dias=10):
         pub = dt.date.fromisoformat(str(data or '')[:10])
     except ValueError:
         return False
-    for m in _DIA_MES.finditer(str(resumo or '')[:400]):
+    texto = str(resumo or '')[:400]
+    # "monomotor flagrado em 2025", "carga ... apreendida em novembro" (09/12/2026: o avião de 2025 que virou aeronave
+    # da PMSC e a operação sobre a carga de novembro iam ao topo como apreensão do dia).
+    for m in _APREENDIDO_EM.finditer(texto):
+        quando = m.group(1).lower().replace('ç', 'c')
+        if quando.isdigit():
+            if int(quando) < pub.year:
+                return True
+        else:
+            # Mês anterior ao da publicação; nos 4 primeiros dias do mês, "em novembro" pode ser de 10 dias atrás ou menos.
+            mes = [x.replace('ç', 'c') for x in _MESES].index(quando) + 1
+            if mes != pub.month and pub.day >= 5:
+                return True
+    for m in _DIA_MES.finditer(texto):
         mes = _MESES.index(m.group(2).lower().replace('c', 'ç') if m.group(2).lower() == 'marco' else m.group(2).lower()) + 1
         for ano in (pub.year, pub.year - 1):
             try:

@@ -56,6 +56,22 @@ APELIDOS = {
     'capital rondoniense': 'RO', 'capital roraimense': 'RR', 'capital amapaense': 'AP',
     'capital acreana': 'AC', 'capital tocantinense': 'TO', 'capital federal': 'DF',
 }
+# Região pelo gentílico ("no oeste catarinense", "interior paulista", "Litoral Gaúcho"), 09/12/2026: "99,1 kg de maconha
+# que viria para o RS em veículo no oeste catarinense" ficou RS.
+_GENTILICOS = {'catarinense': 'SC', 'gaúcho': 'RS', 'gaúcha': 'RS', 'paranaense': 'PR', 'paulista': 'SP', 'mineiro': 'MG',
+               'mineira': 'MG', 'baiano': 'BA', 'baiana': 'BA', 'goiano': 'GO', 'goiana': 'GO', 'mato-grossense': 'MT',
+               'sul-mato-grossense': 'MS', 'paraense': 'PA', 'amazonense': 'AM', 'maranhense': 'MA', 'piauiense': 'PI',
+               'cearense': 'CE', 'potiguar': 'RN', 'paraibano': 'PB', 'paraibana': 'PB', 'pernambucano': 'PE',
+               'pernambucana': 'PE', 'alagoano': 'AL', 'alagoana': 'AL', 'sergipano': 'SE', 'sergipana': 'SE',
+               'capixaba': 'ES', 'tocantinense': 'TO', 'rondoniense': 'RO', 'acreano': 'AC', 'acreana': 'AC',
+               'amapaense': 'AP', 'roraimense': 'RR'}
+for _reg in ('interior', 'oeste', 'extremo oeste', 'extremo-oeste', 'meio-oeste', 'meio oeste', 'norte', 'sul', 'leste',
+             'noroeste', 'nordeste', 'sudoeste', 'sudeste', 'centro-oeste', 'litoral', 'sertão', 'serra', 'planalto'):
+    for _gent, _uf in _GENTILICOS.items():
+        if _reg == 'sul' and _gent == 'mato-grossense':
+            continue  # "sul mato-grossense" é MS
+        for _nome in (f'{_reg} {_gent}', f'{_reg[0].upper()}{_reg[1:]} {_gent}', f'{_reg[0].upper()}{_reg[1:]} {_gent[0].upper()}{_gent[1:]}'):
+            APELIDOS.setdefault(_nome, _uf)
 # Municípios cujo nome também é palavra comum, nome de pessoa ou de operação
 # policial: só contam quando acompanhados do estado ("Natal (RN)").
 NOMES_AMBIGUOS = {
@@ -149,6 +165,7 @@ def _ufs_no_texto(texto, detalhado=False):
         return (set(), set(), set()) if detalhado else (set(), set())
     texto = OPERACAO.sub(' ', texto)  # "Operação Natal" não é Natal/RN
     texto = ORIGEM.sub(' ', texto)  # "ônibus que vinha de São Paulo para Teresina": o fato é em Teresina
+    texto = DESTINO.sub(' ', texto)  # "maconha que viria para o RS ... no oeste catarinense": o fato é em SC (09/12/2026)
     texto = re.sub(r"\b[Dd][’'´`]", "d'", texto)  # "São Jorge D’Oeste" = "São Jorge d'Oeste"
     estados, cidades, local = set(), set(), set()
     for m in SIGLA_EXPLICITA.finditer(texto):
@@ -389,9 +406,13 @@ NAO_CIDADE = {'Equador', 'Bolívia', 'Paraguai', 'Peru', 'Chile', 'Colômbia', '
 # Origem do transporte não é o local do fato (23/11/2026: "Dois homens são presos com 52 tabletes de
 # maconha em ônibus que vinha de São Paulo para Teresina" ficava como SP e não juntava com a mesma
 # apreensão em Teresina/PI): o lugar depois de "vinha de", "saiu de", "proveniente de"... é ignorado.
-ORIGEM = re.compile(r"\b(?:vinha|vinham|veio|vieram|vind[oa]s?|sa[íi]u|sa[íi]ram|partiu|partiram|proveniente|procedentes?|"
+ORIGEM = re.compile(r"\b(?:vinha|vinham|veio|vieram|vind[oa]s?|sa[íi]u|sa[íi]ram|partiu|partiram|provenientes?|procedentes?|"
                     r"oriund[oa]s?|com origem)\s+(?:de|do|da|dos|das|em)\s+"
                     r"(?:(?:[A-ZÀ-Ý][\wÀ-ÿ'’-]*|d[aeo]s?|de)\s*){1,5}?(?=\s*(?:para|rumo|com destino|at[ée]|,|;|\.|$)|\s+e\s|\s+[a-zà-ÿ])")
+# Só ESTADO de destino sai (09/12/2026): cidade de destino no título ("com destino a Goiânia") costuma ser do mesmo estado.
+DESTINO = re.compile(r"\b(?:viria|iria|seguiria|seria levad[oa]s?|seriam levad[oa]s?|teria como destino|com destino|destinad[oa]s?)"
+                     r"\s+(?:para|a|ao|à|até)\s+(?:o\s+|a\s+)?(?:" + '|'.join(sorted(ESTADOS) + sorted(NOMES_ESTADOS.values(), key=len, reverse=True))
+                     + r")(?![A-Za-zÀ-ÿ])")
 ANTES_NAO_LOCAL = re.compile(r'\b(?:natural de|morador(?:a|es)? de|residente (?:em|de)|nascid[oa] em|vind[oa]s? de|saiu de|sa[íi]da de|'
                              r'proveniente de|oriund[oa]s? de|com destino a|destinad[oa]s? a|levad[oa]s? (?:para|a)|seguia (?:para|a)|'
                              r'rumo a|para|at[ée]|bairro|bairro d[aeo]s?|vila|jardim|rua|avenida|av\.|travessa|loteamento|'
