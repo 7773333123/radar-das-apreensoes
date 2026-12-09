@@ -19,6 +19,9 @@ CASOS = [  # título, quantidades esperadas (None = não soma), valor máximo es
     ('PM apreende mais de 110 kg de drogas e 33 armas em Alagoas durante uma semana', None, None),
     ('PF incinera 3,8 toneladas de drogas em Mato Grosso do Sul', None, None),
     ('Operação em SC apreende pilhas de dinheiro e barcos de R$ 4,5 milhões', None, 4.5e6),
+    # Pesquisa de Foz (09/12/2026): "retêm" (plural) é apreensão; "7 pistolas" e "sete armas" são as mesmas sete.
+    ('Receita Federal e Força Nacional retêm mais de 200 kg de maconha na Ponte da Amizade', {'mac': 200.0}, None),
+    ('Polícia apreende 7 armas, sendo 7 pistolas', {'arm': 7.0}, None),
 ]
 
 erros = 0
