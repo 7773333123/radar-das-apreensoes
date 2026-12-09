@@ -273,6 +273,17 @@ DECIMAL_PARTIDO = re.compile(r'\b(\d{1,3}) (\d{1,2})(?= (?:toneladas?|quilos?|kg
 MILHAR_ESPACO = re.compile(r'\b(\d{1,3}) (\d{3})(?= (?:toneladas?|quilos?|kg|gramas?|g|muni[çc][õo]es|cartuchos|por[çc][õo]es|pinos|pedras|tabletes|maços|pacotes)\b)', re.I)
 
 
+_VAGO = re.compile(r'\b(?:quase|cerca de|mais de|aproximadamente|perto de)\s+(?:uma|meia)\s+tonelada|\bmeia tonelada|\buma tonelada', re.I)
+
+
+def _kg_item(item):
+    m = re.match(r'^([\d.,]+)\s+(kg|toneladas?|tonelada)\b', item)
+    if not m:
+        return 0
+    v = float(m.group(1).replace('.', '').replace(',', '.'))
+    return v * (1000 if m.group(2).startswith('ton') else 1)
+
+
 @persistente('extrair')
 def extrair(titulo, resumo='', texto=''):
     """Fatos objetivos da notícia. Campos vazios ficam de fora."""
@@ -289,6 +300,14 @@ def extrair(titulo, resumo='', texto=''):
             if _tipo(item) not in tipos:
                 tipos.add(_tipo(item))
                 itens.append(item)
+            elif k == 1 and _VAGO.search(titulo):
+                # "quase uma tonelada" no título e "919 quilos" no resumo (09/12/2026: contava 1.000 kg): o número
+                # exato do resumo vale, se for do mesmo material e estiver perto (70% a 130%).
+                for j, antes in enumerate(itens):
+                    if _tipo(antes) == _tipo(item) and re.match(r'(?:1|0,5) toneladas? ', antes):
+                        kg_t, kg_r = _kg_item(antes), _kg_item(item)
+                        if kg_t and kg_r and 0.7 <= kg_r / kg_t <= 1.3:
+                            itens[j] = item
     for parte in fontes[:2]:  # itens citados sem quantidade (título e resumo)
         for nome, padrao in SEM_QTD:
             if nome in ('fuzil', 'armas de fogo', 'munições') and re.search(r'simulacro|r[ée]plica|airsoft|brinquedo', parte, re.I) \
