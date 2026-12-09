@@ -62,6 +62,8 @@ def test_cidade_com_estado_no_resumo():
     assert inferir_uf({'titulo': 'FICCO/RR apreende 10 kg de drogas provenientes do Amazonas'}) == 'RR'
     assert inferir_uf({'titulo': 'Polícia apreende 99,1 kg de maconha que viria para o RS em veículo no oeste catarinense'}) == 'SC'
     assert inferir_uf({'titulo': 'PRF apreende cocaína no interior paulista'}) == 'SP'
+    assert inferir_uf({'titulo': 'PRF apreende mais de 360 quilos de maconha após motorista fugir em Castelo Branco',
+                       'fonte': 'Portal da Cidade - Paranavaí'}) == 'PR'
 
 
 if __name__ == '__main__':
