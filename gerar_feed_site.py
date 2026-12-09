@@ -96,6 +96,20 @@ CIDADE_CONFERIDA = {}  # id -> município escrito no título (conferir_leitura)
 CIDADE_ABERTURA = {}  # id -> município da abertura do texto ("SANTA INÊS - ..."), só na falta de outro
 
 
+_DROGAS_Q = ('mac', 'coc', 'cra', 'skh', 'sin', 'dro')
+
+
+def total_de_drogas(titulo, q):
+    """Título com quantidade genérica ("380 kg de drogas") guarda o total como 'dro', não como a droga lida no texto."""
+    from duplicatas import q_titulo
+    dro = q_titulo(titulo).get('dro')
+    if not dro or not q:
+        return q
+    q = {k: v for k, v in q.items() if not (k in _DROGAS_Q and abs(v - dro) <= 0.01 * dro)}
+    q['dro'] = dro
+    return q
+
+
 def materia_antiga(url, data_iso):
     """Matéria velha com data nova (dono, 09/12/2026, "corrija a regra para sempre"): o endereço de site de notícias
     (WordPress etc.) traz o ano/mês da publicação; mais de 2 meses antes da data da notícia = matéria antiga, fica fora."""
@@ -1034,6 +1048,9 @@ def main():
             item['bl'] = 1  # balanço de período: sem quantidade do dia, fora dos destaques (classificar.balanco)
         elif do_titulo:
             q = {k: v for k, v in quantidades(do_titulo).items() if k != 'val'}
+            # "380 kg de drogas" no título é o TOTAL de drogas, não 380 kg de maconha (dono, 09/12/2026: CN7 x Imirante,
+            # 300 kg de maconha em Santa Inês/MA, saíram como duas notícias).
+            q = total_de_drogas(titulo, q)
             if q:
                 item['_q'] = q
         if fatos:
