@@ -66,7 +66,21 @@ def test_cidade_com_estado_no_resumo():
                        'fonte': 'Portal da Cidade - Paranavaí'}) == 'PR'
 
 
+def test_materia_antiga():
+    # 09/12/2026 (dono: "corrija a regra para sempre"): o gov.br republicou notas da PRF de 2020 e elas entraram com data
+    # de 08/12/2026 (1,5 t em Patos de Minas, 492 kg na BR-163, 649,8 kg em Jardim).
+    from gerar_feed_site import materia_antiga
+    assert materia_antiga('https://www.gov.br/prf/pt-br/noticias/nacionais/2020/noticias-setembro/prf-apreende-mais-1-5', '2026-12-08')
+    assert materia_antiga('https://www.gov.br/prf/pt-br/noticias/nacionais/2020/dezembro/prf-apreende-492-kg', '2026-12-08')
+    assert materia_antiga('https://www.gov.br/pf/pt-br/assuntos/noticias/2026/03/pf-e-pm-pr-apreendem', '2026-10-26')
+    assert not materia_antiga('https://www.gov.br/prf/pt-br/noticias/estaduais/minas-gerais/2026/dezembro/prf-apreende', '2026-12-08')
+    assert not materia_antiga('https://site.com.br/2026/10/x', '2026-12-08')
+    assert not materia_antiga('https://agenciagov.ebc.com.br/noticias/202612/operacao', '2026-12-07')
+    assert not materia_antiga('https://web.archive.org/web/2010/http://site.com/2009/01/x', '2026-12-08')
+
+
 if __name__ == '__main__':
+    test_materia_antiga()
     test_balanco()
     test_fato_antigo()
     test_cidade_com_estado_no_resumo()

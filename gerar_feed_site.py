@@ -86,6 +86,26 @@ def foto_de_arquivo(foto, data_iso):
     return meses(data_iso[:4], data_iso[5:7]) - meses(m.group(1), m.group(2)) > 2
 
 
+_MESES_URL = {m: k + 1 for k, m in enumerate(['janeiro', 'fevereiro', 'marco', 'abril', 'maio', 'junho', 'julho', 'agosto',
+                                                 'setembro', 'outubro', 'novembro', 'dezembro'])}
+
+
+def materia_antiga(url, data_iso):
+    """Matéria velha com data nova (dono, 09/12/2026, "corrija a regra para sempre"): a PRF de setembro de 2020
+    ("/2020/noticias-setembro/") entrou em 08/12/2026 como fonte oficial dos 1,5 t de Patos de Minas. O endereço traz o
+    ano (e às vezes o mês) da publicação; mais de 2 meses antes da data da notícia = matéria antiga, fica fora do site."""
+    caminho = str(url or '').split('?')[0].split('#')[0]
+    if 'web.archive.org' in caminho or len(data_iso or '') < 7 or not str(data_iso)[:4].isdigit():
+        return False
+    m = re.search(r'/(20\d\d)/(?:(0?[1-9]|1[0-2])/|[\w-]*?(' + '|'.join(_MESES_URL) + r')\b)?', caminho.lower()
+                  .replace('ç', 'c'))
+    if not m:
+        return False
+    ano = int(m.group(1))
+    mes = int(m.group(2)) if m.group(2) else _MESES_URL.get(m.group(3) or '', 12)
+    return (int(data_iso[:4]) * 12 + int(data_iso[5:7])) - (ano * 12 + mes) > 2
+
+
 # Veículos portugueses com domínio .com e marcas do noticiário de Portugal (polícias e cidades).
 SITES_PORTUGAL = ('noticiasaominuto.com', 'cmjornal', 'observador.pt', 'sapo.', 'rtp.', 'sicnoticias', 'tvi24',
                   'jn.pt', 'dn.pt', 'expresso.pt', 'publico.pt', 'iol.pt', 'record.pt', 'nit.pt',
@@ -826,6 +846,9 @@ def main():
             ocultas += 1
             continue
         if nao_e_noticia(titulo) or not relevante(titulo):
+            ocultas += 1
+            continue
+        if materia_antiga(n.get('url_original') or n.get('url'), n.get('data_iso') or ''):
             ocultas += 1
             continue
         cats = categorias(n, titulo)
