@@ -64,6 +64,10 @@ def test_cidade_com_estado_no_resumo():
     assert inferir_uf({'titulo': 'PRF apreende cocaína no interior paulista'}) == 'SP'
     assert inferir_uf({'titulo': 'PRF apreende mais de 360 quilos de maconha após motorista fugir em Castelo Branco',
                        'fonte': 'Portal da Cidade - Paranavaí'}) == 'PR'
+    # "Foz do Jordão" não é "Foz" (= Foz do Iguaçu), 09/12/2026.
+    from localizar_uf import cidade_do_fato
+    assert cidade_do_fato('PR', 'Perseguição termina com apreensão de 12 mil maços de cigarros em Foz do Jordão') == 'Foz do Jordão'
+    assert cidade_do_fato('PR', 'Operação em Foz apreende 10 kg de maconha') == 'Foz do Iguaçu'
 
 
 def test_materia_antiga():

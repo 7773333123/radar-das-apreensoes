@@ -400,7 +400,7 @@ SIGLAS_CIDADE = {'SC': {'BC': 'Balneário Camboriú'}, 'MG': {'BH': 'Belo Horizo
                  'DF': {'BSB': 'Brasília'}, 'SP': {'SJC': 'São José dos Campos'}, 'RJ': {'SG': 'São Gonçalo'},
                  'PR': {'STI': 'Santa Terezinha de Itaipu', 'SMI': 'São Miguel do Iguaçu'}}
 # Nomes curtos usados pela imprensa da fronteira ("operação em São Miguel, STI e Foz").
-APELIDOS_CIDADE = {'PR': [(r'\bFoz\b(?!\s+do\s+Igua)', 'Foz do Iguaçu'),
+APELIDOS_CIDADE = {'PR': [(r'\bFoz\b(?!\s+do\s+(?:Igua|Jord))', 'Foz do Iguaçu'),
                           (r'\bSão Miguel\b(?!\s+d[oa]s?\s)', 'São Miguel do Iguaçu')]}
 
 # Capital com o mesmo nome do estado: só vale com indicação de que é a cidade.
