@@ -562,7 +562,7 @@ def _videos_oficiais_youtube():
     videos += [dict(v, orgao=f"{v.get('orgao', '')} (@{v.get('conta', '')})", uf=uf_conta.get(v.get('conta'), ''),
                     tipo=tipo_conta.get(v.get('conta'), 'oficial'),
                     _p=_palavras_video(_leg(v, 700)), _cab=_palavras_video(_leg(v, 260)),
-                    _n=_numeros_video(_leg(v, 700))) for v in insta
+                    _n=_numeros_video(_leg(v, 700)), _q=_q_legenda(_leg(v, 260))) for v in insta
                if re.fullmatch(r'(?:reel|p)/[\w-]{5,40}', str(v.get('ig', '')))]
     return videos
 
@@ -608,7 +608,7 @@ _MATERIAL_VALOR = re.compile(r'(?i)\b(cigarros?|mercadorias?|contrabando|descami
                              r'bebidas|dinheiro|em esp[ée]cie|ouro|joias|medicamentos|agrot[óo]xicos)\b')
 
 
-def noticias_do_instagram(videos, detalhes, ja, horas=72):
+def noticias_do_instagram(videos, detalhes, ja, horas=72, itens=()):
     """Vídeo de conta OFICIAL com apreensão e quantidade que não ligou a nenhuma notícia do site vira notícia
     (dono, 01/12/2026: a Operação Carcará da PCMG e os 300 mil rebites da PRF-PE não estavam no site). Fonte
     primária: texto integral da legenda; capa do vídeo guardada no release "capas-ig"; vídeo embutido."""
@@ -619,6 +619,10 @@ def noticias_do_instagram(videos, detalhes, ja, horas=72):
     for v in videos:
         if not v.get('ig') or v.get('tipo') == 'imprensa' or not v.get('img') or v['ig'] in ligados \
                 or str(v.get('d', ''))[:16] < limite:
+            continue
+        # Outro vídeo do mesmo fato já ligado a uma notícia do site (PRF/TO e PM/TO, 1 t em Porto Nacional): não vira
+        # uma segunda notícia (dono, 10/12/2026).
+        if any(video_mesmo_fato(it, v) for it in itens):
             continue
         linhas = [_MEIA_T.sub('500 kg', x) for x in _legenda_limpa(v.get('leg'))]
         titulo = _titulo_legenda(linhas)
@@ -658,6 +662,47 @@ def noticias_do_instagram(videos, detalhes, ja, horas=72):
     return novas
 
 
+_DROGAS_V = {'mac', 'coc', 'cra', 'skh', 'sin', 'dro'}
+
+
+def _q_legenda(t):
+    from duplicatas import q_titulo
+    return q_titulo(t)
+
+
+def mesma_quantidade(qa, qb):
+    """O mesmo material na mesma quantidade (±25%): "1 tonelada de maconha" x "uma tonelada de drogas"
+    (dono, 10/12/2026: os vídeos da PRF/TO e da PM/TO dos 1.007 kg em Porto Nacional não ligavam à notícia)."""
+    for ka, va in (qa or {}).items():
+        for kb, vb in (qb or {}).items():
+            par = ka == kb or ({ka, kb} <= _DROGAS_V and 'dro' in (ka, kb)) or {ka, kb} == {'mac', 'skh'}
+            if par and va and vb and min(va, vb) >= 50 and abs(va - vb) <= 0.25 * max(va, vb):
+                return True  # 50+ (kg, armas, munições): quantidade pequena (1 arma, 20 kg) não identifica o fato
+    return False
+
+
+def video_mesmo_fato(item, v):
+    """Vídeo do Instagram do mesmo fato pela quantidade: mesmo estado, até 2 dias, mesma quantidade do mesmo
+    material e 3+ palavras em comum com o título e o resumo da notícia."""
+    if not v.get('ig') or not v.get('uf') or v['uf'] != item.get('uf') or not item.get('d'):
+        return False
+    try:
+        if abs((_dt.fromisoformat(str(v.get('d', ''))[:16]) - _dt.fromisoformat(item['d'][:16])).total_seconds()) > 2 * 86400:
+            return False
+    except ValueError:
+        return False
+    from duplicatas import q_titulo
+    qi = item.get('q') or q_titulo(item.get('t', ''))
+    if not mesma_quantidade(qi, v.get('_q') or _q_legenda(v.get('leg') or v.get('t') or '')):
+        return False
+    leg = str(v.get('leg') or v.get('t') or '')
+    cid = item.get('cid') or ''
+    if not cid or _palavras_video(cid) - _palavras_video(leg[:700]):
+        return False  # a cidade da notícia tem de estar na legenda ("Em Porto Nacional/TO, apreendemos...")
+    pv = v.get('_p') or _palavras_video(leg[:700])
+    return len(_palavras_video(f"{item.get('t', '')} {item.get('r') or ''}") & pv) >= 3
+
+
 def _numeros_video(t):
     """Números distintivos (quantidades, valores): sem anos e sem números de 1-2 dígitos (dia, mês, idade)."""
     return {x.replace(',', '.') for x in re.findall(r'\d+(?:[.,]\d+)?', str(t or '')) if not re.fullmatch(r'(?:19|20)\d\d|\d{1,2}', x)}
@@ -692,6 +737,8 @@ def _video_do_canal(item, videos, outros_titulos=()):
                 cab = len(pt & v.get('_cab', set()))
                 if (mesmo_num and comum >= 4) or (cab >= 4 and cab >= 0.6 * len(pt)):
                     return {'ig': [v['ig']], 'vf': v.get('orgao', '')}
+            if video_mesmo_fato(item, v):
+                return {'ig': [v['ig']], 'vf': v.get('orgao', '')}
             continue
         for pt, nt in alvos:
             comum = pt & v['_p']
@@ -1401,7 +1448,7 @@ def main():
         secoes = resumo_secoes(item, fatos, contexto.get(item['i']))
         alvo['s'] = '\n\n'.join(t for _, t in secoes)
         alvo['sx'] = [list(x) for x in secoes]
-    saida.extend(noticias_do_instagram(videos_yt, detalhes, {it['i'] for it in saida}))
+    saida.extend(noticias_do_instagram(videos_yt, detalhes, {it['i'] for it in saida}, itens=saida))
     for lote in list(detalhes):
         for chave in [c for c, v in detalhes[lote].items() if not v]:
             del detalhes[lote][chave]

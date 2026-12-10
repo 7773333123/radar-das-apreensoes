@@ -160,6 +160,12 @@ Regras definidas pelo dono do site. Valem para a coleta, a geração do site e q
   **Matéria velha com data nova fica fora, para sempre** (dono, 09/12/2026): endereço de site de notícias com ano/mês
   ("/2025/06/") mais de 2 meses antes da data da notícia = matéria antiga (`gerar_feed_site.materia_antiga`). gov.br NÃO entra:
   a PRF publica notícia nova em pasta "/2020/" (conferido: "Publicado em 08/12/2026", 1.540 kg em Patos de Minas).
+- **Procurar o vídeo é SEMPRE função do Radar, sem perguntar** (dono, 10/12/2026: "Deve sempre"): toda notícia grande
+  sem vídeo é procurada nas contas oficiais (PRF/PF/PM/PC do estado) e no YouTube; conta pedida pelo dono entra em
+  `instagram_contas.json` na hora (@g1tocantins). Vídeo do Instagram liga também pela QUANTIDADE (`video_mesmo_fato`): mesmo
+  estado, até 2 dias, mesmo material e quantidade ±25% (50+), cidade da notícia na legenda ("1 tonelada" x "uma tonelada de
+  drogas" x "1.007 kg", Porto Nacional/TO); outro vídeo do mesmo fato não vira 2ª notícia (`noticias_do_instagram`).
+  Casos em `testes/test_video_quantidade.py`.
 - **Vídeo do YouTube nos Reels pode** (dono, 09/12/2026): baixar o vídeo do YouTube é permitido quando o fato é real e é o
   da notícia, sempre com o crédito do canal na tela e na legenda (`reels_fotos.yml`, entrada `youtube`). Vídeo genérico do canal não.
 - **Nunca "bala(s)"** (dono, 03/12/2026): no texto do Radar, nos Reels e nas legendas, sempre "munição" / "munições".
