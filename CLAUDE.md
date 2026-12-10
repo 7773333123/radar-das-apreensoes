@@ -157,6 +157,8 @@ Regras definidas pelo dono do site. Valem para a coleta, a geração do site e q
   do material (`MATERIAL_VALOR` em `assets/central.js`, só nas categorias de contrabando/mercadorias).
   "PM ... apreende R$ 394 mil, fuzil e submetralhadora" (dono, 10/12/2026): verbo seguido do R$ é dinheiro apreendido e conta em
   qualquer editoria (`DINHEIRO_DIRETO` em `assets/central.js`, também lido por `scripts/melhores.js`).
+  "Homem é preso com R$ 10 milhões em cocaína" + "112 kg da droga" no texto (dono, 10/12/2026: não ia às principais): título com
+  UMA droga só faz a quantidade genérica ser dessa droga (`gerar_feed_site.droga_do_titulo`; caso em `testes/test_duplicatas.py`).
   "Fundos falsos em carros paraguaios escondiam 260 celulares na Ponte da Amizade" ficava fora do site: "escondia(m)/escondidos",
   "fundo falso", "Ponte da Amizade", "aduana" e "fiscalização" valem como ação (`classificar.ACAO`).
   **Matéria velha com data nova fica fora, para sempre** (dono, 09/12/2026): endereço de site de notícias com ano/mês
