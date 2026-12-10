@@ -58,7 +58,7 @@ from mesclar_acervo import chave as chave_acervo
 from ler_materias import foto_alheia
 from coletar_feeds_estaduais import agregador
 from conferencia import somas_ja_no_site  # noqa: E402
-from classificar import CATEGORIAS, REGRAS, relevante, balanco, balanco_resumo, fato_antigo, exterior as _exterior, categorias as classificar_categorias
+from classificar import CATEGORIAS, REGRAS, relevante, balanco, balanco_resumo, fato_antigo, exterior as _exterior, exterior_lide, categorias as classificar_categorias
 from marcas_dagua import carregar_mascaras, foto_com_marca
 MASCARAS_MARCA = carregar_mascaras()  # marca d'água por veículo (marcas_dagua.json)
 # Capa = foto do material apreendido (regra do dono, 24/11/2026): capas_ia.py marca quais fotos mostram o
@@ -916,6 +916,9 @@ def main():
         usados.add(i)
         # Tirada à mão pelo dono (ajustes_manuais.json, campo "fora": fato no exterior sem pista no título).
         if AJUSTES.get(str(i), {}).get('fora'):
+            ocultas += 1
+            continue
+        if exterior_lide(n.get('titulo'), n.get('resumo')) or exterior_lide(n.get('titulo'), n.get('trecho')):
             ocultas += 1
             continue
         fonte = str(n.get('fonte') or '').strip()

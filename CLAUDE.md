@@ -165,6 +165,12 @@ Regras definidas pelo dono do site. Valem para a coleta, a geração do site e q
   (`classificar.balanco`, `balanco_resumo`); valor movimentado por lavagem não é material (`"vq": 0` em `ajustes_manuais.json`
   apaga um valor lido errado). Pedido "operações" = só investigação contra grupo (mandados, presos de um grupo, estrutura
   desmontada); abordagem de rotina chamada de "operação" pelo veículo não conta.
+  **Corrigir antes de entrar** (dono, 10/12/2026: "Corrija tudo sempre antes de entrar"): apreensão feita por polícia/MP
+  estrangeiro dita só no lide ("A polícia boliviana apreendeu...") fica fora (`classificar.exterior_lide`); sigla colada no nome
+  do veículo ("CircuitoMT") dá o estado (`uf_da_fonte`); operação com nome junta as matérias do mesmo estado em até 2 dias,
+  "Megaoperação X" conta, "Muralha Norte" não é a permanente "Muralha", sem palavra em comum só no mesmo dia e sem cidades
+  diferentes; estados diferentes nunca (operação nacional tem uma matéria por estado). Casos em `testes/test_duplicatas.py`
+  e `testes/test_balanco.py`.
   "Fundos falsos em carros paraguaios escondiam 260 celulares na Ponte da Amizade" ficava fora do site: "escondia(m)/escondidos",
   "fundo falso", "Ponte da Amizade", "aduana" e "fiscalização" valem como ação (`classificar.ACAO`).
   **Matéria velha com data nova fica fora, para sempre** (dono, 09/12/2026): endereço de site de notícias com ano/mês

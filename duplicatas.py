@@ -284,7 +284,7 @@ def mesma_materia(pa, pb, ia, ib, qa=frozenset(), qb=frozenset(), mesmo_uf=False
 
 
 # Operação com nome próprio ("3ª fase da Operação Lastro Oculto"): o nome identifica o fato.
-OPERACAO_NOME = re.compile(r'\bOpera[çc][ãa]o\s+(?P<nome>[A-ZÁ-Ú][\wÀ-ÿ\'’-]*(?:\s+(?:d[aeo]s?\s+)?[A-ZÁ-Ú0-9][\wÀ-ÿ\'’-]*){0,3})')
+OPERACAO_NOME = re.compile(r'\b(?:Opera|Megaopera|MEGAOPERA|Mega-opera)[çc][ãa]o\s+(?P<nome>[A-ZÁ-Ú][\wÀ-ÿ\'’-]*(?:\s+(?:d[aeo]s?\s+)?[A-ZÁ-Ú0-9][\wÀ-ÿ\'’-]*){0,3})')
 FASE = re.compile(r'\b(\d{1,2})\s*[ªºa]?\s*fase\b|\b(primeira|segunda|terceira|quarta|quinta|sexta|s[ée]tima|oitava|nona|d[ée]cima)\s+fase\b', re.I)
 FASE_EXTENSO = {'primeira': '1', 'segunda': '2', 'terceira': '3', 'quarta': '4', 'quinta': '5', 'sexta': '6',
                 'setima': '7', 'sétima': '7', 'oitava': '8', 'nona': '9', 'decima': '10', 'décima': '10'}
@@ -314,7 +314,9 @@ def operacoes(texto):
                 break
         while palavras_nome and palavras_nome[-1] in ('da', 'do', 'de', 'das', 'dos'):
             palavras_nome.pop()
-        if not palavras_nome or palavras_nome[0] in NAO_NOME or palavras_nome[0] in PERMANENTES:
+        # "Muralha Norte" (PCES) não é a permanente "Muralha": só o nome todo feito de palavras permanentes não serve
+        # (10/12/2026: Muralha Norte em duas notícias).
+        if not palavras_nome or palavras_nome[0] in NAO_NOME or all(w in PERMANENTES for w in palavras_nome):
             continue
         nome = ' '.join(palavras_nome)
         if len(nome) >= 4:
@@ -1765,16 +1767,25 @@ def agrupar(itens, motivos=None):
             for y in range(x + 1, len(lista)):
                 da, fa, a = lista[x]
                 db, fb, b = lista[y]
-                if db - da > 1:
+                # 10/12/2026 (dono: "corrija tudo sempre antes de entrar"): Bola de Fogo saiu em 6 notícias de 3 a 5/12.
+                if db - da > 2:
                     break
                 if a == b or (fa and fb and fa != fb):
                     continue
                 ua, ub = itens[a].get('uf'), itens[b].get('uf')
+                # Estados diferentes nunca: operação nacional (Libertas, Renorcrim) tem uma matéria por estado, cada uma
+                # com as apreensões dali (teste no site de 10/12/2026 juntava aves em SP com animais em MG).
                 if ua and ub and ua != ub:
                     continue
                 # Uma palavra própria em comum nos títulos (lugar, alvo, objeto): a matéria geral da
-                # operação e a de uma prisão isolada dela em outra cidade não são a mesma notícia.
-                if not {w for w in inf[a] & inf[b] if not w[0].isdigit() and w not in MATERIAIS}:
+                # operação e a de uma prisão isolada dela em outra cidade não são a mesma notícia. Sem cidade
+                # diferente nos dois lados (a matéria geral e outra matéria geral), o nome da operação basta.
+                ca, cb = itens[a].get('_cid'), itens[b].get('_cid')
+                if not {w for w in inf[a] & inf[b] if not w[0].isdigit() and w not in MATERIAIS} and (ca and cb or db - da > 1):
+                    continue
+                if ca and cb and ca != cb:
+                    continue
+                if quantidades_em_conflito(itens[a].get('_q'), itens[b].get('_q')):
                     continue
                 # Desdobramento na Justiça é outra notícia.
                 if bool(JUDICIAL.search(itens[a]['t'])) != bool(JUDICIAL.search(itens[b]['t'])):

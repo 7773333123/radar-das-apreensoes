@@ -199,6 +199,18 @@ _ORGAO_BR = re.compile(r"\b(?:PF|PRF|Pol[ií]cia (?:Federal|Rodovi[áa]ria Feder
                        r"|brasileir\w*)\b", re.I)
 
 
+# Apreensão feita por polícia estrangeira, dita só no lide (dono, 10/12/2026: "A polícia boliviana apreendeu armas, carros de
+# alto padrão e uma cadeira de rodas" no resgate do "Pablo Escobar de Goiás" entrou como apreensão em GO).
+_LIDE_EXTERIOR = re.compile(r'^\W*(?:\w+\s*[-–—:]\s*)?(?:a|as|o|os)?\s*(?:pol[íi]cias?|autoridades|for[çc]as?(?: de seguran[çc]a)?|ex[ée]rcito|'
+                            r'marinha|guarda(?: nacional)?|promotoria|minist[ée]rio p[úu]blico)\s+(?:nacional\s+)?(?:da\s+|do\s+)?'
+                            r'(?:bolivian[oa]s?|paraguai[oa]s?|argentin[oa]s?|peruan[oa]s?|colombian[oa]s?|venezuelan[oa]s?|uruguai[oa]s?|'
+                            r'chilen[oa]s?|equatorian[oa]s?|Bol[íi]via|Paraguai|Argentina|Peru|Col[ôo]mbia|Venezuela|Uruguai|Chile)\b', re.I)
+
+
+def exterior_lide(titulo, lide):
+    return bool(_LIDE_EXTERIOR.search(str(lide or '')[:200])) and not _ORGAO_BR.search(titulo or '')
+
+
 def exterior(titulo):
     if _PRESIDIO_FORA.search(titulo) and not _ORGAO_BR.search(titulo):
         return True

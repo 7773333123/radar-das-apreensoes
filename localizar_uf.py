@@ -251,6 +251,8 @@ def uf_da_fonte(noticia, fontes_cadastradas=None):
     if fonte and fonte != 'G1':
         estados, cidades_f = _ufs_no_texto(fonte)
         siglas = {s for s in SIGLA_EM_NOME.findall(fonte) if s in ESTADOS}
+        # Sigla colada no nome do veículo ("CircuitoMT", 10/12/2026: 253 kg no Vale do Araguaia ficou sem estado).
+        siglas |= {s for s in re.findall(r'(?<=[a-zà-ÿ])([A-Z]{2})$', fonte) if s in ESTADOS}
         candidatos = estados | siglas
         # Cidade no nome do veículo ("Portal da Cidade - Paranavaí"), 09/12/2026.
         if not candidatos and len(cidades_f) == 1 and re.search(r'\s[-–|]\s', fonte):
