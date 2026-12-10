@@ -1434,6 +1434,12 @@ def main():
                     item['q'] = aj['q']
                 else:
                     item.pop('q', None)
+            # Fato antigo à mão (dono, 10/12/2026: "Deltan e amigo de Flávio Bolsonaro preso com fuzil podem perder mandatos" lembra
+            # a prisão de julho; fica no site, sem quantidade do dia e fora do topo).
+            if aj.get('bl'):
+                item['bl'] = 1
+                item.pop('q', None)
+                item.pop('vq', None)
             # Valor do material à mão (dono, 04/12/2026: 894 celulares avaliados em R$ 3,5 milhões; o site lia só os R$ 80 mil).
             if aj.get('vq'):
                 item['vq'] = float(aj['vq'])
