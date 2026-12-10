@@ -58,7 +58,7 @@ from mesclar_acervo import chave as chave_acervo
 from ler_materias import foto_alheia
 from coletar_feeds_estaduais import agregador
 from conferencia import somas_ja_no_site  # noqa: E402
-from classificar import CATEGORIAS, REGRAS, relevante, balanco, fato_antigo, exterior as _exterior, categorias as classificar_categorias
+from classificar import CATEGORIAS, REGRAS, relevante, balanco, balanco_resumo, fato_antigo, exterior as _exterior, categorias as classificar_categorias
 from marcas_dagua import carregar_mascaras, foto_com_marca
 MASCARAS_MARCA = carregar_mascaras()  # marca d'água por veículo (marcas_dagua.json)
 # Capa = foto do material apreendido (regra do dono, 24/11/2026): capas_ia.py marca quais fotos mostram o
@@ -1107,7 +1107,7 @@ def main():
               and int(n.get('img_orb_falhas') or 0) < 2 and str(data or '')[:19] >= PENDENTE_DESDE):
             item['_pend'] = 1  # foto ainda não comparada por recorte/zoom (fotos_orb.py)
         # Data do fato lida também no lide da matéria (08/12/2026): "no dia 30 de outubro" no 1º parágrafo = fato velho.
-        if balanco(titulo) or fato_antigo(resumo, data) or fato_antigo(str(n.get('trecho') or '')[:300], data):
+        if balanco(titulo) or balanco_resumo(resumo) or fato_antigo(resumo, data) or fato_antigo(str(n.get('trecho') or '')[:300], data):
             item['bl'] = 1  # balanço de período: sem quantidade do dia, fora dos destaques (classificar.balanco)
         elif do_titulo:
             q = {k: v for k, v in quantidades(do_titulo).items() if k != 'val'}
@@ -1441,8 +1441,12 @@ def main():
                 item.pop('q', None)
                 item.pop('vq', None)
             # Valor do material à mão (dono, 04/12/2026: 894 celulares avaliados em R$ 3,5 milhões; o site lia só os R$ 80 mil).
-            if aj.get('vq'):
-                item['vq'] = float(aj['vq'])
+            # "vq": 0 apaga um valor lido errado (10/12/2026: Araçatuba contava R$ 270 milhões de lavagem).
+            if 'vq' in aj:
+                if aj['vq']:
+                    item['vq'] = float(aj['vq'])
+                else:
+                    item.pop('vq', None)
             if aj.get('ap'):
                 fatos = dict(fatos or {})
                 fatos['apreendido'] = list(aj['ap'])
