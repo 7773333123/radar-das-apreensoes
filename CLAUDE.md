@@ -155,6 +155,8 @@ Regras definidas pelo dono do site. Valem para a coleta, a geração do site e q
   "7 pistolas" + "sete armas" = 7 (`estatisticas.quantidades`).
   "Nova aduana ... tem primeira apreensão" (R$ 1 milhão em contrabando): "primeira/grande/maior apreensão" no título conta o valor
   do material (`MATERIAL_VALOR` em `assets/central.js`, só nas categorias de contrabando/mercadorias).
+  "PM ... apreende R$ 394 mil, fuzil e submetralhadora" (dono, 10/12/2026): verbo seguido do R$ é dinheiro apreendido e conta em
+  qualquer editoria (`DINHEIRO_DIRETO` em `assets/central.js`, também lido por `scripts/melhores.js`).
   "Fundos falsos em carros paraguaios escondiam 260 celulares na Ponte da Amizade" ficava fora do site: "escondia(m)/escondidos",
   "fundo falso", "Ponte da Amizade", "aduana" e "fiscalização" valem como ação (`classificar.ACAO`).
   **Matéria velha com data nova fica fora, para sempre** (dono, 09/12/2026): endereço de site de notícias com ano/mês
