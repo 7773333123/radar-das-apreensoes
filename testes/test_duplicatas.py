@@ -261,6 +261,25 @@ AVANCADOS = [
       'f': 'Ponta Porã Informa', 'd': '2026-11-17', 'uf': 'MS'},
      {'t': 'DOF apreende quase 150 quilos de maconha em duas motos em Itahum - Ponta Porã Informa - Notícias de Ponta',
       'f': 'Ponta Porã Informa', 'd': '2026-11-16', 'uf': 'MS'}, False),
+    # Operação com nome no lide, sem palavra em comum nos títulos (Bola de Fogo, 3/12; 10/12/2026).
+    ({'t': 'Megaoperação contra tráfico de drogas cumpre 118 mandados e mira esquema de telentrega no RS', 'd': '2026-12-03',
+      'uf': 'RS', '_lead': 'A Operação Bola de Fogo, da Polícia Civil, mobiliza 500 agentes em quatro estados.'},
+     {'t': 'Polícia prende 78 em operação contra o tráfico', 'd': '2026-12-03', 'uf': 'RS',
+      '_lead': 'Polícia Civil do RS informa 78 prisões no balanço parcial da Operação Bola de Fogo.'}, True),
+    # Operação nacional: cada estado tem a sua matéria (Libertas em MG x aves em SP, 10/12/2026).
+    ({'t': 'Operação Libertas cumpre 17 mandados e apreende animais em Minas Gerais', 'd': '2026-12-04', 'uf': 'MG'},
+     {'t': 'Operação Libertas apreende centenas de pássaros silvestres e prende homem', 'd': '2026-12-04', 'uf': 'SP'}, False),
+    # "Muralha Norte" não é a permanente "Muralha" (PCES, 03/12/2026).
+    ({'t': 'Megaoperação Muralha Norte mobiliza forças de segurança para cumprir mais de 50 mandados em oito municípios capixabas',
+      'd': '2026-12-03', 'uf': 'ES'},
+     {'t': 'Operação contra facção suspeita de torturar moradores prende 19 no Norte do ES', 'd': '2026-12-03', 'uf': 'ES',
+      '_lead': 'Operação Muralha Norte mobiliza forças de segurança para cumprir 29 mandados de prisão.'}, True),
+    # Mesmo nome, cidades diferentes: apreensões diferentes da mesma operação.
+    ({'t': 'Operação Escudo Azul apreende 20 kg de maconha em Cascavel', 'd': '2026-12-03', 'uf': 'PR', '_cid': 'Cascavel'},
+     {'t': 'Operação Escudo Azul prende homem com pistola em Toledo', 'd': '2026-12-03', 'uf': 'PR', '_cid': 'Toledo'}, False),
+    # Estados diferentes sem operação nacional: não junta.
+    ({'t': 'Operação Tempestade prende cinco em Goiânia', 'd': '2026-12-03', 'uf': 'GO'},
+     {'t': 'Operação Tempestade apreende armas em Belém', 'd': '2026-12-03', 'uf': 'PA'}, False),
     # Nomes de lugar ou facção em comum não bastam.
     ({'t': 'PRF apreende cocaína em carro na BR-277 em Foz do Iguaçu', 'd': '2026-11-18', 'uf': 'PR'},
      {'t': 'Receita apreende cocaína em ônibus na Ponte da Amizade em Foz do Iguaçu', 'd': '2026-11-18', 'uf': 'PR'}, False),

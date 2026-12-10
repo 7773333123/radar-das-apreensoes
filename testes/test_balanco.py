@@ -106,3 +106,13 @@ def test_balanco_operacao_nacional_e_do_ano():
     assert balanco_resumo('COMBATE AO CRIME:Balanço de 2026 da FICCO aponta apreensão de 3,27 toneladas de drogas')
     assert not balanco('PCCE deflagra operação interestadual e cumpre nove mandados de prisão')
     assert not balanco_resumo('A Polícia Civil prendeu cinco pessoas nesta terça-feira (8) em Cascavel')
+
+
+def test_exterior_no_lide_e_sigla_do_veiculo():
+    from classificar import exterior_lide
+    from localizar_uf import uf_da_fonte
+    t = 'Armas, carros de alto padrão e cadeira de rodas: veja o que foi apreendido em operação contra suspeitos'
+    assert exterior_lide(t, 'A polícia boliviana apreendeu armas, carros de alto padrão e uma cadeira de rodas')
+    assert not exterior_lide('PF e polícia paraguaia apreendem 2 t de maconha', 'A polícia paraguaia e a PF apreenderam')
+    assert not exterior_lide(t, 'A Polícia Federal apreendeu armas em Goiânia')
+    assert uf_da_fonte({'fonte': 'CircuitoMT'}) == 'MT'
