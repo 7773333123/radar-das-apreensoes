@@ -161,6 +161,10 @@ Regras definidas pelo dono do site. Valem para a coleta, a geração do site e q
   UMA droga só faz a quantidade genérica ser dessa droga (`gerar_feed_site.droga_do_titulo`; caso em `testes/test_duplicatas.py`).
   Notícia que só LEMBRA uma apreensão antiga ("Deltan e amigo de Flávio Bolsonaro preso com fuzil podem perder mandatos": fuzil de
   julho) fica no site como fato antigo, sem quantidade do dia e fora do topo (dono, 10/12/2026; à mão: `"bl": true` em `ajustes_manuais.json`).
+  Pesquisa das operações (dono, 10/12/2026): "integram operação nacional" no título e "Balanço de 2026" no resumo são balanço
+  (`classificar.balanco`, `balanco_resumo`); valor movimentado por lavagem não é material (`"vq": 0` em `ajustes_manuais.json`
+  apaga um valor lido errado). Pedido "operações" = só investigação contra grupo (mandados, presos de um grupo, estrutura
+  desmontada); abordagem de rotina chamada de "operação" pelo veículo não conta.
   "Fundos falsos em carros paraguaios escondiam 260 celulares na Ponte da Amizade" ficava fora do site: "escondia(m)/escondidos",
   "fundo falso", "Ponte da Amizade", "aduana" e "fiscalização" valem como ação (`classificar.ACAO`).
   **Matéria velha com data nova fica fora, para sempre** (dono, 09/12/2026): endereço de site de notícias com ano/mês

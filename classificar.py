@@ -217,7 +217,7 @@ _APREENDE = re.compile(r'apreend|apreens|confisc|\bpren(?:de|dem|deu)\b|\bpres[o
 _BALANCO = re.compile(
     r'\b(?:entre \d{1,2}º? e \d{1,2} de (?:janeiro|fevereiro|mar[çc]o|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)\b|entre (?:janeiro|fevereiro|mar[çc]o|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)\b'
     r'|desde (?:o in[íi]cio d[oe]|janeiro)|ao longo d[oe] (?:ano|m[êe]s|semestre)|no acumulado|acumulad[oa]s? (?:em|no|do|de)'
-    r'|balan[çc]o|atinge (?:a marca de )?\d|registra \d[\d.]* ocorr|em \d+ (?:dias|meses) de opera|resultados? d[ao] opera[çc][ãa]o'
+    r'|balan[çc]o|integra\w* (?:a |uma )?opera[çc][ãa]o nacional|atinge (?:a marca de )?\d|registra \d[\d.]* ocorr|em \d+ (?:dias|meses) de opera|resultados? d[ao] opera[çc][ãa]o'
     r'|neste ano|este ano|no ano de|no primeiro semestre|no segundo semestre|(?:em|no) 20\d\d\b'
     # 01/12/2026: "1,1 tonelada em dez meses de 2026" subia ao topo.
     r'|em (?:\d+|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove|dez|onze|doze) (?:semanas|meses|anos)\b'
@@ -235,6 +235,15 @@ _BALANCO = re.compile(
 
 def balanco(titulo):
     return bool(_BALANCO.search(titulo or ''))
+
+
+# Resumo que se apresenta como balanço do ano (dono, 10/12/2026: "FICCO/Campinas desarticula ... 240 prisões" era o
+# "Balanço de 2026 da FICCO" e ia ao topo como apreensão do dia).
+_BALANCO_RESUMO = re.compile(r'\bbalan[çc]o (?:de|do ano de|anual de) 20\d\d\b', re.I)
+
+
+def balanco_resumo(resumo):
+    return bool(_BALANCO_RESUMO.search(str(resumo or '')[:250]))
 
 
 _MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro',

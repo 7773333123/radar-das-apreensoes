@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from classificar import balanco, fato_antigo  # noqa: E402
+from classificar import balanco, balanco_resumo, fato_antigo  # noqa: E402
 from localizar_uf import inferir_uf, _cidade_com_estado  # noqa: E402
 
 SIM = ['Acre apreende mais de 1,1 tonelada de drogas e registra 692 ocorrências de tráfico entre janeiro e outubro',
@@ -98,3 +98,11 @@ def test_video_generico():
          4: {'yt': ['BBBBBBBBBBB']}, 5: {'yt': ['BBBBBBBBBBB']}}
     assert sorted(videos_genericos(itens, v)) == [1, 2, 3]  # mesmo vídeo em 3 notícias = genérico
     # o mesmo vídeo em duas fontes da MESMA notícia continua
+
+
+def test_balanco_operacao_nacional_e_do_ano():
+    # Pesquisa das operações (dono, 10/12/2026).
+    assert balanco('Apreensões de drogas em MS integram operação nacional que gerou prejuízo de R$ 21,8 milhões ao crime')
+    assert balanco_resumo('COMBATE AO CRIME:Balanço de 2026 da FICCO aponta apreensão de 3,27 toneladas de drogas')
+    assert not balanco('PCCE deflagra operação interestadual e cumpre nove mandados de prisão')
+    assert not balanco_resumo('A Polícia Civil prendeu cinco pessoas nesta terça-feira (8) em Cascavel')
