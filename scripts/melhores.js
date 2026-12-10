@@ -20,6 +20,7 @@ const pegar = (nome) => {
 const R = eval(`(() => {
   const VALOR_NAO_MATERIAL = ${pegar('VALOR_NAO_MATERIAL')};
   const MATERIAL_VALOR = ${pegar('MATERIAL_VALOR')};
+  const DINHEIRO_DIRETO = ${pegar('DINHEIRO_DIRETO')};
   const valorMaterial = ${pegar('valorMaterial')};
   const pesoApreensao = ${pegar('pesoApreensao')};
   const kgD = ${pegar('kgD')};
