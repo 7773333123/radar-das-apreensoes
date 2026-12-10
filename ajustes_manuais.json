@@ -1,5 +1,5 @@
 {
- "sobre": "Ajustes à mão pedidos pelo dono do site (gerar_feed_site.AJUSTES). Chave = id da notícia (feed \"i\"). Campos: t (título), img (capa), fc (crédito da foto), ig (reel/CÓDIGO do Instagram), vf (crédito do vídeo), q (quantidades no lugar das lidas do texto), vq (valor do material em R$), fora (true: notícia tirada do site), ap (lista \"apreendido\" da ficha e do resumo). \"novas\": matérias feitas à mão a partir do vídeo oficial do órgão no Instagram (campos do feed + tr, fc, ig, vf).",
+ "sobre": "Ajustes à mão pedidos pelo dono do site (gerar_feed_site.AJUSTES). Chave = id da notícia (feed \"i\"). Campos: t (título), img (capa), fc (crédito da foto), ig (reel/CÓDIGO do Instagram), vf (crédito do vídeo), q (quantidades no lugar das lidas do texto), vq (valor do material em R$), fora (true: notícia tirada do site), bl (true: fato antigo/balanço, fica no site sem quantidade do dia e fora do topo), ap (lista \"apreendido\" da ficha e do resumo). \"novas\": matérias feitas à mão a partir do vídeo oficial do órgão no Instagram (campos do feed + tr, fc, ig, vf).",
  "noticias": {
   "752187651151967": {
    "ig": "reel/DgDjU30mWNl",
@@ -195,6 +195,10 @@
    "ig": "reel/DguT--OBXzC",
    "vf": "Batalhão de Polícia de Fronteira (@bpfron.pmpr)",
    "obs": "09/12/2026: vídeo enviado pelo dono (919 kg de maconha no Lago de Itaipu, Itaipulândia)."
+  },
+  "665268990123173": {
+   "bl": true,
+   "obs": "10/12/2026: notícia sobre mandatos (TSE); o fuzil é da prisão de Márcio Canella em julho de 2026. Fato antigo, fica no site fora do topo (pedido do dono)."
   }
  },
  "novas": [
