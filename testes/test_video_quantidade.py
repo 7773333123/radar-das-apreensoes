@@ -20,6 +20,11 @@ CASOS = [
     (dict(NOTICIA, cid='Palmas'), PRF, False),  # outra cidade
     (dict(NOTICIA, q={'mac': 20.0}, t='PM apreende 20 kg de maconha'), dict(PRF, leg=PRF['leg'].replace('1.007 kg', '20 kg')
                                                                          .replace('1 tonelada', '20 kg')), False),  # pequena
+    # "uma tonelada e meia" = 1,5 t (PRF/PR, Toledo, 10/12/2026).
+    ({'t': 'Mais de 1,5 tonelada de maconha é apreendida em caminhão na BR-163 em Toledo', 'uf': 'PR', 'cid': 'Toledo',
+      'd': '2026-12-09T15:24', 'q': {'mac': 1500.0}},
+     {'ig': 'reel/DgxLcXBz7nu', 'uf': 'PR', 'd': '2026-12-10T12:43',
+      'leg': 'PRF e PMPR apreenderam mais de uma tonelada e meia de maconha na BR-163, em Toledo (PR), na manhã desta quarta'}, True),
 ]
 
 

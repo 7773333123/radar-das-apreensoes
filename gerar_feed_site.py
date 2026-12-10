@@ -681,7 +681,15 @@ def noticias_do_instagram(videos, detalhes, ja, horas=72, itens=()):
 _DROGAS_V = {'mac', 'coc', 'cra', 'skh', 'sin', 'dro'}
 
 
+_E_MEIA = re.compile(r'\b(?:(uma|duas|tr[êe]s|\d+)\s+)?toneladas?\s+e\s+meia\b', re.I)
+_N_EXT = {'uma': 1, 'duas': 2, 'tres': 3, 'três': 3}
+
+
 def _q_legenda(t):
+    # "mais de uma tonelada e meia de maconha" = 1,5 t (dono, 10/12/2026: vídeo da PRF/PR dos 1.513 kg em Toledo não ligava).
+    t = _E_MEIA.sub(lambda m: f"{(_N_EXT.get((m.group(1) or 'uma').lower()) or int(m.group(1))) + 0.5:g}".replace('.', ',')
+                    + ' toneladas', str(t or ''))
+    t = _MEIA_T.sub('500 kg', t)
     from duplicatas import q_titulo
     return q_titulo(t)
 
