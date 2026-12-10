@@ -282,6 +282,14 @@ def total_de_drogas_ok():
     return q == {'dro': 380.0} and not quantidades_em_conflito(q, {'mac': 300.0})
 
 
+def droga_do_titulo_ok():
+    """"R$ 10 milhões em cocaína" no título + "112 kg da droga" no texto = 112 kg de cocaína (Anápolis/GO, 10/12/2026)."""
+    from gerar_feed_site import droga_do_titulo
+    return (droga_do_titulo('Homem é preso com R$ 10 milhões em cocaína, quatro armas e 230 munições em Anápolis',
+                            {'arm': 4, 'mun': 230, 'dro': 112}) == {'arm': 4, 'mun': 230, 'coc': 112}
+            and droga_do_titulo('PRF apreende maconha e cocaína', {'dro': 50}) == {'dro': 50})
+
+
 def main():
     erros = [f'deveria agrupar: {a!r} / {b!r}' for a, b, ua, ub in MESMA if not agrupa(a, b, ua, ub)]
     for a, b, esperado in AVANCADOS:
@@ -548,9 +556,11 @@ def main():
         erros.append('"1 200 kg" deveria ser 1.200 kg')
     if not total_de_drogas_ok():
         erros.append('"380 kg de drogas" no título deveria ser o total (dro), sem conflito com 300 kg de maconha')
+    if not droga_do_titulo_ok():
+        erros.append('"em cocaína" no título + "112 kg da droga" deveria ser 112 kg de cocaína')
     for e in erros:
         print('FALHOU:', e)
-    total = len(MESMA) + len(DIFERENTES) + len(AVANCADOS) + 34
+    total = len(MESMA) + len(DIFERENTES) + len(AVANCADOS) + 35
     print(f'{total - len(erros)}/{total} casos corretos')
     sys.exit(1 if erros else 0)
 

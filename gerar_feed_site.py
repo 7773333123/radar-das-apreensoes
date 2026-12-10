@@ -110,6 +110,22 @@ def total_de_drogas(titulo, q):
     return q
 
 
+def droga_do_titulo(titulo, q):
+    """Título com UMA droga só ("R$ 10 milhões em cocaína") e o texto com "112 kg da droga": a quantidade genérica é
+    dessa droga (dono, 10/12/2026: Anápolis valia R$ 224 mil como "droga" em vez de R$ 5,6 milhões em cocaína)."""
+    if not q or 'dro' not in q:
+        return q
+    from estatisticas import _DROGA
+    nomes = [k for k, rx in _DROGA if k != 'dro' and re.search(rx, titulo or '', re.I)]
+    if len(nomes) != 1 or re.search(r'\bdrogas\b|entorpecentes', titulo or '', re.I):
+        return q
+    k = nomes[0]
+    q = dict(q)
+    dro = q.pop('dro')
+    q[k] = max(q.get(k, 0), dro)
+    return q
+
+
 def materia_antiga(url, data_iso):
     """Matéria velha com data nova (dono, 09/12/2026, "corrija a regra para sempre"): o endereço de site de notícias
     (WordPress etc.) traz o ano/mês da publicação; mais de 2 meses antes da data da notícia = matéria antiga, fica fora."""
@@ -1098,6 +1114,7 @@ def main():
             # "380 kg de drogas" no título é o TOTAL de drogas, não 380 kg de maconha (dono, 09/12/2026: CN7 x Imirante,
             # 300 kg de maconha em Santa Inês/MA, saíram como duas notícias).
             q = total_de_drogas(titulo, q)
+            q = droga_do_titulo(titulo, q)
             if q:
                 item['_q'] = q
         if fatos:
