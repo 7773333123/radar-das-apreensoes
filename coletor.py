@@ -187,7 +187,7 @@ FRONTEIRA_PRIORIDADE = [
 # Itens diferentes em toda rodada (dono, 05/12/2026: "canetas emagrecedoras, celulares, cigarros... eletrônicos etc,
 # deixe sempre em sua coleta"): últimos 3 dias (dono, 05/12/2026), antes dos temas gerais.
 ITENS_DIVERSOS = [
-    '("canetas emagrecedoras" OR tirzepatida OR mounjaro OR ozempic OR semaglutida) (apreende OR apreensão OR apreendidas OR PRF OR Receita)',
+    '("canetas emagrecedoras" OR emagrecedores OR tirzepatida OR mounjaro OR ozempic OR semaglutida) (apreende OR apreensão OR apreendidas OR PRF OR Receita OR "fábrica clandestina" OR "laboratório clandestino" OR presos)',
     '(celulares OR iPhones OR smartphones) (apreende OR apreensão OR apreendidos OR retidos OR recupera)',
     '(cigarros OR "cigarros eletrônicos" OR vapes OR pods) (apreende OR apreensão OR apreendidos OR carga)',
     '(eletrônicos OR notebooks OR drones OR perfumes OR relógios) (apreende OR apreensão OR apreendidos OR contrabando)',
