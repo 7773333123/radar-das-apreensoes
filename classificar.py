@@ -42,7 +42,7 @@ REGRAS = [re.compile(r, re.I) for r in [
     r'garimpo|merc[uú]rio|min[eé]rio|desmatamento|\bca[çc]a\b|ca[çc]ador|jabutis?|tartarugas?|carv[ãa]o|'
     r'palmito|queimada criminosa|extra[çc][ãa]o ilegal|dragas?\b|balsas? de garimpo|\brinhas?\b',
     # 6 medicamentos e produtos
-    r'medicamento|rem[eé]dio|anabolizante|falsificad|canetas? emagrecedoras?|tirzepatida|semaglutida|'
+    r'medicamento|rem[eé]dio|anabolizante|falsificad|canetas? emagrecedoras?|emagrecedor(?:es)?\b|tirzepatida|semaglutida|'
     r'ozempic|mounjaro|ampolas|cosm[ée]ticos?|bebidas? (?:falsificad|adulterad)|produtos? (?:falsificad|pirata|sem registro)|'
     r'pirataria|piratas?\b|alimentos? (?:impr[óo]pri|vencid|estragad)|carne (?:impr[óo]pria|clandestina)',
     # 7 patrimonial
@@ -70,6 +70,9 @@ MEDIO = re.compile(
     # Caneta emagrecedora só com ação policial/fiscal (09/12/2026: "Anvisa aprova duas novas canetas", "Lilly revisa
     # projeções", "Mercado de canetas entra em nova fase" e festival de cinema entravam pela palavra sozinha).
     r'canetas? emagrecedoras?|retatrutida|'
+    # Dono, 12/12/2026: "Fábrica clandestina de emagrecedores falsificados é descoberta no Paraguai; brasileiro tem prisão
+    # decretada" (g1, destino Brasil) ficava fora: emagrecedor(es) e remédio falsificado contam, sempre com ação.
+    r'emagrecedor(?:es)?\b|falsificad[oa]s?\b|'
     r'pneus|agrot[óo]xicos?|tirzepatida|semaglutida|mounjaro|ozempic|bebidas|whisk(?:y|ies)|brinquedos|'
     r'roupas|t[êe]nis\b|rel[óo]gios|joias|cosm[ée]ticos|'
     r'tigrinho|bets? ilega|apostas? ilega|jogos? (?:de azar|ilega)|ca[çc]a-n[íi]queis|jogo do bicho|cassino clandestino|rifas? ilega', re.I)
@@ -311,7 +314,7 @@ _JUDICIAL = re.compile(
     r'\b(?:STF|STJ|TSE|TST|TRF\d?|TJ[A-Z]{0,2}|CNJ|Supremo|Superior Tribunal|tribunal|ministr[oa] (?:do|da) (?:STF|STJ|Supremo)'
     r'|julg(?:a|am|ou|amento|ado|ada)|condena(?:do|da|dos|das|ção|ções)?|absolv|recurso|habeas|r[ée]us?\b|senten[çc]a|'
     r'den[uú]ncia do MP|denunciad|j[uú]ri|audi[êe]ncia de cust[óo]dia|prescri[çc]|inelegib|liminar|ac[óo]rd[ãa]o)', re.I)
-_APREENSAO_DE_FATO = re.compile(r'\bapreend(?:e|em|eu|eram)\b|\bencontr(?:a|am|ou|aram)\b.*\b(?:kg|quilos|toneladas|armas?|fuzis?|drogas?|coca[íi]na|maconha)\b', re.I)
+_APREENSAO_DE_FATO = re.compile(r'\bapreend(?:e|em|eu|eram)\b|(?:f[áa]brica|laborat[óo]rio) clandestin[oa]\b.*\bdescobert[oa]\b|\bdescobert[oa]\b.*(?:f[áa]brica|laborat[óo]rio) clandestin|\bencontr(?:a|am|ou|aram)\b.*\b(?:kg|quilos|toneladas|armas?|fuzis?|drogas?|coca[íi]na|maconha)\b', re.I)
 
 
 # Decisão de juiz sobre preso (dono, 08/12/2026: "não erre mais isso com os juízes"): "Mendonça mantém prisão de Deolane",
@@ -401,6 +404,9 @@ if __name__ == '__main__':
         ('Receita Federal retém 300 celulares e 50 notebooks em ônibus na BR-277', 2),
         ('PRF recupera carga de eletrônicos roubada em Guarulhos', 2),
         ('Polícia flagra mulher com 40 canetas emagrecedoras sem nota em Cascavel', 6),
+        ('Fábrica clandestina de emagrecedores falsificados é descoberta no Paraguai; brasileiro tem prisão decretada', 6),
+        ('Brasileiro tem prisão determinada após descoberta de fábrica clandestina de emagrecedores no Paraguai', 6),
+        ('Fábrica clandestina de emagrecedores falsificados é descoberta em Ciudad del Este', 6),
         ('Anvisa aprova duas novas canetas emagrecedoras', None),
         ('Lilly revisa projeções para o Brasil no mercado de canetas emagrecedoras', None),
         ('Mercado de canetas emagrecedoras entra em nova fase no Brasil', None),
