@@ -228,6 +228,9 @@ Regras definidas pelo dono do site. Valem para a coleta, a geração do site e q
   (Anvisa aprova, mercado, Lilly, estudo, opinião, festival de cinema entravam); precisa de apreensão, prisão, operação, PRF/PF/Receita...
   (`MEDIO` + `ACAO`, nunca `FORTE`). Ampliada (dono, 09/12/2026): "investigado por", laboratório/fábrica clandestina, "como agia",
   grupo que roubava também valem como ação.
+  "Emagrecedor(es)" e "falsificado(s)" também contam, sempre com ação (dono, 12/12/2026: "Fábrica clandestina de emagrecedores
+  falsificados é descoberta no Paraguai; brasileiro tem prisão decretada", g1, ficava fora; o mesmo filtro perdia "PRF encontra 10 mil
+  ampolas de emagrecedores", "PF intercepta 800 frascos emagrecedores"); fábrica/laboratório clandestino descoberto não é decisão de juiz.
   Jogos ilegais (jogo do tigrinho, bets/apostas ilegais, caça-níqueis, jogo do bicho, influenciador preso por lavagem) também
   (dono, 05/12/2026, Operação Luxuriam do DRACO/PB); "jogo" deles não é o do esporte (`classificar._JOGO_ILEGAL`). Notícia lida
   sem trecho nos últimos 30 dias é relida uma vez.
