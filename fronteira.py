@@ -66,9 +66,24 @@ def _polos_estritos():
     return saida
 
 
+# Dono, 12/12/2026: "Fábrica clandestina de emagrecedores ... no Paraguai; brasileiro tem prisão decretada" (Ciudad del
+# Este, destino Brasil) entrou no site, mas sem cidade brasileira ficava fora da Fronteira e da capa. Fato nas cidades
+# paraguaias vizinhas de Foz que entra no site (ligação com o Brasil) é do polo de Foz.
+VIZINHAS_FOZ = re.compile(r'Ciudad del Este|Cidade do Leste|ciudad-del-este|cidade-do-leste|Hernandarias|Presidente Franco'
+                          r'|Minga Guaz[úu]', re.I)
+
+
+def vizinha_foz(item):
+    o = item.get('o') or []
+    outras = o if isinstance(o, str) else ' '.join(str(x) for v in o for x in (v[:2] if isinstance(v, (list, tuple)) else [v]))
+    return item.get('uf') in ('PR', '', None) and bool(VIZINHAS_FOZ.search(f"{item.get('t', '')} {item.get('r', '')} {item.get('u', '')} {outras}"))
+
+
 def polo_do_item(item):
     """Polo de fronteira de uma notícia do site (feed): pela cidade do fato ou pelo lugar no título, no mesmo estado."""
     texto = f"{item.get('cid', '')} {item.get('t', '')}"
+    if vizinha_foz(item):
+        return 'Foz do Iguaçu e Lago de Itaipu'
     if prioridade_regional(item.get('cid', ''), item.get('t', ''), item.get('uf', '')) <= 8:
         return 'Foz do Iguaçu e Lago de Itaipu'
     for nome, uf, regex in _polos_estritos():

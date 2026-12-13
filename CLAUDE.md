@@ -231,6 +231,9 @@ Regras definidas pelo dono do site. Valem para a coleta, a geração do site e q
   "Emagrecedor(es)" e "falsificado(s)" também contam, sempre com ação (dono, 12/12/2026: "Fábrica clandestina de emagrecedores
   falsificados é descoberta no Paraguai; brasileiro tem prisão decretada", g1, ficava fora; o mesmo filtro perdia "PRF encontra 10 mil
   ampolas de emagrecedores", "PF intercepta 800 frascos emagrecedores"); fábrica/laboratório clandestino descoberto não é decisão de juiz.
+  Fato em Ciudad del Este/Cidade do Leste, Hernandarias, Presidente Franco ou Minga Guazú que entra no site (ligação com o
+  Brasil) é da Fronteira de Foz, logo depois de Foz (dono, 12/12/2026: a fábrica de emagrecedores não aparecia na capa;
+  `fronteira.vizinha_foz`, casos em `testes/test_fronteira_paraguai.py`).
   Jogos ilegais (jogo do tigrinho, bets/apostas ilegais, caça-níqueis, jogo do bicho, influenciador preso por lavagem) também
   (dono, 05/12/2026, Operação Luxuriam do DRACO/PB); "jogo" deles não é o do esporte (`classificar._JOGO_ILEGAL`). Notícia lida
   sem trecho nos últimos 30 dias é relida uma vez.
