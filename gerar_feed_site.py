@@ -32,7 +32,7 @@ import unicodedata
 from pathlib import Path
 
 from pagos import pago
-from fronteira import polo_do_item, prioridade_regional
+from fronteira import polo_do_item, prioridade_regional, vizinha_foz
 from localizar_uf import _ufs_no_texto, cidade_do_fato, inferir_uf, ufs_aprendidas
 from resumo_fatos import LUGAR, droga_pelo_nome
 from resumo_fatos import anonimizar, extrair, nomes_dos_presos, preferir_exato
@@ -1410,6 +1410,8 @@ def main():
         if polo:
             item['fr'] = polo
             item['frp'] = prioridade_regional(item.get('cid', ''), item.get('t', ''), item.get('uf', ''))  # 1 = Foz
+            if vizinha_foz(item):
+                item['frp'] = min(item['frp'], 2)  # Ciudad del Este e vizinhas: logo depois de Foz
         # Resumo e ficha ("Onde") citam só o local da apreensão, nunca a cidade da
         # delegacia, da moradia ou da origem/destino da carga.
         alvo = detalhes[item['i'] % LOTES][str(item['i'])]
