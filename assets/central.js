@@ -225,7 +225,10 @@ function renderInicio() {
     // "apreende R$ 394 mil, fuzil e submetralhadora" (dono, 10/12/2026): o verbo seguido do R$ é o dinheiro apreendido,
     // em qualquer editoria (antes só contava em contrabando/mercadorias e a notícia de MT valia R$ 66 mil).
     const direto = DINHEIRO_DIRETO.test(t) && !VALOR_NAO_MATERIAL.test(t);
-    let v = (n.vq && n.vq < 2e9 && ((MATERIAL_VALOR.test(t) && [2, 3, 4, 6, 8].includes(n.cats[0] ?? 8)) || direto) && !VALOR_NAO_MATERIAL.test(t)) ? n.vq : 0;
+    // "Fuga com prejuízo milionário: PM Rodoviária apreende R$ 1 milhão em cigarros" (dono, 19/12/2026: ficava fora dos
+    // principais pela palavra "prejuízo"): o verbo seguido de "R$ N em <material>" é o valor do que foi apreendido.
+    const emMaterial = /\b(?:apreend\w*|ret[ée]m|retêm|intercept\w*)\s+(?:(?:cerca|mais|perto)\s+de\s+|quase\s+)?R\$\s*[\d.,]+\s*(?:mil|milh[õoã]\w*)?\s+em\s+(?:cigarros|mercadorias|eletr[ôo]nicos|celulares|produtos|perfumes|bebidas|pneus|joias|ouro|medicamentos|contrabando)/i.test(t);
+    let v = (n.vq && n.vq < 2e9 && (emMaterial || (((MATERIAL_VALOR.test(t) && [2, 3, 4, 6, 8].includes(n.cats[0] ?? 8)) || direto) && !VALOR_NAO_MATERIAL.test(t)))) ? n.vq : 0;
     // "18,7 mil celulares" (07/12/2026: era lido como 7 mil): vírgula decimal faz parte do número.
     const cel = t.match(/(\d[\d.]*(?:,\d+)?)\s*(mil\s+)?(?:aparelhos\s+)?(?:celulares|smartphones|iPhones)/i);
     if (cel) v = Math.max(v, parseFloat(cel[1].replace(/\./g, '').replace(',', '.')) * (cel[2] ? 1000 : 1) * 2000);

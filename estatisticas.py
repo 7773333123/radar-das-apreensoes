@@ -39,7 +39,10 @@ _ARMA = r'^(?:armas?(?: de fogo)?|pistolas?|rev[óo]lver(?:es)?|espingardas?|car
 LIMITES = {'kg': 8_000, 'un': 20_000, 'R$': 5e10}
 TETO = {'arm': 300, 'fuz': 100, 'mun': 20_000}
 # Só entram nas somas notícias de uma apreensão concreta...
-APREENSAO = re.compile(r'apreend|apreens|flagra|intercept|encontr|localiz|descobr|retid|\bret[ée]m\b|\bret[êe]m\b|retiveram|retirad[oa]s? de circula|confisc|'
+APREENSAO = re.compile(r'apreend|apreens|flagra|intercept|encontr|localiz|descobr|retid|\bret[ée]m\b|\bret[êe]m\b|retiveram|retirad[oa]s? de circula|'
+                       # "PMSC tira de circulação 70 kg de cocaína" e "PM retira 13 kg de drogas de circulação" (dono, 19/12/2026:
+                       # ficavam sem quantidade e fora dos principais)
+                       r'\b(?:re)?tira(?:m|ram|ou)?\b[^.]{0,60}?\bde circula|confisc|'
                        r'pres[oa]s? com|carregad[oa] com|escondid|recolh|incinera|'
                        # "PMPR e PF prendem motorista com 253 kg de maconha" (24/11/2026): quantidade com peso no título
                        r'\bcom (?:mais de |cerca de |quase |aproximadamente )?\d[\d.,]* ?(?:kg|quilos?|toneladas?|t)\b|'
@@ -90,7 +93,7 @@ def quantidades(fatos):
             u = re.match(r'^(?:um|uma)\s+(.+)$', item, re.I)
             if u and re.match(_ARMA, u.group(1).lower()) and ('1', u.group(1).lower()) not in vistos:
                 vistos.add(('1', u.group(1).lower()))
-                somar('arm', 1)
+                armas_esp.append(1)
                 if u.group(1).lower().startswith('fuzi'):
                     somar('fuz', 1)
             continue
@@ -120,19 +123,15 @@ def quantidades(fatos):
         elif re.match(_ARMA, resto):
             # "7 pistolas" e "sete armas" são as mesmas (09/12/2026, Foz contava 14): o genérico "armas" com o mesmo
             # número de um item específico não soma de novo.
-            if re.match(r'^armas?\b', resto) and any(v == valor for v in armas_esp):
-                continue
-            if not re.match(r'^armas?\b', resto):
-                if any(v == valor for v in armas_gen):
-                    q['arm'] = round(q.get('arm', 0) - valor, 3)
-                armas_esp.append(valor)
-            else:
-                armas_gen.append(valor)
-            somar('arm', valor)
+            (armas_gen if re.match(r'^armas?\b', resto) else armas_esp).append(valor)
             if resto.startswith('fuzi'):
                 somar('fuz', valor)
         elif re.match(r'^muni[çc][õo]es|^cartuchos', resto):
             somar('mun', valor)
+    # "três armas" no título e "um fuzil e duas pistolas" no resumo (dono, 19/12/2026: Goiânia contava 6 armas e não se
+    # juntava à mesma apreensão do governo de GO): o total genérico e os específicos são as mesmas armas; vale o maior.
+    if armas_gen or armas_esp:
+        somar('arm', max(sum(armas_gen), sum(armas_esp)))
     # "8 t de drogas, sendo 7,6 t de maconha": o total genérico repete as específicas.
     especificas = sum(q.get(c, 0) for c in ('coc', 'mac', 'skh', 'cra', 'sin'))
     if q.get('dro') and especificas:
