@@ -72,6 +72,8 @@ Regras definidas pelo dono do site. Valem para a coleta, a geração do site e q
   **Fronteira (3ª) SEMPRE de hoje** (dono, 02/12/2026, definitivo: "a da fronteira está desatualizada"): havendo qualquer
   notícia de fronteira elegível do dia, a 3ª é dela; a relevância mínima só escolhe entre as de hoje, nunca traz a de ontem.
   Só sem nenhuma de hoje (logo após a meia-noite) valem as de ontem (`poolFr` em `assets/central.js`).
+  Sem nenhuma RELEVANTE hoje, vale a relevante das últimas 24 h antes da pequena de hoje (dono, 19/12/2026: "nove porções de
+  crack" em Cascavel ficou na 3ª porque 919 kg e R$ 160 mil da fronteira já eram a 1ª e a 2ª; `fr24Rel`).
   **Rodízio dos destaques** (dono, 02/12/2026; substitui o "sem rodízio" de 01/12): a cada 2 h a 1ª e a 2ª giram, em pares,
   entre as 6 maiores relevantes do dia; a Fronteira gira entre as 3 primeiras do nível mais alto (`RODIZIO` em
   `assets/central.js`). A mesma apreensão nunca ocupa dois lugares nem duas vagas do rodízio
