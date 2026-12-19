@@ -327,7 +327,10 @@ function renderInicio() {
   // hoje, uma relevante de ontem ficava no topo). Só sem nenhuma de hoje vale a das últimas 48 h.
   const frHoje = candFr(24).filter(ehHoje);
   const frHojeRel = frHoje.filter(relevante);
-  const poolFr = frHojeRel.length ? frHojeRel : (frHoje.length ? frHoje : candFr(48).filter((n) => diaBR(n.data) === ontem));
+  // Sem relevante hoje (dono, 19/12/2026: "nove porções de crack" em Cascavel ficou na 3ª com 919 kg e R$ 160 mil da fronteira
+  // já na 1ª e na 2ª: "não tem a relevância para estar aqui"): vale a relevante das últimas 24 h antes da pequena de hoje.
+  const fr24Rel = candFr(24).filter(relevante);
+  const poolFr = frHojeRel.length ? frHojeRel : fr24Rel.length ? fr24Rel : (frHoje.length ? frHoje : candFr(48).filter((n) => diaBR(n.data) === ontem));
   const ordFr = [...poolFr].sort((a, b) => nivelFr(a) - nivelFr(b) || (Boolean(b.fotoMaterial) - Boolean(a.fotoMaterial)) || pesoApreensao(b) - pesoApreensao(a) || nota(b) - nota(a) || b.data - a.data);
   // Fronteira: gira a cada 2 h entre as 3 primeiras do nível mais alto (dono, 02/12/2026).
   const livresFr = ordFr.filter((n) => !principais.some((p) => mesmoFato(n, p)));
