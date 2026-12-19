@@ -44,3 +44,11 @@ def test_valor_em_cigarros_com_prejuizo_conta():
              ['Passageiro de ônibus é preso com R$ 100 mil em drogas durante fiscalização em Penápolis', 1e5]]
     out = subprocess.run(['node', '-e', js, str(RAIZ), json.dumps(casos)], capture_output=True, text=True, check=True).stdout
     assert json.loads(out) == [1e6, 0, 0]
+
+
+def test_cigarros_e_cheques_nao_se_juntam():
+    from duplicatas import titulos_em_conflito
+    a = 'Fuga com prejuízo milionário: PM Rodoviária apreende R$ 1 milhão em cigarros em Araçatuba'
+    assert titulos_em_conflito(a, 'Operação apreende R$ 1 milhão em cheques em Araçatuba')
+    assert titulos_em_conflito(a, 'Polícia Civil cumpre mandados na região contra esquema de sorteios falsos que usava o nome de Santa Casa')
+    assert not titulos_em_conflito(a, 'Polícia Militar apreende cigarros em Araçatuba')
