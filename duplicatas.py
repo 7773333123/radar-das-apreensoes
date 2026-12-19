@@ -106,7 +106,10 @@ MATERIAL_TITULO = [('maconha', r'maconha|skunk|supermaconha|haxixe|cannabis'), (
 # carne x pistolas x R$ 1 milhão x R$ 5 milhões; o auditor juntou 262 kg de maconha com 260 celulares).
 UNIOES_FRACAS = {'foto', 'auditor'}  # foto só parecida (não idêntica nem recortada) e nota do auditor
 _MAT_FATO = [('carne', r'carnes?|bovina|frango|su[íi]na'), ('cabelo', r'cabelos?'),
-             ('celulares', r'celulares?|iphones?|smartphones?|aparelhos telef[ôo]nicos')]
+             ('celulares', r'celulares?|iphones?|smartphones?|aparelhos telef[ôo]nicos'),
+             # "R$ 1 milhão em cigarros" x "R$ 1 milhão em cheques" do esquema de sorteios em Araçatuba (dono, 19/12/2026:
+             # viraram uma notícia só, com a foto da Santa Casa Prêmios na apreensão de cigarros)
+             ('cheques', r'cheques?'), ('sorteios', r'sorteios?|rifas?')]
 
 
 def materiais_fato(t):
