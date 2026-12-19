@@ -707,9 +707,14 @@ def quantidades_em_conflito(qa, qb):
     """Quantidade do MESMO material muito diferente: 2 t x 6 t de maconha.
     Tolera 25%, e até 1,5 vez quando o menor é número redondo ("mais de uma tonelada" x
     1,4 tonelada; "mais de 100 armas" x 118 armas)."""
+    fa, fb = (qa or {}).get('fuz'), (qb or {}).get('fuz')
     qa, qb = _familia(qa), _familia(qb)
     for m in set(qa) & set(qb):
         menor, maior = sorted((qa[m], qb[m]))
+        # "300 kg de droga e fuzil" x "300 kg de maconha e três armas" (dono, 19/12/2026): a fonte que só cita o fuzil
+        # não contradiz o total de armas da outra.
+        if m == 'arm' and menor in (fa, fb) and (qa[m] == fa if qa[m] == menor else qb[m] == fb):
+            continue
         if maior - menor <= 0.25 * maior:
             continue
         if menor > 0 and _redondo(menor) and maior <= 1.5 * menor:
