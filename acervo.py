@@ -22,6 +22,7 @@ Se outra coleta gravou antes, apaga o que subiu, baixa a versão nova, mescla
 (mesclar_acervo.py), regenera o site e tenta de novo.
 """
 import gzip
+import zlib
 import hashlib
 import json
 import os
@@ -143,13 +144,26 @@ def baixar_versao(parte, campo, destino_dir=None):
 
 def baixar_acervo_parte(parte, destino):
     """Acervo de uma parte em `destino` (vazio se a parte ainda não existe). Devolve o nome da versão."""
-    nome, gz = baixar_versao(parte, 'acervo')
-    if not nome:
-        destino.write_text(json.dumps({'noticias': []}), encoding='utf-8')
-        return ''
-    with gzip.open(gz, 'rb') as f, open(destino, 'wb') as out:
-        shutil.copyfileobj(f, out)
-    return nome
+    # Download cortado no meio (dono, 23/12/2026: a rotação diária #38 caiu com "Compressed file ended before the
+    # end-of-stream marker" depois de 2 h de trabalho): baixa de novo até 3 vezes antes de desistir.
+    for tentativa in range(3):
+        nome, gz = baixar_versao(parte, 'acervo')
+        if not nome:
+            destino.write_text(json.dumps({'noticias': []}), encoding='utf-8')
+            return ''
+        try:
+            with gzip.open(gz, 'rb') as f, open(destino, 'wb') as out:
+                shutil.copyfileobj(f, out)
+            return nome
+        except (EOFError, gzip.BadGzipFile, zlib.error) as exc:
+            if tentativa == 2:
+                raise
+            print(f'{nome} veio incompleto ({exc}); baixando de novo...', flush=True)
+            try:
+                gz.unlink()
+            except OSError:
+                pass
+            time.sleep(15)
 
 
 def baixar(site=False, parte='quente'):
