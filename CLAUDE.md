@@ -202,6 +202,9 @@ Regras definidas pelo dono do site. Valem para a coleta, a geração do site e q
   grupos cujo material/valor da maioria é outro (`titulos_em_conflito`, `grupos_em_conflito`); título com o mesmo valor em
   lugares diferentes (BR-277 x hotel x aduana) não une (`locais_em_conflito`); valor redondo sozinho ("R$ 1 milhão") só une
   até 2 dias, salvo nome próprio em comum (`_so_redondos`).
+- **Notícia com texto na página é indexável** (dono, 27/12/2026: Search Console com 13,3 mil "noindex", entre elas apreensões
+  com trecho de ~70%): `indexavel(n, t)` em `api/pagina.js` conta o trecho/texto do lote (`temTexto`); o sitemap usa `COM_TEXTO`,
+  preenchido em `escreverLotesNt`. Título em espanhol ("Ecuador: decomisos de cigarrillos...") é exterior (`classificar.em_espanhol`).
 - Notícias de Portugal/exterior, páginas que não são notícia e logotipo no lugar de foto ficam fora do site.
   Fato no exterior (México, EUA, Europa...) sem polícia/lugar do Brasil no título: `classificar.exterior` (22/11/2026).
   Veículo estrangeiro em português (Vietnam.vn) ou domínio de país estrangeiro fica fora (`SITES_EXTERIOR`, `_TLD_EXTERIOR`,

@@ -128,7 +128,7 @@ function enxugarParaNavegador(feed, recente) {
 // apontam para a exibida (a). ~40 notícias por lote: a página da notícia e o leitor baixam e leem poucos KB.
 // Substitui det/<i % 256>.json (lotes de MB, pesados demais para a função e para o celular).
 function escreverLotesNt(pastasDet, extras, todasEnx, categorias, destino) {
-  const { NT } = require('../api/pagina.js');
+  const { NT, COM_TEXTO, temTexto } = require('../api/pagina.js');
   const lotes = Array.from({ length: NT }, () => ({ _c: categorias }));
   const porI = new Map(todasEnx.map((n) => [n.i, n]));
   const curta = (x) => ({ i: x.i, t: x.t, d: x.d, f: x.f, c: x.c, uf: x.uf, img: x.img });  // o mínimo para a lista (tamanho do Pages)
@@ -158,7 +158,10 @@ function escreverLotesNt(pastasDet, extras, todasEnx, categorias, destino) {
       if (fs.existsSync(arq)) Object.assign(obj, JSON.parse(fs.readFileSync(arq, 'utf8')));
     }
     for (const [i, campos] of Object.entries(extras[nome] || {})) Object.assign(obj[i] ??= {}, campos);
-    for (const [i, t] of Object.entries(obj)) { const e = lotes[Number(i) % NT][i]; if (e && e.n) e.t = t; }
+    for (const [i, t] of Object.entries(obj)) {
+      const e = lotes[Number(i) % NT][i];
+      if (e && e.n) { e.t = t; if (temTexto(t)) COM_TEXTO.add(e.n.i); }  // sitemap: notícia com trecho é indexável
+    }
     delete extras[nome];
   }
   fs.mkdirSync(destino, { recursive: true });

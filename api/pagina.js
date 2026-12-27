@@ -229,7 +229,13 @@ function cidades() {
 }
 // Só vão para o índice do Google as notícias com conteúdo próprio relevante: o
 // Google penaliza sites com milhares de páginas parecidas e pouco valor próprio.
-const indexavel = (n) => Boolean(n.x || n.q || (n.o && n.o.length) || (n.r && (n.r.length >= 200 || n.r.endsWith('…'))) || n.g);
+// Notícia com texto na página = indexável (dono, 27/12/2026: Search Console com 13,3 mil "noindex", entre elas apreensões com
+// trecho de ~70% da reportagem; a regra olhava só o resumo curto do feed). t = campos completos do lote (trecho tr, texto s/sx).
+// COM_TEXTO: ids com trecho/texto, preenchido na publicação (scripts/baixar-dados.js) para o sitemap, que só vê o feed.
+const COM_TEXTO = new Set();
+const temTexto = (t) => Boolean(t && ((t.tr && t.tr.length >= 200) || t.s || (Array.isArray(t.sx) && t.sx.length)));
+const indexavel = (n, t) => Boolean(n.x || n.q || (n.o && n.o.length) || (n.r && (n.r.length >= 200 || n.r.endsWith('…'))) || n.g
+  || temTexto(t) || COM_TEXTO.has(n.i));
 const data = (n) => (n.d ? new Date(n.d.length === 16 ? n.d + 'Z' : n.d) : null);
 const fmtData = (d, hora = false) => (d ? d.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: 'numeric', month: 'long', year: 'numeric',
   ...(hora ? { hour: '2-digit', minute: '2-digit' } : {}) }) : '');
@@ -463,7 +469,7 @@ ${relacionadas.length ? `<div class="section-head"><h2>Mais de ${esc(cats[(n.c |
     isBasedOn: url || undefined, author: { '@type': 'Organization', name: n.f || 'Radar das Apreensões' },
     publisher: { '@type': 'Organization', name: 'Radar das Apreensões', logo: { '@type': 'ImageObject', url: `${SITE}/img/icone-512.png` } },
   };
-  return { html: pagina({ titulo: `${corta(n.t, 90)} | Radar das Apreensões`, descricao, canonico: urlNoticia(n), imagem: fotos[0], atual: 'Notícias', corpo, jsonld, indexar: indexavel(n) }), canonico: urlNoticia(n) };
+  return { html: pagina({ titulo: `${corta(n.t, 90)} | Radar das Apreensões`, descricao, canonico: urlNoticia(n), imagem: fotos[0], atual: 'Notícias', corpo, jsonld, indexar: indexavel(n, t) }), canonico: urlNoticia(n) };
 }
 
 function relacionadasDe(noticias, n) {
@@ -858,6 +864,8 @@ module.exports.carregar = carregar;
 module.exports.noticiaCompleta = noticiaCompleta;
 module.exports.urlNoticia = urlNoticia;
 module.exports.indexavel = indexavel;
+module.exports.COM_TEXTO = COM_TEXTO;
+module.exports.temTexto = temTexto;
 module.exports.rotasProntas = rotasProntas;
 module.exports.relacionadasDe = relacionadasDe;
 module.exports.paginaPronta = paginaPronta;
