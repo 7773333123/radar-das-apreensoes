@@ -1,0 +1,46 @@
+name: Conferir chave da IA (diário)
+# Dono, 27/12/2026 ("não deixe isso se repetir"): a chave ANTHROPIC_API_KEY passou a ser recusada (401) em 20-21/12 e
+# as fotos do material, a revisão dos títulos e o juiz de duplicatas pararam por 6 dias sem ninguém perceber.
+# Todo dia confere a chave numa consulta gratuita (lista de modelos, sem gasto) e o saldo/limite pela resposta das coletas.
+# Chave recusada: o job falha (o GitHub avisa o dono por e-mail) e abre um aviso em Issues com o passo a passo.
+on:
+  schedule:
+    - cron: '23 11 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Chave da Anthropic
+        id: chave
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then echo "status=vazia" >> "$GITHUB_OUTPUT"; exit 0; fi
+          code=$(curl -sS -o resp.json -w '%{http_code}' https://api.anthropic.com/v1/models?limit=1 \
+            -H "x-api-key: $ANTHROPIC_API_KEY" -H 'anthropic-version: 2023-06-01')
+          echo "HTTP $code"; head -c 300 resp.json; echo
+          echo "status=$code" >> "$GITHUB_OUTPUT"
+      - name: Avisar o dono
+        if: steps.chave.outputs.status != '200'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STATUS: ${{ steps.chave.outputs.status }}
+        run: |
+          titulo="Chave da IA recusada (HTTP $STATUS): fotos dos destaques e revisão dos títulos parados"
+          aberto=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "Chave da IA recusada in:title" --json number --jq 'length' 2>/dev/null || echo 0)
+          if [ "$aberto" = "0" ]; then
+            gh issue create -R "$GITHUB_REPOSITORY" --title "$titulo" --body "A conferência diária da chave ANTHROPIC_API_KEY falhou (HTTP $STATUS).
+          Sem ela param: a escolha da foto do material nos destaques (capas_ia), a revisão de português dos títulos e o juiz de notícias repetidas.
+
+          Como resolver:
+          1. Em platform.claude.com, toque em **Obter chave de API** e escolha **Em outro lugar**. Crie a chave (nome radar-site) e copie-a.
+          2. Abra https://github.com/$GITHUB_REPOSITORY/settings/secrets/actions/ANTHROPIC_API_KEY, cole a chave em **Value** e toque em **Update secret**.
+          3. Rode de novo **Conferir chave da IA (diário)** em Actions para confirmar e feche este aviso." || true
+          fi
+          echo "::error::Chave da IA recusada (HTTP $STATUS). Troque ANTHROPIC_API_KEY nos segredos do repositório."
+          exit 1

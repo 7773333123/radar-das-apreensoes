@@ -113,6 +113,9 @@ Regras definidas pelo dono do site. Valem para a coleta, a geração do site e q
   (`resumo_fatos.numerais_por_extenso`, `_idade_dos_presos`). Títulos das fontes: `revisar_titulos.py` (Claude Haiku,
   teto US$ 2/mês, na coleta expressa) corrige só erros claros; trava mantém números e nomes (`aceitavel`);
   registro em `revisao_titulos.json`. Roteiro dos Reels passa pela mesma revisão.
+  **Chave da IA conferida todo dia** (dono, 27/12/2026: "não deixe isso se repetir"; a chave foi recusada em 20-21/12 e fotos do
+  material e revisão pararam 6 dias): `verificar_ia.yml` testa a chave numa consulta sem custo; recusada, o job falha (e-mail do
+  GitHub) e abre um aviso em Issues com o passo a passo. `capas_ia.py` para na primeira recusa.
 - **Instagram sempre em dia** (dono, 04/12/2026: "se manter atualizado de todas as fontes de Instagram"): toda conta de
   `instagram_contas.json` é lida em rodízio pela coleta expressa (~1 h a volta); o filtro da legenda é LARGO (`videos_instagram.APREENSAO`:
   celulares, ouro, presos, operação...) e só descarta campanha/capacitação. Vídeo de apreensão que não entrou = ajustar o filtro na hora.

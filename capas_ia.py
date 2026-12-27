@@ -113,7 +113,11 @@ def main():
     pe, ps = PRECO_CLAUDE[MODELO]
     feitas = falhas = 0
 
+    recusada = []
+
     def classificar(par):
+        if recusada:
+            return None, None
         _, fotos = par
         imgs = [(f, miniatura(f)) for f in fotos]
         imgs = [(f, b) for f, b in imgs if b]
@@ -127,6 +131,12 @@ def main():
         try:
             r = client.messages.create(model=MODELO, max_tokens=300, messages=[{'role': 'user', 'content': conteudo}],
                                        output_config={'effort': 'low', 'format': {'type': 'json_schema', 'schema': ESQUEMA}})
+        except anthropic.AuthenticationError as erro:
+            # Chave recusada (dono, 27/12/2026: 6 dias parado com 150 erros por rodada): avisa uma vez e para.
+            if not recusada:
+                recusada.append(1)
+                print(f'::error::Capas: CHAVE DA IA RECUSADA ({erro.status_code}); troque ANTHROPIC_API_KEY nos segredos.', flush=True)
+            return None, None
         except (anthropic.APIStatusError, anthropic.APIConnectionError) as erro:
             print(f'Capas: erro na API: {erro!r}'[:200], flush=True)
             return None, None
