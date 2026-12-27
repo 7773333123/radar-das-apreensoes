@@ -214,7 +214,22 @@ def exterior_lide(titulo, lide):
     return bool(_LIDE_EXTERIOR.search(str(lide or '')[:200])) and not _ORGAO_BR.search(titulo or '')
 
 
+# Título em espanhol (dono, 27/12/2026: "Ecuador: decomisos de cigarrillos y cerveza colombiana de contrabando", Prensa
+# Mercosur, ia ao site e ao Google): palavras que não existem em português. Notícia em espanhol é do exterior.
+_ESPANHOL = re.compile(r'\b(?:decomis\w*|incaut\w*|cigarrillos?|cerveza|polic[íi]a nacional paraguaya|ecuador|'
+                       r'detenid[oa]s|aprehendid[oa]s|aprehensi[óo]n|droga[s]? incautada|marihuana|coca[íi]na incautada|'
+                       r'sin registro|facturas|kilos de droga en|y|del|los|las)\b', re.I)
+
+
+def em_espanhol(titulo):
+    palavras = _ESPANHOL.findall(titulo or '')
+    fortes = [p for p in palavras if p.lower() not in ('y', 'del', 'los', 'las')]
+    return bool(fortes) and len(palavras) >= 2
+
+
 def exterior(titulo):
+    if em_espanhol(titulo) and not _ORGAO_BR.search(titulo):
+        return True
     if _PRESIDIO_FORA.search(titulo) and not _ORGAO_BR.search(titulo):
         return True
     return bool(_EXTERIOR.search(titulo)) and not _BRASIL.search(titulo)
@@ -477,6 +492,8 @@ if __name__ == '__main__':
         ('Brasileiro é preso em Pedro Juan Caballero com 200 kg de maconha', 0),
         ('Guarda Costeira americana apreende cocaína em lancha', None),
         ('Polícia espanhola apreende 2 toneladas de haxixe em operação', None),
+        ('Ecuador: decomisos de cigarrillos y cerveza colombiana de contrabando sin registro sanitario ni facturas', None),
+        ('Policía incauta 300 kilos de marihuana y detiene a dos personas', None),
         ('Navio com 5 toneladas de cocaína é apreendido no Mediterrâneo', None),
         ('Autoridades colombianas apreendem submarino com cocaína', None),
         ('PF e polícia espanhola apreendem cocaína e prendem brasileiro', 0),
