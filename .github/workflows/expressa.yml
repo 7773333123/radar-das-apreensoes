@@ -66,7 +66,7 @@ jobs:
                 # (até 6 por rodada) e a foto nova é conferida antes de ir ao site.
                 timeout 200 python marcas_dagua.py --aprender --horas 3 --fontes 6 --marcar --dias 2 --limite 200 --timeout 8 || true
                 # Capa = foto do material apreendido (24/11/2026): o Claude Haiku marca as fotos das notícias novas.
-                timeout 240 python capas_ia.py --horas 36 --max 150 || true
+                timeout 240 python capas_ia.py --horas 168 --max 150 || true
                 timeout 120 python revisar_titulos.py --horas 36 --max 400 || true
                 # Vídeos dos canais oficiais no YouTube (26/11/2026): a cada rodada, pois o agendamento de hora
                 # em hora do GitHub falhava (só leitura do feed público; nada é baixado).
