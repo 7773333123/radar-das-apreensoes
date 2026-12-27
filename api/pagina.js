@@ -175,9 +175,18 @@ async function buscarNoticia(i) {
 // Notícia com os campos completos (link original, resumo inteiro, links das outras fontes),
 // que o feed publicado deixa em det/.
 async function noticiaCompleta(i, novo = false) {
-  const lote = await noticiaDoLote(i, novo);
+  let lote = await noticiaDoLote(i, novo);
   if (lote) return lote;
   if (lote === false) return null;
+  // Na Cloudflare (dono, 27/12/2026: Search Console com 69 páginas "Erro no servidor (5xx)"): lote fora do ar por um
+  // instante caía no caminho antigo, que lê o feed inteiro e estoura os 10 ms de processamento. Tenta o lote de novo;
+  // sem ele, responde 503 "volte em 2 min" (o Google tenta de novo) em vez de travar.
+  if (NO_WORKER) {
+    lote = await noticiaDoLote(i, true);
+    if (lote) return lote;
+    if (lote === false) return null;
+    const e = new Error('lote indisponível'); e.temporario = true; throw e;
+  }
   await carregar(null);  // sem lotes publicados ainda: caminho antigo (feed inteiro)
   const n = await buscarNoticia(i);
   if (!n) return null;
@@ -828,7 +837,8 @@ module.exports = async (req, res) => {
     }
   } catch (e) {
     console.error(e);
-    res.statusCode = 500;
+    if (e && e.temporario) res.setHeader('Retry-After', '120');
+    res.statusCode = e && e.temporario ? 503 : 500;
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
     return res.end('Erro ao montar a página.');
   }
