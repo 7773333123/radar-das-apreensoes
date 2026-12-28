@@ -39,7 +39,9 @@ PRECO_CLAUDE = {'claude-haiku-5-5': (0.10, 0.50), 'claude-sonnet-5-5': (2.00, 10
 # A conta pela tabela de preços ficou ~25% abaixo do gasto real do Console (24/11/2026: US$ 3,69 x US$ 4,58);
 # a diferença vem de cobranças que o cálculo não vê. Toda estimativa de gasto é multiplicada por este ajuste.
 AJUSTE_REAL = 1.25
-TETO_MENSAL_USD = 9.0
+# Dezembro/2026: +US$ 3 aprovados pelo dono (28/12/2026) para os últimos dias do mês; janeiro volta a US$ 9.
+import time as _time_teto
+TETO_MENSAL_USD = 12.0 if _time_teto.strftime('%Y-%m') == '2026-12' else 9.0
 ESCALONAR = 'claude-sonnet-5-5'  # o juiz Claude pergunta a este modelo quando fica incerto
 TETO_ESCALONAR_USD = 6.0  # acima deste gasto no mês, só o Haiku (o Sonnet custa ~17x mais)  # ao chegar aqui, o juiz Claude para e o juiz próprio (Qwen) assume até o mês virar
 
