@@ -6,7 +6,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from classificar import balanco, balanco_resumo, fato_antigo  # noqa: E402
 from localizar_uf import inferir_uf, _cidade_com_estado  # noqa: E402
 
-SIM = ['Acre apreende mais de 1,1 tonelada de drogas e registra 692 ocorrências de tráfico entre janeiro e outubro',
+SIM = ['OPERAÇÃO CERCO TERMINA COM 82 ADULTOS PRESOS, 12 ADOLESCENTES APREENDIDOS E MAIS DE 383 QUILOS DE DROGAS RETIRADOS DE CIRCULAÇÃO NO MARANHÃO',
+       'Acre apreende mais de 1,1 tonelada de drogas e registra 692 ocorrências de tráfico entre janeiro e outubro',
        'BPA atinge 300 armas apreendidas em Alagoas e vira 2ª unidade da PMAL',
        'PMES divulga resultados da Operação Black Friday 2026',
        'Acre apreende mais de 1,1 tonelada de drogas em dez meses de 2026; maconha representa 1.067 kg',
@@ -18,7 +19,9 @@ SIM = ['Acre apreende mais de 1,1 tonelada de drogas e registra 692 ocorrências
        'PF e PM apreendem mais de 750 kg de maconha em três ações durante o fim de semana',
        'FICCOs registram 188 prisões e mais de 750 kg de drogas apreendidas entre 16 e 22 de março',
        'Com trabalho integrado, Estado destaca desarticulação do narcotráfico após recorde histórico de apreensões pelas forças de segurança em SC']
-NAO = ['PRF apreende 798 kg de drogas em Anastácio (MS)',
+NAO = ['Operação termina com prisão e apreensão de 4 kg de cocaína e munições no Pq Aurorão',
+       'Operação Impacto termina com 2 presos e dois fuzis apreendidos em Volta Redonda',
+       'PRF apreende 798 kg de drogas em Anastácio (MS)',
        'Bolivianas são presas com quase 160 kg de drogas em ônibus na Anhanguera',
        'PF apreende R$ 547 mil e 6 kg de cocaína no Aeroporto de Guarulhos/SP',
        'Homem é preso com 20 kg de cocaína após três meses de investigação',
