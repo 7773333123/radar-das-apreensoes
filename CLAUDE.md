@@ -30,7 +30,8 @@ Regras definidas pelo dono do site. Valem para a coleta, a geração do site e q
   outra fonte), a notícia espera fora do site a leitura da matéria (~8 min, `_sem_texto`): nunca entra em branco.
   **Publicada já completa, nunca corrigida depois** (dono, 04/12/2026): notícia nova (desde 04/12) sem trecho/texto integral (dela
   ou de outra fonte) NÃO entra no site: espera a leitura, que traz junto o trecho de ~70% e TODAS as fotos da matéria (galeria)
-  (`_so_resumo`). Vídeo: procurado a cada rodada (Instagram das contas oficiais/imprensa, YouTube).
+  (`_so_resumo`). Depois da leitura feita (ou de 3 tentativas), esperar não traz mais nada: com resumo de 150+ caracteres ela entra
+  (dono, 28/12/2026: ~1.900 notícias ficavam fora para sempre porque o trecho lido não passava do resumo; `_lida`). Vídeo: procurado a cada rodada (Instagram das contas oficiais/imprensa, YouTube).
   **Porcentagem do trecho sobre o texto da reportagem** (05/12/2026): intertítulo, "Leia também" e contato não contam no
   tamanho (`tamanho_corpo`); abaixo de 65% vale o corte seguinte até 82% se ficar mais perto dos 70%; trechos curtos dos
   últimos 3 dias são relidos uma vez (`trecho_v` 4). Vídeo do YouTube incorporado no corpo da matéria da imprensa também

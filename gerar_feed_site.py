@@ -1157,6 +1157,10 @@ def main():
                     detalhe['tt'] = int(n['tamanho_texto'])
         if detalhe.get('tr'):
             item['_tr'] = 1
+        # Leitura já feita (ou tentada até o fim): esperar não traz mais nada (dono, 28/12/2026: ~1.900 notícias ficavam
+        # fora do site para sempre "aguardando a leitura", porque o trecho lido não passava do resumo do veículo).
+        if n.get('materia_lida') or int(n.get('tentativas_leitura') or 0) >= 3:
+            item['_lida'] = 1
         # Veículo que não libera a leitura (bloqueio, erro, página sem texto) ou link original
         # nunca encontrado: sem conteúdo para mostrar, a notícia não vai ao site. Se outro
         # veículo publicou o mesmo fato, a versão dele é a exibida (duplicatas.py).
@@ -1202,7 +1206,10 @@ def main():
 
     def _so_resumo(it):
         d = detalhes.get(it['i'] % LOTES, {}).get(str(it['i']), {})
-        return not (d.get('tr') or it.get('x') or it.get('ig')) and str(it.get('d', ''))[:16] >= COMPLETA_DESDE
+        if d.get('tr') or it.get('x') or it.get('ig') or str(it.get('d', ''))[:16] < COMPLETA_DESDE:
+            return False
+        # Lida e com resumo de verdade (150+ caracteres, dela ou da página): entra com ele.
+        return not (it.get('_lida') and len(max(str(it.get('r') or ''), str(d.get('r') or ''), key=len).strip()) >= 150)
     em_branco = {it['i'] for it in saida if _sem_texto(it) or _so_resumo(it)}
     if em_branco:
         saida = [it for it in saida if it['i'] not in em_branco]
@@ -1317,7 +1324,7 @@ def main():
     for item in saida:
         if item.get('_prod') and item.get('img'):
             item['pm'] = 1  # capa mostra o material apreendido (capas_ia): elegível aos 3 principais
-        for k in ('_h', '_iguais', '_lead', '_q', '_ufx', '_tr', '_bloq', '_cid', '_ag', '_pend', '_fx', '_mesma', '_txt', '_ofi', '_uff', '_mini', '_marca', '_prod', '_arq'):
+        for k in ('_h', '_iguais', '_lead', '_q', '_ufx', '_tr', '_bloq', '_cid', '_ag', '_pend', '_fx', '_mesma', '_txt', '_ofi', '_uff', '_mini', '_marca', '_prod', '_arq', '_lida'):
             item.pop(k, None)
     for lote in list(detalhes):
         for chave in [c for c in detalhes[lote] if int(c) in removidas]:
