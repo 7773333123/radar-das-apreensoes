@@ -41,6 +41,13 @@ LEAD = ('A Polícia Rodoviária Federal apreendeu na tarde desta quinta-feira ma
         'escondidos no porta-malas de um carro de passeio durante fiscalização no km 10 da BR-364, em Vilhena. '
         'O motorista, de 34 anos, foi preso em flagrante e encaminhado à Polícia Civil.')
 AVANCADOS = [
+    # Mesma Hilux da PRF em Cascavel: "1,5 tonelada de maconha" x "duas toneladas de drogas" (dono, 28/12/2026: 1ª e 3ª principal).
+    ({'t': 'PRF apreende 1,5 tonelada de maconha em Hilux furtada em Cascavel', 'd': '2026-12-28T19:15', 'uf': 'PR', '_cid': 'Cascavel'},
+     {'t': 'Hilux é apreendida pela PRF com duas toneladas de drogas em Cascavel', 'd': '2026-12-28T07:27', 'uf': 'PR', '_cid': 'Cascavel'}, True),
+    ({'t': 'PRF apreende 1,5 tonelada de maconha em Hilux furtada em Cascavel', 'd': '2026-12-28T19:15', 'uf': 'PR', '_cid': 'Cascavel'},
+     {'t': 'PRF apreende 2 toneladas de maconha em caminhão em Cascavel', 'd': '2026-12-28T07:27', 'uf': 'PR', '_cid': 'Cascavel'}, False),
+    ({'t': 'PRF apreende 1,5 tonelada de maconha em Hilux furtada em Cascavel', 'd': '2026-12-28T19:15', 'uf': 'PR', '_cid': 'Cascavel'},
+     {'t': 'Hilux é apreendida pela PRF com 500 kg de cocaína em Cascavel', 'd': '2026-12-28T07:27', 'uf': 'PR', '_cid': 'Cascavel'}, False),
     # Mesma foto de divulgação da Receita em releases diferentes (dono, 09/12/2026: 86 notícias de Foz viraram uma).
     ({'t': 'Receita Federal e Polícia Federal apreendem meia tonelada de carne in natura em Foz', 'd': '2026-11-24', 'uf': 'PR', '_h': H},
      {'t': 'Receita Federal encontra 7 pistolas de 9 mm em caixas de sabão em pó', 'd': '2026-11-25', 'uf': 'PR', '_h': H}, False),

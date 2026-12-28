@@ -1203,6 +1203,20 @@ def _mesma_grande(qa, qb, tolerancia=0.2, escala=1):
     return False
 
 
+def _mesma_grande_droga(qa, qb):
+    """Droga em grande quantidade (300 kg+) nos dois, "drogas" valendo por qualquer droga, a até 35%."""
+    drogas = ('coc', 'mac', 'skh', 'cra', 'sin', 'dro')
+    da = [v for m, v in (qa or {}).items() if m in drogas]
+    db = [v for m, v in (qb or {}).items() if m in drogas]
+    if not da or not db:
+        return False
+    for m in set(qa) & set(qb):
+        if m in drogas and m != 'dro' and abs(qa[m] - qb[m]) > 0.35 * max(qa[m], qb[m]):
+            return False
+    a, b = max(da), max(db)
+    return min(a, b) >= 300 and abs(a - b) <= 0.35 * max(a, b)
+
+
 def _numero_raro(comuns):
     """Número com 3+ algarismos significativos (581, 234,4, 7.603): raro de repetir por acaso."""
     for w in comuns:
@@ -1534,6 +1548,13 @@ def agrupar(itens, motivos=None):
                 _esp[k] = {w for w in palavras_proprias_foto(itens[k]['t']) if w not in REGULACAO}
         return _esp[a] & _esp[b]
 
+    def esp_sem_cidade(a, b):
+        # Palavra própria em comum além da cidade do fato (Hilux, nome do bairro, da operação).
+        cid = set()
+        for k in (a, b):
+            cid |= palavras(normal(itens[k].get('_cid') or ''))
+        return {w for w in especificas(a, b) if w not in cid}
+
     mats = [materiais_titulo(t) for t in tt]
     for a, b in candidatos:
         if mats[a] and mats[b] and not (mats[a] & mats[b]):
@@ -1548,8 +1569,9 @@ def agrupar(itens, motivos=None):
             uf_fraco = True
         else:
             uf_fraco = False
-        if qt[a] and qt[b] and not compativeis(qt[a], qt[b]):
-            continue
+        if qt[a] and qt[b] and not compativeis(qt[a], qt[b]) and not (
+                mesma_cid(a, b) and _mesma_grande_droga(qs[a] or q_titulo(tt[a]), qs[b] or q_titulo(tt[b])) and esp_sem_cidade(a, b)):
+            continue  # 1,5 t x "duas toneladas" na mesma cidade com a mesma Hilux: arredondamento
         if quantidades_em_conflito(q_titulo(tt[a]), q_titulo(tt[b])):
             continue  # 2 t x 6 t de maconha ("duas cidades" não é quantidade de droga)
         if dia[a] is None or dia[b] is None:
@@ -1607,6 +1629,11 @@ def agrupar(itens, motivos=None):
             # que cada veículo cite uma cidade (perseguição de Sidrolândia a Campo Grande) — desde
             # que o texto de uma cite a cidade da outra (Arapongas x Nova Santa Rosa: fatos diferentes).
             unir(a, b, 'grande-apreensao-uf')
+        elif delta <= 1 and mesma_cid(a, b) and _mesma_grande_droga(qs[a] or q_titulo(tt[a]), qs[b] or q_titulo(tt[b])) and esp_sem_cidade(a, b):
+            # Mesma cidade, até 1 dia, droga em tonelada nos dois títulos ("1,5 tonelada de maconha" x "duas
+            # toneladas de drogas") e palavra própria em comum (Hilux): o mesmo fato, cada veículo arredonda
+            # (dono, 28/12/2026: Cascavel na 1ª e na 3ª principal; o juiz de IA estava no teto do mês).
+            unir(a, b, 'grande-droga-cidade')
         elif delta <= 2 and proprias and _numero_raro(inf[a] & inf[b]):
             # Mesmo número incomum no título ("R$ 581 milhões", "7.603 kg") + palavra própria.
             unir(a, b, 'numero-raro')
