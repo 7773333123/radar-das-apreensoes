@@ -6,7 +6,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from classificar import balanco, balanco_resumo, fato_antigo  # noqa: E402
 from localizar_uf import inferir_uf, _cidade_com_estado  # noqa: E402
 
-SIM = ['OPERAÇÃO CERCO TERMINA COM 82 ADULTOS PRESOS, 12 ADOLESCENTES APREENDIDOS E MAIS DE 383 QUILOS DE DROGAS RETIRADOS DE CIRCULAÇÃO NO MARANHÃO',
+SIM = ['DRACCO fecha 2026 com 599 prisões e mais de 1,6 tonelada de drogas apreendidas na Paraíba',
+       'Quase 12 vezes mais: valor de canetas emagrecedoras apreendidas dispara e chega a R$ 111 milhões no Paraná',
+       'OPERAÇÃO CERCO TERMINA COM 82 ADULTOS PRESOS, 12 ADOLESCENTES APREENDIDOS E MAIS DE 383 QUILOS DE DROGAS RETIRADOS DE CIRCULAÇÃO NO MARANHÃO',
        'Acre apreende mais de 1,1 tonelada de drogas e registra 692 ocorrências de tráfico entre janeiro e outubro',
        'BPA atinge 300 armas apreendidas em Alagoas e vira 2ª unidade da PMAL',
        'PMES divulga resultados da Operação Black Friday 2026',
@@ -19,7 +21,8 @@ SIM = ['OPERAÇÃO CERCO TERMINA COM 82 ADULTOS PRESOS, 12 ADOLESCENTES APREENDI
        'PF e PM apreendem mais de 750 kg de maconha em três ações durante o fim de semana',
        'FICCOs registram 188 prisões e mais de 750 kg de drogas apreendidas entre 16 e 22 de março',
        'Com trabalho integrado, Estado destaca desarticulação do narcotráfico após recorde histórico de apreensões pelas forças de segurança em SC']
-NAO = ['Operação termina com prisão e apreensão de 4 kg de cocaína e munições no Pq Aurorão',
+NAO = ['PRF fecha rodovia e apreende 200 kg de maconha em Cascavel',
+       'Operação termina com prisão e apreensão de 4 kg de cocaína e munições no Pq Aurorão',
        'Operação Impacto termina com 2 presos e dois fuzis apreendidos em Volta Redonda',
        'PRF apreende 798 kg de drogas em Anastácio (MS)',
        'Bolivianas são presas com quase 160 kg de drogas em ônibus na Anhanguera',
