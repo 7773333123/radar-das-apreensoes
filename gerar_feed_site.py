@@ -443,6 +443,9 @@ from fotos_orb import MIN_COBERTURA as MIN_COBERTURA_FOTO, MIN_PONTOS as MIN_PON
 BLOQUEIO_LEITURA = re.compile(r'^(?:erro_HTTPError|http_4\d\d|texto_insuficiente|nao_html|erro_nao_html|.*robots.*|.*bloque.*|.*paywall.*)$')
 
 
+_G1_VIDEO = re.compile(r'^https?://g1\.globo\.com/.+/videos?[-/]')
+
+
 def leitura_bloqueada(n):
     """A página do veículo não pode ser lida (bloqueio, erro definitivo, sem texto), ou o
     link original não foi achado depois de todas as tentativas."""
@@ -1157,6 +1160,12 @@ def main():
                     detalhe['tt'] = int(n['tamanho_texto'])
         if detalhe.get('tr'):
             item['_tr'] = 1
+        # Página só de vídeo do g1 ("/video/", sem texto): entra com o título e o link para o vídeo no g1, sem copiar o vídeo
+        # (dono, 30/12/2026: "PM apreende 200 kg de drogas" em Marabá ficava fora por não ter texto).
+        if not (detalhe.get('tr') or item.get('x') or (item.get('r') or '').strip()) and _G1_VIDEO.search(
+                str(n.get('url_original') or n.get('url') or '')):
+            item['r'] = 'Reportagem em vídeo do g1. Assista na página da fonte.'
+            item['_vg'] = 1
         # Leitura já feita (ou tentada até o fim): esperar não traz mais nada (dono, 28/12/2026: ~1.900 notícias ficavam
         # fora do site para sempre "aguardando a leitura", porque o trecho lido não passava do resumo do veículo).
         if n.get('materia_lida') or int(n.get('tentativas_leitura') or 0) >= 3:
@@ -1206,7 +1215,7 @@ def main():
 
     def _so_resumo(it):
         d = detalhes.get(it['i'] % LOTES, {}).get(str(it['i']), {})
-        if d.get('tr') or it.get('x') or it.get('ig') or str(it.get('d', ''))[:16] < COMPLETA_DESDE:
+        if d.get('tr') or it.get('x') or it.get('ig') or it.get('_vg') or str(it.get('d', ''))[:16] < COMPLETA_DESDE:
             return False
         # Lida e com resumo de verdade (150+ caracteres, dela ou da página): entra com ele.
         return not (it.get('_lida') and len(max(str(it.get('r') or ''), str(d.get('r') or ''), key=len).strip()) >= 150)
@@ -1324,7 +1333,7 @@ def main():
     for item in saida:
         if item.get('_prod') and item.get('img'):
             item['pm'] = 1  # capa mostra o material apreendido (capas_ia): elegível aos 3 principais
-        for k in ('_h', '_iguais', '_lead', '_q', '_ufx', '_tr', '_bloq', '_cid', '_ag', '_pend', '_fx', '_mesma', '_txt', '_ofi', '_uff', '_mini', '_marca', '_prod', '_arq', '_lida'):
+        for k in ('_h', '_iguais', '_lead', '_q', '_ufx', '_tr', '_bloq', '_cid', '_ag', '_pend', '_fx', '_mesma', '_txt', '_ofi', '_uff', '_mini', '_marca', '_prod', '_arq', '_lida', '_vg'):
             item.pop(k, None)
     for lote in list(detalhes):
         for chave in [c for c in detalhes[lote] if int(c) in removidas]:
