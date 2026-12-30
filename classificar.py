@@ -248,6 +248,8 @@ _BALANCO = re.compile(
     r'\b(?:entre \d{1,2}º? e \d{1,2} de (?:janeiro|fevereiro|mar[çc]o|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)\b|entre (?:janeiro|fevereiro|mar[çc]o|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)\b'
     # 28/12/2026: "Operação Cerco termina com 82 adultos presos ... 383 quilos" (soma das ações do mês, já publicadas uma a uma).
     r'|opera[çc][ãa]o \w+(?: \w+)? (?:termina|encerra|chega ao fim)\w* com \d{2,} (?:adultos |pessoas |suspeitos )?(?:presos|pris[õo]es)'
+    # 30/12/2026: "DRACCO fecha 2026 com 599 prisões e 1,6 tonelada"; "Quase 12 vezes mais: valor de canetas ... dispara e chega a R$ 111 milhões".
+    r'|\bfecha (?:o ano(?: de)? )?20\d\d com|\bfecha o ano com|\b\d+ vezes mais\b|\bdispara e chega a'
     r'|desde (?:o in[íi]cio d[oe]|janeiro)|ao longo d[oe] (?:ano|m[êe]s|semestre)|no acumulado|acumulad[oa]s? (?:em|no|do|de)'
     r'|balan[çc]o|integra\w* (?:a |uma )?opera[çc][ãa]o nacional|atinge (?:a marca de )?\d|registra \d[\d.]* ocorr|em \d+ (?:dias|meses) de opera|resultados? d[ao] opera[çc][ãa]o'
     r'|neste ano|este ano|no ano de|no primeiro semestre|no segundo semestre|(?:em|no) 20\d\d\b'

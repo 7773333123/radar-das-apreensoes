@@ -85,6 +85,8 @@ Regras definidas pelo dono do site. Valem para a coleta, a geração do site e q
   R$ 100 mil+; enquanto o dia não tiver 2 assim, os destaques ficam com as maiores de ontem (`relevante` em `assets/central.js`).
   **Balanço de período fora do topo** (01/12/2026): "entre janeiro e…", "atinge 300 armas", "resultados da operação", "1,1 t em dez meses de 2026" ficam no
   site sem quantidade do dia e nunca vão aos destaques (`classificar.balanco`, campo `bl`; teste em `testes/test_balanco.py`).
+  Fim de ano (30/12/2026): "DRACCO fecha 2026 com 599 prisões", "12 vezes mais ... dispara e chega a R$ 111 milhões" e "Operação
+  Cerco termina com 82 presos" são balanço; "R$ 142 mil em multas" não é material apreendido (`VALOR_NAO_MATERIAL`).
   **Peso da apreensão** (01/12/2026, substitui "só kg de droga"): 1ª, 2ª, Fronteira e listas pela soma em R$ aproximados
   (`pesoApreensao` em `assets/central.js`): cocaína/crack R$ 50 mil/kg (sempre acima das outras drogas), outras drogas
   R$ 2 mil/kg, fuzil R$ 60 mil, arma R$ 6 mil, munição R$ 15 e o VALOR do material apreendido (mercadorias, celulares,

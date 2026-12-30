@@ -41,9 +41,12 @@ def test_valor_em_cigarros_com_prejuizo_conta():
     """
     casos = [['Fuga com prejuízo milionário: PM Rodoviária apreende R$ 1 milhão em cigarros em Araçatuba', 1e6],
              ['Operação causa prejuízo de R$ 2 milhões ao tráfico', 2e6],
-             ['Passageiro de ônibus é preso com R$ 100 mil em drogas durante fiscalização em Penápolis', 1e5]]
+             ['Passageiro de ônibus é preso com R$ 100 mil em drogas durante fiscalização em Penápolis', 1e5],
+             # 30/12/2026: multa não é material apreendido (ia à lista das melhores com R$ 142 mil).
+             ['Polícia Rodoviária apreende Mustang GT com R$ 142 mil em multas', 142e3],
+             ['Fiscalização encontra fundo falso e apreende R$ 245 mil em mercadorias estrangeiras', 245e3]]
     out = subprocess.run(['node', '-e', js, str(RAIZ), json.dumps(casos)], capture_output=True, text=True, check=True).stdout
-    assert json.loads(out) == [1e6, 0, 0]
+    assert json.loads(out) == [1e6, 0, 0, 0, 245e3]
 
 
 def test_cigarros_e_cheques_nao_se_juntam():

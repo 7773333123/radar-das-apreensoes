@@ -146,6 +146,9 @@ def quantidades(fatos):
     return q
 
 
+_VALOR_NAO_MATERIAL = re.compile(r'(?i)R\$\s*[\d.,]+\s*(?:mil|milh\w+|bilh\w+)?\s+(?:em|de) (?:multas?|d[ée]bitos?|d[íi]vidas?|impostos?|tributos?|IPVA)\b')
+
+
 def valor_do_titulo(titulo):
     """Maior valor em R$ escrito no título (0 se não houver)."""
     mult = {'mil': 1e3, 'milhão': 1e6, 'milhões': 1e6, 'mi': 1e6, 'bilhão': 1e9, 'bilhões': 1e9, 'bi': 1e9}
@@ -166,6 +169,9 @@ def enriquecer(item, fatos):
         item['vq'] = q.pop('val')
     # Valor em R$ no TÍTULO manda (07/12/2026: "Operação em SC apreende pilhas de dinheiro e barcos de R$ 4,5 milhões"
     # contava R$ 1,3 bilhão, valor movimentado pelo grupo citado no texto, e passava à frente das apreensões reais).
+    # "Mustang GT com R$ 142 mil em multas" (30/12/2026): multa, dívida ou imposto não é material apreendido.
+    if item.get('vq') and _VALOR_NAO_MATERIAL.search(item.get('t') or ''):
+        item.pop('vq')
     tv = valor_do_titulo(item.get('t'))
     if tv and item.get('vq') and item['vq'] > tv:
         item['vq'] = tv
