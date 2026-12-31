@@ -1204,7 +1204,7 @@ def _mesma_grande(qa, qb, tolerancia=0.2, escala=1):
 
 
 def _mesma_grande_droga(qa, qb):
-    """Droga em grande quantidade (300 kg+) nos dois, "drogas" valendo por qualquer droga, a até 35%."""
+    """Droga em grande quantidade (300 kg+; cocaína/crack/sintéticas 20 kg+) nos dois, "drogas" valendo por qualquer droga, a até 35%."""
     drogas = ('coc', 'mac', 'skh', 'cra', 'sin', 'dro')
     da = [v for m, v in (qa or {}).items() if m in drogas]
     db = [v for m, v in (qb or {}).items() if m in drogas]
@@ -1214,7 +1214,17 @@ def _mesma_grande_droga(qa, qb):
         if m in drogas and m != 'dro' and abs(qa[m] - qb[m]) > 0.35 * max(qa[m], qb[m]):
             return False
     a, b = max(da), max(db)
-    return min(a, b) >= 300 and abs(a - b) <= 0.35 * max(a, b)
+    if abs(a - b) > 0.35 * max(a, b):
+        return False
+    if min(a, b) >= 300:
+        return True
+    # Cocaína/sintéticas valem muito mais por quilo: 20 kg+ da mesma droga no mesmo bairro já é a mesma
+    # apreensão ("cerca de 50 kg de cocaína ... no Antares" x "36 quilos de cocaína ... no Antares", Maceió,
+    # dono 31/12/2026: as duas ocupavam destaques).
+    for m in ('coc', 'sin', 'cra'):
+        if min((qa or {}).get(m, 0), (qb or {}).get(m, 0)) >= 20:
+            return True
+    return False
 
 
 def _numero_raro(comuns):
@@ -1572,7 +1582,8 @@ def agrupar(itens, motivos=None):
         if qt[a] and qt[b] and not compativeis(qt[a], qt[b]) and not (
                 mesma_cid(a, b) and _mesma_grande_droga(qs[a] or q_titulo(tt[a]), qs[b] or q_titulo(tt[b])) and esp_sem_cidade(a, b)):
             continue  # 1,5 t x "duas toneladas" na mesma cidade com a mesma Hilux: arredondamento
-        if quantidades_em_conflito(q_titulo(tt[a]), q_titulo(tt[b])):
+        if quantidades_em_conflito(q_titulo(tt[a]), q_titulo(tt[b])) and not (
+                mesma_cid(a, b) and _mesma_grande_droga(q_titulo(tt[a]), q_titulo(tt[b])) and esp_sem_cidade(a, b)):
             continue  # 2 t x 6 t de maconha ("duas cidades" não é quantidade de droga)
         if dia[a] is None or dia[b] is None:
             continue

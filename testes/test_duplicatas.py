@@ -41,6 +41,12 @@ LEAD = ('A Polícia Rodoviária Federal apreendeu na tarde desta quinta-feira ma
         'escondidos no porta-malas de um carro de passeio durante fiscalização no km 10 da BR-364, em Vilhena. '
         'O motorista, de 34 anos, foi preso em flagrante e encaminhado à Polícia Civil.')
 AVANCADOS = [
+    # Mesma cocaína do Choque no Antares, Maceió: "cerca de 50 kg" x "36 quilos" (dono, 31/12/2026: duas nos destaques).
+    ({'t': 'Choque apreende cerca de 50 kg de cocaína, armas, rádios comunicadores e balaclavas no Antares', 'd': '2026-12-31T10:36', 'uf': 'AL', '_cid': 'Maceió'},
+     {'t': 'Polícia apreende 36 quilos de cocaína em imóvel abandonado no Antares', 'd': '2026-12-31T07:43', 'uf': 'AL', '_cid': 'Maceió'}, True),
+    # Bairros diferentes: não une.
+    ({'t': 'Choque apreende 50 kg de cocaína no Antares', 'd': '2026-12-31T10:36', 'uf': 'AL', '_cid': 'Maceió'},
+     {'t': 'Polícia apreende 40 quilos de cocaína no Jacintinho', 'd': '2026-12-31T07:43', 'uf': 'AL', '_cid': 'Maceió'}, False),
     # Mesma Hilux da PRF em Cascavel: "1,5 tonelada de maconha" x "duas toneladas de drogas" (dono, 28/12/2026: 1ª e 3ª principal).
     ({'t': 'PRF apreende 1,5 tonelada de maconha em Hilux furtada em Cascavel', 'd': '2026-12-28T19:15', 'uf': 'PR', '_cid': 'Cascavel'},
      {'t': 'Hilux é apreendida pela PRF com duas toneladas de drogas em Cascavel', 'd': '2026-12-28T07:27', 'uf': 'PR', '_cid': 'Cascavel'}, True),

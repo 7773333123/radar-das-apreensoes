@@ -206,7 +206,8 @@ Regras definidas pelo dono do site. Valem para a coleta, a geração do site e q
   grupos cujo material/valor da maioria é outro (`titulos_em_conflito`, `grupos_em_conflito`); título com o mesmo valor em
   lugares diferentes (BR-277 x hotel x aduana) não une (`locais_em_conflito`); mesma cidade, até 1 dia, droga de 300 kg+ nos dois
   títulos a até 35% e palavra própria além da cidade em comum UNE sem o juiz ("1,5 tonelada de maconha em Hilux" x "Hilux ... duas
-  toneladas de drogas", Cascavel, dono 28/12/2026: a mesma apreensão na 1ª e na 3ª principal; `_mesma_grande_droga`); valor redondo sozinho ("R$ 1 milhão") só une
+  toneladas de drogas", Cascavel, dono 28/12/2026: a mesma apreensão na 1ª e na 3ª principal; `_mesma_grande_droga`); cocaína/crack/sintéticas
+  já a partir de 20 kg ("cerca de 50 kg de cocaína ... no Antares" x "36 quilos de cocaína ... no Antares", Maceió, dono 31/12/2026); valor redondo sozinho ("R$ 1 milhão") só une
   até 2 dias, salvo nome próprio em comum (`_so_redondos`).
 - **Notícia com texto na página é indexável** (dono, 27/12/2026: Search Console com 13,3 mil "noindex", entre elas apreensões
   com trecho de ~70%): `indexavel(n, t)` em `api/pagina.js` conta o trecho/texto do lote (`temTexto`); o sitemap usa `COM_TEXTO`,
