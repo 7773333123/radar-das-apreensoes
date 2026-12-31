@@ -41,7 +41,7 @@ PRECO_CLAUDE = {'claude-haiku-5-5': (0.10, 0.50), 'claude-sonnet-5-5': (2.00, 10
 AJUSTE_REAL = 1.25
 # Dezembro/2026: +US$ 3 aprovados pelo dono (28/12/2026) para os últimos dias do mês; janeiro volta a US$ 9.
 import time as _time_teto
-TETO_MENSAL_USD = 12.0 if _time_teto.strftime('%Y-%m') == '2026-12' else 9.0
+TETO_MENSAL_USD = 0.0  # dono, 31/12/2026: "Não deixe gastar mais nada" (o juiz próprio, gratuito, assume)
 ESCALONAR = 'claude-sonnet-5-5'  # o juiz Claude pergunta a este modelo quando fica incerto
 TETO_ESCALONAR_USD = 6.0  # acima deste gasto no mês, só o Haiku (o Sonnet custa ~17x mais)  # ao chegar aqui, o juiz Claude para e o juiz próprio (Qwen) assume até o mês virar
 
