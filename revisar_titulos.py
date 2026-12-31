@@ -27,7 +27,7 @@ ARQUIVO = RAIZ / 'revisao_titulos.json'
 ACERVO = RAIZ / 'noticias.json'
 MODELO = 'claude-haiku-5-5'
 LOTE = 40
-TETO_USD = 2.0
+TETO_USD = 0.0  # dono, 31/12/2026: "Não deixe gastar mais nada"
 PEDIDO = ('Você é revisor de um jornal brasileiro. Revise os títulos de notícias abaixo segundo a norma-padrão do '
           'português do Brasil (Bechara, Cunha & Cintra, VOLP da ABL, Manual de Redação da Presidência da República, '
           'manuais da Folha e do Estadão). Corrija SÓ erros claros: ortografia, acentuação, crase, concordância '

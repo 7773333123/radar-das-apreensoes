@@ -28,7 +28,7 @@ ARQUIVO = RAIZ / 'capas_ia.json'
 ACERVO = RAIZ / 'noticias.json'
 MODELO = 'claude-haiku-5-5'
 MAX_FOTOS = 5
-TETO_USD = 8.0  # autorizado pelo dono do site (24/11/2026): todas as notícias
+TETO_USD = 0.0  # dono, 31/12/2026: "Não deixe gastar mais nada" (IA paga desligada)
 UA = 'Mozilla/5.0 (compatible; RadarDasApreensoes/1.0; +https://www.radardasapreensoes.com.br)'
 PERGUNTA = ('Estas fotos são de uma notícia policial brasileira sobre uma apreensão. Para cada foto, diga se ela '
             'MOSTRA o material apreendido em destaque: drogas (tabletes, pacotes, pó, plantas), armas, munições, '
