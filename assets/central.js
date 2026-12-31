@@ -293,9 +293,12 @@ function renderInicio() {
   const corteRod = top6.length > 1 ? pesoApreensao(top6[1]) / 2 : 0;
   for (let k = top6.length - 1; k >= 2; k--) if (pesoApreensao(top6[k]) < corteRod) top6.splice(k, 1);
   const RODIZIO = Math.floor(agora / (2 * 3600e3));
-  const parRod = top6.length > 2 ? (RODIZIO % Math.ceil(top6.length / 2)) * 2 : 0;
+  // A MUITO maior do dia fica FIXA na 1ª (dono, 31/12/2026: "1,1 tonelada de cocaína" em SC, R$ 55 mi, saía do topo no
+  // rodízio para dar vez a 50 kg): 3x ou mais o peso da 2ª maior não gira; a 2ª vaga gira entre as demais.
+  const fixa = top6.length > 2 && pesoApreensao(top6[0]) >= 3 * pesoApreensao(top6[1]);
+  const parRod = fixa ? 0 : top6.length > 2 ? (RODIZIO % Math.ceil(top6.length / 2)) * 2 : 0;
   const manchete = top6[parRod];
-  const segunda0 = top6[parRod + 1] || top6.find((n) => n !== manchete) || ordPrinc.find((n) => !mesmoFato(n, manchete));
+  const segunda0 = (fixa ? top6[1 + RODIZIO % (top6.length - 1)] : top6[parRod + 1]) || top6.find((n) => n !== manchete) || ordPrinc.find((n) => !mesmoFato(n, manchete));
   // Cocaína sempre entre as principais (dono do site, 24/11/2026): vale muito mais por quilo que a
   // maconha. Se nenhuma das duas é de cocaína/pasta base/crack, a 2ª vira a maior de cocaína do dia (com foto).
   // Dry e ice também (dono, 09/12/2026: preço quase igual ao da cocaína).
