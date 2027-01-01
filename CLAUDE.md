@@ -94,6 +94,8 @@ Regras definidas pelo dono do site. Valem para a coleta, a geração do site e q
   R$ 2 mil/kg, fuzil R$ 60 mil, arma R$ 6 mil, munição R$ 15 e o VALOR do material apreendido (mercadorias, celulares,
   cigarros, dinheiro; "N celulares" = R$ 2 mil cada). Valor de fraude, lavagem, bloqueio de bens ou evento não conta.
   Relevante para o topo = peso de R$ 100 mil+ (ou as regras mínimas acima).
+  "Drogas avaliadas em R$ 102 mil" conta o valor (`drogaAvaliada`); "após denúncia"/"denúncia anônima" é a pista da polícia, não
+  desdobramento (dono, 01/01/2027).
   **Dry e ice entre as prioridades** (dono, 09/12/2026: "o preço é elevado, quase igual cocaína"): categoria própria `sin`
   (dry, ice, metanfetamina; "maconha dry" é dry) a R$ 40 mil/kg, 2 kg+ já é relevante e conta junto da cocaína na regra
   "cocaína sempre entre as principais" (`kgCoca`); `estatisticas._DROGA`, casos em `testes/test_leitura.py`.
