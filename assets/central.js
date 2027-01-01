@@ -165,7 +165,7 @@ function renderInicio() {
     if (n.texto) p += 0.3;                        // nota oficial ou texto completo disponível
     if (/apreen|apreend|confisc/i.test(n.titulo)) p += 1;
     if (/\b(PF|PRF|Receita Federal|Pol[ií]cia Federal|FICCO|Gaeco)\b|opera[çc][ãa]o/i.test(n.titulo)) p += 0.5;
-    if (/\b(solta|soltura|liberad[oa]|absolvid|julgament|condenad|habeas|den[uú]ncia|audi[êe]ncia|foragid|incinera|destr[oó]i|queima|nega\s+liberdade|mant[ée]m\s+pris|Justi[çc]a\s+(?:Federal\s+)?(?:nega|mant[ée]m|manda|decreta))/i.test(n.titulo)) p -= 2;
+    if (/\b(solta|soltura|liberad[oa]|absolvid|julgament|condenad|habeas|(?<!ap[óo]s\s)den[uú]ncia(?!\s+an[ôo]nima)|audi[êe]ncia|foragid|incinera|destr[oó]i|queima|nega\s+liberdade|mant[ée]m\s+pris|Justi[çc]a\s+(?:Federal\s+)?(?:nega|mant[ée]m|manda|decreta))/i.test(n.titulo)) p -= 2;
     return Math.max(0.2, p);
   };
   // "Adolescente apreendido": apreensão de pessoa (ato infracional), não de material. Fica no site,
@@ -183,7 +183,7 @@ function renderInicio() {
     }
   };
   const tamanhoNo = (n, c) => tamanho({ ...n, cats: [c] });
-  const desdobramento = (n) => /\b(solta|soltura|liberad[oa]|absolvid|julgament|condenad|habeas|den[uú]ncia|audi[êe]ncia|foragid|incinera|destr[oó]i|queima|nega\s+liberdade|mant[ée]m\s+pris|Justi[çc]a\s+(?:Federal\s+)?(?:nega|mant[ée]m|manda|decreta))/i.test(n.titulo);
+  const desdobramento = (n) => /\b(solta|soltura|liberad[oa]|absolvid|julgament|condenad|habeas|(?<!ap[óo]s\s)den[uú]ncia(?!\s+an[ôo]nima)|audi[êe]ncia|foragid|incinera|destr[oó]i|queima|nega\s+liberdade|mant[ée]m\s+pris|Justi[çc]a\s+(?:Federal\s+)?(?:nega|mant[ée]m|manda|decreta))/i.test(n.titulo);
   const ordemPorTipo = (a, b) => (soPessoa(a) - soPessoa(b)) || (desdobramento(a) - desdobramento(b)) || (tipo(a) - tipo(b)) ||
     (tamanho(b) - tamanho(a)) || (importancia(b) - importancia(a)) || (b.data - a.data);
   const comFoto = ns.filter((n) => n.img && n.data && n.data.getTime() <= agora + 3600000);
@@ -204,7 +204,7 @@ function renderInicio() {
   // os destaques vêm das MAIORES de ontem inteiro (não das últimas da noite): depois da meia-noite a capa
   // continua com as apreensões mais relevantes até o novo dia ter as suas.
   const MORTE = /\b(morre|morreu|morrem|mort[oa]s?|[óo]bito|assassinad|executad|homic[íi]dio|cad[áa]ver|corpos?\s+(?:[ée]|s[ãa]o|foi|foram)\s+encontrad|carbonizad|latroc[íi]nio)/i;
-  const desdobra0 = (n) => /\b(solta|soltura|liberad[oa]|absolvid|julgament|condenad|habeas|den[uú]ncia|audi[êe]ncia|foragid|incinera|destr[oó]i|queima|nega\s+liberdade|mant[ée]m\s+pris|Justi[çc]a\s+(?:Federal\s+)?(?:nega|mant[ée]m|manda|decreta))/i.test(n.titulo);
+  const desdobra0 = (n) => /\b(solta|soltura|liberad[oa]|absolvid|julgament|condenad|habeas|(?<!ap[óo]s\s)den[uú]ncia(?!\s+an[ôo]nima)|audi[êe]ncia|foragid|incinera|destr[oó]i|queima|nega\s+liberdade|mant[ée]m\s+pris|Justi[çc]a\s+(?:Federal\s+)?(?:nega|mant[ée]m|manda|decreta))/i.test(n.titulo);
   // Balanço de período (bl, classificar.balanco, 01/12/2026) nunca vai ao topo.
   const elegivel = (n) => Boolean(n.img) && !n.balanco && !desdobra0(n) && !MORTE.test(n.titulo);
   // RELEVÂNCIA MÍNIMA para o topo (dono, 27/11/2026: medicamentos na PRC-280 e tráfico pequeno em Cascavel "têm pouca
@@ -228,7 +228,9 @@ function renderInicio() {
     // "Fuga com prejuízo milionário: PM Rodoviária apreende R$ 1 milhão em cigarros" (dono, 19/12/2026: ficava fora dos
     // principais pela palavra "prejuízo"): o verbo seguido de "R$ N em <material>" é o valor do que foi apreendido.
     const emMaterial = /\b(?:apreend\w*|ret[ée]m|retêm|intercept\w*)\s+(?:(?:cerca|mais|perto)\s+de\s+|quase\s+)?R\$\s*[\d.,]+\s*(?:mil|milh[õoã]\w*)?\s+em\s+(?:cigarros|mercadorias|eletr[ôo]nicos|celulares|produtos|perfumes|bebidas|pneus|joias|ouro|medicamentos|contrabando)/i.test(t);
-    let v = (n.vq && n.vq < 2e9 && (emMaterial || (((MATERIAL_VALOR.test(t) && [2, 3, 4, 6, 8].includes(n.cats[0] ?? 8)) || direto) && !VALOR_NAO_MATERIAL.test(t)))) ? n.vq : 0;
+    // "CPE apreende drogas avaliadas em cerca de R$ 102 mil" (dono, 01/01/2027: ficava fora das relevantes): valor das drogas.
+    const drogaAvaliada = /\b(?:drogas?|entorpecentes|maconha|coca[íi]na|crack|skunk|haxixe)\s+avaliad[oa]s?\s+em\b/i.test(t);
+    let v = (n.vq && n.vq < 2e9 && (emMaterial || drogaAvaliada || (((MATERIAL_VALOR.test(t) && [2, 3, 4, 6, 8].includes(n.cats[0] ?? 8)) || direto) && !VALOR_NAO_MATERIAL.test(t)))) ? n.vq : 0;
     // "18,7 mil celulares" (07/12/2026: era lido como 7 mil): vírgula decimal faz parte do número.
     const cel = t.match(/(\d[\d.]*(?:,\d+)?)\s*(mil\s+)?(?:aparelhos\s+)?(?:celulares|smartphones|iPhones)/i);
     if (cel) v = Math.max(v, parseFloat(cel[1].replace(/\./g, '').replace(',', '.')) * (cel[2] ? 1000 : 1) * 2000);
