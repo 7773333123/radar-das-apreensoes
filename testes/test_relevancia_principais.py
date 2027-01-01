@@ -55,3 +55,43 @@ def test_cigarros_e_cheques_nao_se_juntam():
     assert titulos_em_conflito(a, 'Operação apreende R$ 1 milhão em cheques em Araçatuba')
     assert titulos_em_conflito(a, 'Polícia Civil cumpre mandados na região contra esquema de sorteios falsos que usava o nome de Santa Casa')
     assert not titulos_em_conflito(a, 'Polícia Militar apreende cigarros em Araçatuba')
+
+
+def _node(js, casos):
+    out = subprocess.run(['node', '-e', js, str(RAIZ), json.dumps(casos)], capture_output=True, text=True, check=True).stdout
+    return json.loads(out)
+
+
+def test_drogas_avaliadas_contam_o_valor():
+    # Dono, 01/01/2027: "CPE apreende drogas avaliadas em cerca de R$ 102 mil" (Catalão/GO) ficava fora das relevantes.
+    js = r"""
+    const fs = require('fs');
+    const src = fs.readFileSync(process.argv[1] + '/assets/central.js', 'utf8');
+    const pegar = (n) => src.match(new RegExp(`const ${n} = (\\([^)]*\\) => \\{[\\s\\S]*?\\n  \\})\\;\\n`)) || src.match(new RegExp(`const ${n} = ([\\s\\S]*?);\\n`));
+    const f = eval(`(() => { const VALOR_NAO_MATERIAL = ${pegar('VALOR_NAO_MATERIAL')[1]}; const MATERIAL_VALOR = ${pegar('MATERIAL_VALOR')[1]};
+      const DINHEIRO_DIRETO = ${pegar('DINHEIRO_DIRETO')[1]}; return ${pegar('valorMaterial')[1]}; })()`);
+    console.log(JSON.stringify(JSON.parse(process.argv[2]).map(([t, vq]) => f({ titulo: t, vq, cats: [0] }))));
+    """
+    casos = [['CPE apreende drogas avaliadas em cerca de R$ 102 mil no bairro Cruzeiro, em Catalão', 102e3],
+             ['PRF apreende cocaína avaliada em R$ 5 milhões em Guaíra', 5e6],
+             # Sem "avaliadas em", valor solto de droga continua sem contar (caso de Penápolis, 19/12/2026).
+             ['Passageiro de ônibus é preso com R$ 100 mil em drogas durante fiscalização em Penápolis', 1e5]]
+    assert _node(js, casos) == [102e3, 5e6, 0]
+
+
+def test_apos_denuncia_nao_e_desdobramento():
+    # Dono, 01/01/2027: "Homem é preso com espingarda e mais de 100 munições após denúncia em Francisco Beltrão" era
+    # tratado como processo na Justiça e não podia ir aos destaques. A denúncia do MP continua desdobramento.
+    js = r"""
+    const fs = require('fs');
+    const src = fs.readFileSync(process.argv[1] + '/assets/central.js', 'utf8');
+    const re = eval(src.match(/const desdobramento = \(n\) => (\/.*\/i)\.test/)[1]);
+    const re0 = eval(src.match(/const desdobra0 = \(n\) => (\/.*\/i)\.test/)[1]);
+    console.log(JSON.stringify(JSON.parse(process.argv[2]).map((t) => [re.test(t), re0.test(t)])));
+    """
+    casos = ['Homem é preso com espingarda e mais de 100 munições após denúncia em Francisco Beltrão',
+             'PM apreende 20 kg de maconha após denúncia anônima em Cascavel',
+             'Denúncia anônima leva PM a apreender fuzil em Curitiba',
+             'MP apresenta denúncia contra presos com 500 kg de cocaína',
+             'Justiça Federal nega liberdade a passageiro de caminhão flagrado com quase 1,5 tonelada de drogas']
+    assert _node(js, casos) == [[False, False], [False, False], [False, False], [True, True], [True, True]]
